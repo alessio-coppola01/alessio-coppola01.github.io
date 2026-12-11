@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alessio Coppola — 3D Character & Asset Artist</title>
+<meta name="claude:search" content="A dark one-page portfolio website for a 3D character and asset artist. Visitors browse a filterable grid of creature, character, prop and simulation projects, open each one to see turntable videos, renders, tools and a short story, then read an about section and contact links. Similar to an ArtStation-style game art portfolio.">
+<meta name="description" content="Portfolio of Alessio Coppola: anatomy-driven 3D characters, creatures and game-ready assets.">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="author" content="Alessio Coppola">
+<meta property="og:site_name" content="Alessio Coppola Portfolio">
+<meta property="og:type" content="website">
+<meta property="article:published_time" content="2026-12-07T23:00:00+01:00">
+<meta property="article:author" content="Alessio Coppola">
+<meta property="og:title" content="Alessio Coppola — 3D Character & Asset Artist">
+<meta property="og:description" content="Anatomy-driven characters, creatures, game-ready assets and muscle simulation.">
+<meta property="og:url" content="https://alessio-coppola01.github.io/">
+<meta property="og:image" content="https://alessio-coppola01.github.io/og-image.jpg?v=2">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://alessio-coppola01.github.io/">
+
+<style>
+@font-face{font-family:'DM Sans';src:url('DMSans.ttf') format('truetype');font-weight:100 1000;font-display:swap}
+:root{
+  --bg:#0b0c0e;--bg2:#121417;--line:#23262b;--text:#ece7dd;--muted:#9a978f;
+  --accent:#3ab877;--accent-dim:#0a593c;--navy:#0f2a5c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:#000;padding:8px 14px;border-radius:6px;z-index:100}
+.skip:focus{left:8px}
+
+/* nav */
+header{position:sticky;top:0;z-index:50;background:rgba(11,12,14,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{font-weight:700;letter-spacing:.2px;font-size:17px}
+.brand span{color:var(--accent)}
+nav ul{display:flex;gap:28px;list-style:none;font-size:14px;color:var(--muted)}
+nav ul a:hover{color:var(--text)}
+
+/* hero */
+.hero{position:relative;min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;width:auto;max-width:none;opacity:.55;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 25%,rgba(0,0,0,.6) 50%,transparent 78%);mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 25%,rgba(0,0,0,.6) 50%,transparent 78%)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,12,14,.35) 0%,rgba(11,12,14,.55) 70%,var(--bg) 100%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:3.5px;color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+.hero h1{font-size:clamp(40px,7vw,86px);line-height:.98;font-weight:600;letter-spacing:-1.5px;max-width:760px;text-wrap:balance;text-shadow:0 2px 16px rgba(0,0,0,.6)}
+.hero p{margin-top:22px;font-size:clamp(16px,1.6vw,19px);color:#cfcac0;max-width:560px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.btn-outline{display:inline-flex;align-items:center;gap:10px;margin-top:34px;padding:13px 28px;border-radius:999px;border:1px solid var(--accent);color:var(--text);font-weight:600;font-size:15px;background:rgba(11,12,14,.35);transition:all .25s}
+.btn-outline svg{height:14px;width:auto;transition:transform .25s}
+.btn-outline:hover,.btn-outline:focus-visible{background:var(--accent);color:#06140d}
+.btn-outline:hover svg{transform:translateY(3px)}
+.btn{display:inline-flex;align-items:center;gap:10px;margin-top:34px;padding:14px 26px;border-radius:999px;background:var(--accent);color:#06140d;font-weight:700;font-size:15px;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:10px}
+.btn.ghost:hover{border-color:var(--accent);background:transparent}
+
+/* sections */
+section{padding:110px 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:38px}
+h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-height:1.05}
+.sec-head p{color:var(--muted);font-size:15px}
+.sec-head p a{color:var(--accent)}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px}
+.filters button{font:inherit;font-size:14px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
+.filters button:hover{color:var(--text);border-color:#3a3e45}
+.filters button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{position:relative;border-radius:14px;overflow:hidden;background:var(--bg2);cursor:pointer;aspect-ratio:1/1;border:1px solid var(--line);outline:none}
+.card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s,transform .6s}
+.card video{opacity:0}
+.card:hover video,.card:focus-visible video{opacity:1}
+.card:hover img,.card:hover video{transform:scale(1.03)}
+.card:focus-visible{border-color:var(--accent)}
+.card .info{position:absolute;left:0;right:0;bottom:0;padding:18px;background:linear-gradient(transparent,rgba(0,0,0,.85));z-index:2}
+.card .cat{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
+.card h3{font-size:20px;font-weight:600;margin-top:3px}
+.card.hide{display:none}
+.card.contain{background:#000}
+.card.contain img,.card.contain video{object-fit:contain;padding-bottom:56px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:200;background:rgba(5,6,7,.94);display:none;overflow-y:auto}
+.modal.open{display:block}
+.m-inner{max-width:1100px;margin:0 auto;padding:70px 24px 60px}
+.m-close{position:fixed;top:18px;right:22px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:22px;cursor:pointer;z-index:210}
+.m-close:hover{border-color:var(--accent)}
+.m-gal{position:relative}
+.m-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:14px;background:#000;scrollbar-width:none}
+.m-track::-webkit-scrollbar{display:none}
+.m-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;height:min(72vh,640px);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.m-slide img,.m-slide video{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.m-arrow{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(11,12,14,.75);color:var(--text);font-size:20px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
+.m-arrow:hover{border-color:var(--accent);color:var(--accent)}
+.m-arrow.prev{left:12px}.m-arrow.next{right:12px}
+.m-arrow[disabled]{opacity:.25;cursor:default}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:13px;color:#d9d4ca;background:rgba(0,0,0,.6);padding:6px 14px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.spin{cursor:grab;touch-action:pan-y}
+.spin.drag{cursor:grabbing}
+.layers{flex-direction:column}
+.layers .stack{position:relative;flex:1;width:100%;min-height:0}
+.layers .stack img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .35s}
+.layers .ctrl{width:min(520px,90%);padding:14px 0 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.layers .ctrl input{grid-column:1/-1;width:100%;accent-color:var(--accent);height:28px}
+.layers .ctrl span.on{color:var(--accent)}
+.m-thumbs{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.m-thumbs button{width:92px;height:64px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;background:#000;position:relative}
+.m-thumbs button.on{border-color:var(--accent)}
+.m-thumbs img{width:100%;height:100%;object-fit:cover}
+.m-thumbs .tag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;background:rgba(0,0,0,.45);text-transform:uppercase}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+.m-body{display:grid;grid-template-columns:1.6fr 1fr;gap:40px;margin-top:34px}
+.m-body h3{font-size:34px;font-weight:600;letter-spacing:-.5px}
+.m-body .meta{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.m-body p{color:#c9c4ba;margin-top:14px;font-size:16px}
+.m-side h4{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg2)}
+
+/* about */
+#about{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.about{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:64px;align-items:center;max-width:1040px}
+.about img{border-radius:14px;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1)}
+.about .bio{font-size:18px;color:#d6d1c7;margin-top:22px;max-width:640px}
+.about .bio + .bio{margin-top:14px}
+#toolkit{border-bottom:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.cols h4{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.cols li{list-style:none;font-size:15px;color:#d6d1c7;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.cols li small{color:var(--muted)}
+
+/* contact */
+#contact{text-align:center}
+#contact h2{max-width:700px;margin:0 auto}
+#contact p{color:var(--muted);margin-top:16px;font-size:17px}
+.links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:36px}
+.links .btn{margin:0}
+.ico{width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--text);font-size:20px;transition:all .2s}
+.ico:hover,.ico:focus-visible{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.ico[hidden]{display:none}
+.ico svg{height:20px;width:auto}
+/* Icons: Font Awesome Free 6.5.2, CC BY 4.0, fontawesome.com */
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+@media (max-width:860px){
+  nav ul{gap:18px}
+  .hero video{opacity:.45}
+  .m-body,.about{grid-template-columns:1fr}
+  .about img{max-width:320px;margin:0 auto}
+  .about{text-align:center}
+  .about .bio{margin-left:auto;margin-right:auto}
+  .cols{grid-template-columns:1fr}
+  section{padding:80px 0}
+  .btn.ghost{margin-left:0;margin-top:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to projects</a>
+
+<header>
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#top">Alessio Coppola</a>
+    <ul>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <video src="musclesim-hero.mp4" poster="musclesim-muscles.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+    <div class="wrap">
+      <div class="eyebrow">Portfolio</div>
+      <h1>3D Character &amp; Asset Artist</h1>
+      <p>Anatomy-driven characters, creatures and game-ready assets — from the first ZBrush sculpt to the final render.</p>
+      <a class="btn-outline" href="#work">Explore works <svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M169.4 470.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 370.8 224 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 306.7L54.6 265.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg></a>
+    </div>
+  </div>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Selected Work</h2>
+      </div>
+      <div class="filters" role="group" aria-label="Filter projects"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about">
+      <img src="alessio.jpg" alt="Portrait of Alessio Coppola" loading="lazy">
+      <div>
+        <div class="eyebrow">About me</div>
+        <h2>Hi, I'm Alessio.</h2>
+        <p class="bio">I'm a 3D Character &amp; Asset Artist with a background in game development. I work across the full pipeline: high-poly sculpting, modeling and retopology, UVs and baking, PBR texturing and final rendering.</p>
+        <p class="bio">My focus is characters and creatures built from anatomy up — bones, muscles and skin — and giving each of them a story. A technical background in computer science lets me handle my tools and workstation on my own.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="toolkit">
+    <div class="wrap">
+      <div class="sec-head"><h2>Toolkit</h2></div>
+      <div class="cols">
+          <div>
+            <h4>Software</h4>
+            <ul>
+              <li>ZBrush</li><li>Maya</li><li>Substance Painter</li><li>Substance 3D Stager</li><li>Houdini</li><li>Blender</li><li>Unreal Engine 5</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Skills</h4>
+            <ul>
+              <li>Digital sculpting</li><li>Human &amp; creature anatomy</li><li>Retopology &amp; UVs</li><li>Baking &amp; PBR texturing</li><li>Character design &amp; lore</li><li>Game-ready assets</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Background</h4>
+            <ul>
+              <li>High School in IT &amp; Telecommunications</li>
+              <li>English C2 <small>· ESOL International</small></li>
+              <li>Based in Mantua, Italy</li>
+              <li>Freelance since 2020</li>
+            </ul>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="eyebrow">Get in touch</div>
+      <h2>Have a character, creature or asset in mind?</h2>
+      <p>I'm open to studio positions, collaborations and commissions.<br><span style="color:var(--text)">alessiocoppola001@gmail.com</span></p>
+      <div class="links">
+        <a class="ico" href="mailto:alessiocoppola001@gmail.com" aria-label="Email" title="Email"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></svg></a>
+        <a class="ico" id="linkedin" href="#" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn" hidden><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></svg></a>
+        <a class="ico" href="https://www.artstation.com/vireon_lab" target="_blank" rel="noopener" aria-label="ArtStation" title="ArtStation"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M2 377.4l43 74.3A51.35 51.35 0 0 0 90.9 480h285.4l-59.2-102.6zM501.8 350L335.6 59.3A51.38 51.38 0 0 0 290.2 32h-88.4l257.3 447.6 40.7-70.5c1.9-3.2 21-29.7 2-59.1zM275 304.5l-115.5-200L44 304.5z"/></svg></a>
+        <a class="ico" href="https://www.instagram.com/vireon.lab/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Alessio Coppola</span><span>All artwork is my own.</span></div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <button class="m-close" id="m-close" aria-label="Close">×</button>
+  <div class="m-inner">
+    <div class="m-gal">
+      <button class="m-arrow prev" id="m-prev" aria-label="Previous">‹</button>
+      <div class="m-track" id="m-track" tabindex="0" aria-label="Project gallery"></div>
+      <button class="m-arrow next" id="m-next" aria-label="Next">›</button>
+    </div>
+    <div class="m-thumbs" id="m-thumbs"></div>
+    <div class="m-body">
+      <div>
+        <div class="meta" id="m-meta"></div>
+        <h3 id="m-title"></h3>
+        <div id="m-desc"></div>
+      </div>
+      <div class="m-side">
+        <h4>Tools</h4>
+        <div class="chips" id="m-tools"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== EDIT HERE: your projects ====== */
+const GOATCOUNTER = "alecop";
+const LINKEDIN = "https://www.linkedin.com/in/alessio-coppola-265850334/";
+const TOOLS = ["ZBrush","Maya","Substance Painter","Substance 3D Stager"];
+const CATEGORIES = ["Characters & Creatures","3D Assets & Props","Simulation & FX"];
+const PROJECTS = [
+  {
+    id:"vorkthaal", title:"Vor'Kthaal", category:"Characters & Creatures", year:"2025",
+    cover:"vorkthaal-side.jpg", video:"vorkthaal-loop.mp4",
+    images:["vorkthaal-side.jpg","vorkthaal-front.jpg","vorkthaal-side2.jpg"],
+    tools:TOOLS,
+    desc:["Deep beneath a forgotten world, where the ground pulses and the air burns with venom, Vor'Kthaal crawls in silence.",
+          "Once humanoid, it was corrupted by the core of an ancient meteorite carrying a cosmic plague known as The Crimson Oblivion. What remains is a hybrid of grotesque muscle and a bloated, rotting shell — and a face that still clings to a memory of sentience."]
+  },
+  {
+    id:"eldrak", title:"Eldrak, the Silent One", category:"Characters & Creatures", year:"2025",
+    cover:"eldrak-front.jpg", video:"eldrak-loop.mp4",
+    images:["eldrak-front.jpg","eldrak-side.jpg","eldrak-side2.jpg"],
+    tools:TOOLS,
+    desc:["The youngest of the Urdhal, large-eared guardians of Elarion — a hidden civilization that kept the balance between nature and magic.",
+          "When the Empire of Men destroyed his people, the ancient forest sheltered him and gave him one last mission: to preserve what remains. He does not speak. He does not sleep. He protects."]
+  },
+  {
+    id:"skeleton", title:"Human Skeleton — Anatomy Study", category:"Characters & Creatures", year:"", fit:"contain",
+    cover:"skeleton-front.jpg", video:"skeleton-loop.mp4",
+    images:["skeleton-front.jpg","skeleton-left.jpg","skeleton-right.jpg"],
+    tools:TOOLS,
+    desc:["A complete human skeleton sculpted bone by bone as an anatomy study.",
+          "It is the foundation of my anatomy-driven workflow: understanding the structure underneath is what makes characters and creatures move and read believably."]
+  },
+  {
+    id:"musclesim", title:"Muscle & Skin Simulation", category:"Simulation & FX", year:"2026 · in progress",
+    cover:"musclesim-muscles.jpg", loop:"musclesim-loop.mp4", video:"musclesim-full.mp4",
+    images:["musclesim-skeleton.jpg","musclesim-muscles.jpg","musclesim-skin.jpg"],
+    tools:["ZBrush","Houdini"],
+    desc:["An anatomy-based character built in layers — skeleton, muscles and skin — and driven by a muscle and skin simulation in Houdini on top of an animation cycle.",
+          "The goal is believable deformation: muscles that bulge, slide and jiggle under the skin as the body moves."]
+  },
+  {
+    id:"barrel", title:"Stylized Wooden Barrel", category:"3D Assets & Props", year:"",
+    cover:"barrel-left.jpg", video:"barrel-loop.mp4",
+    images:["barrel-left.jpg","barrel-front.jpg","barrel-right.jpg"],
+    tools:TOOLS,
+    desc:["A stylized, game-ready prop: hand-sculpted wood planks with worn edges, forged iron bands and a small metal tap.",
+          "Textured in Substance Painter with a painterly PBR look designed to sit in a fantasy tavern or dungeon environment."]
+  }
+];
+/* ====================================== */
+
+const grid=document.getElementById('grid'), filters=document.querySelector('.filters');
+const used=CATEGORIES.filter(c=>PROJECTS.some(p=>p.category===c));
+["All",...used].forEach((c,i)=>{
+  const b=document.createElement('button');b.textContent=c;if(i===0)b.classList.add('on');
+  b.onclick=()=>{filters.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    grid.querySelectorAll('.card').forEach(card=>card.classList.toggle('hide',c!=="All"&&card.dataset.cat!==c));};
+  filters.appendChild(b);
+});
+PROJECTS.forEach((p,idx)=>{
+  const a=document.createElement('article');a.className='card'+(p.fit==='contain'?' contain':'');a.tabIndex=0;a.dataset.cat=p.category;
+  a.setAttribute('aria-label',p.title+' — open project');
+  a.innerHTML=`<img src="${p.cover}" alt="${p.title}" loading="lazy">${(p.loop||p.video)?`<video src="${p.loop||p.video}" muted loop playsinline preload="none"></video>`:''}
+  <div class="info"><div class="cat">${p.category}</div><h3>${p.title}</h3></div>`;
+  const v=a.querySelector('video');
+  if(v){a.addEventListener('mouseenter',()=>v.play().catch(()=>{}));a.addEventListener('mouseleave',()=>{v.pause();v.currentTime=0});}
+  a.onclick=()=>openModal(idx);a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openModal(idx)}};
+  grid.appendChild(a);
+});
+const li=document.getElementById('linkedin');if(LINKEDIN){li.href=LINKEDIN;li.hidden=false}
+
+const modal=document.getElementById('modal'),track=document.getElementById('m-track'),thumbs=document.getElementById('m-thumbs'),
+  prevB=document.getElementById('m-prev'),nextB=document.getElementById('m-next');
+let lastFocus=null,cur=0,count=0,io=null;
+function slideHTML(it){
+  if(it.type==='video')return `<video src="${it.src}" muted loop playsinline controls preload="none"></video>`;
+  if(it.type==='spin')return `<video class="spinv" data-src="${it.src}" muted playsinline></video><div class="hint">↔ Drag to rotate</div>`;
+  if(it.type==='layers')return `<div class="stack">${it.layers.map((l,k)=>`<img src="${l[1]}" alt="${l[0]} layer" style="opacity:${k===0?1:0}">`).join('')}</div>
+    <div class="ctrl"><input type="range" min="0" max="${it.layers.length-1}" step="1" value="0" aria-label="Anatomy layer">${it.layers.map((l,k)=>`<span class="${k===0?'on':''}" data-k="${k}" style="cursor:pointer">${l[0]}</span>`).join('')}</div>`;
+  return `<img src="${it.src}" alt="" loading="lazy">`;
+}
+function initSpin(el){
+  const v=el.querySelector('video');let down=false,x0=0,t0=0;
+  fetch(v.dataset.src).then(r=>r.blob()).then(b=>{v.src=URL.createObjectURL(b)}).catch(()=>{v.src=v.dataset.src});
+  const dur=()=>v.duration||1;
+  el.addEventListener('pointerdown',e=>{down=true;x0=e.clientX;t0=v.currentTime;el.classList.add('drag');el.setPointerCapture(e.pointerId);const h=el.querySelector('.hint');if(h)h.remove()});
+  el.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;let t=(t0+dx/el.clientWidth*dur()*1.2)%dur();if(t<0)t+=dur();v.currentTime=t});
+  const up=()=>{down=false;el.classList.remove('drag')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+}
+function initLayers(el){
+  const r=el.querySelector('input'),imgs=el.querySelectorAll('.stack img'),labels=el.querySelectorAll('.ctrl span');
+  r.addEventListener('input',()=>{const v=+r.value;imgs.forEach((im,k)=>im.style.opacity=k===v?1:0);labels.forEach((l,k)=>l.classList.toggle('on',Math.round(v)===k))});
+  ['pointerdown','touchstart'].forEach(ev=>r.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+  labels.forEach(l=>l.addEventListener('click',()=>{r.value=l.dataset.k;r.dispatchEvent(new Event('input'))}));
+}
+function go(k){k=Math.max(0,Math.min(count-1,k));track.children[k].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
+function setCur(k){cur=k;prevB.disabled=k===0;nextB.disabled=k===count-1;
+  thumbs.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k));
+  [...track.children].forEach((sl,i)=>{const v=sl.querySelector('video:not(.spinv)');if(v){if(i===k)v.play().catch(()=>{});else v.pause()}});}
+function openModal(i){
+  const p=PROJECTS[i];lastFocus=document.activeElement;
+  const items=[];
+  if(p.video)items.push({type:'video',src:p.video,thumb:p.cover,tag:'Video'});
+  if(p.spin)items.push({type:'spin',src:p.spin,thumb:p.cover,tag:'360°'});
+  if(p.layers)items.push({type:'layers',layers:p.layers,thumb:p.layers[1][1],tag:'Layers'});
+  p.images.forEach(s=>items.push({type:'img',src:s,thumb:s}));
+  count=items.length;
+  track.innerHTML=items.map(it=>`<div class="m-slide ${it.type==='spin'?'spin':''} ${it.type==='layers'?'layers':''}">${slideHTML(it)}</div>`).join('');
+  thumbs.innerHTML='';
+  items.forEach((it,k)=>{const b=document.createElement('button');b.setAttribute('aria-label',(it.tag||'Image')+' '+(k+1));
+    b.innerHTML=`<img src="${it.thumb}" alt="">${it.tag?`<span class="tag">${it.tag}</span>`:''}`;b.onclick=()=>go(k);thumbs.appendChild(b)});
+  track.querySelectorAll('.spin').forEach(initSpin);track.querySelectorAll('.layers').forEach(initLayers);
+  if(io)io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)setCur([...track.children].indexOf(e.target))}),{root:track,threshold:[.6]});
+  [...track.children].forEach(c=>io.observe(c));
+  document.getElementById('m-meta').textContent=p.category+(p.year?' · '+p.year:'');
+  document.getElementById('m-title').textContent=p.title;
+  document.getElementById('m-desc').innerHTML=p.desc.map(t=>`<p>${t}</p>`).join('');
+  document.getElementById('m-tools').innerHTML=p.tools.map(t=>`<span>${t}</span>`).join('');
+  modal.classList.add('open');modal.scrollTop=0;document.body.style.overflow='hidden';
+  track.scrollLeft=0;setCur(0);document.getElementById('m-close').focus();
+}
+function closeModal(){modal.classList.remove('open');if(io)io.disconnect();track.innerHTML='';document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
+prevB.onclick=()=>go(cur-1);nextB.onclick=()=>go(cur+1);
+document.getElementById('m-close').onclick=closeModal;
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.classList.contains('m-inner'))closeModal()});
+document.addEventListener('keydown',e=>{if(!modal.classList.contains('open'))return;
+  if(e.key==='Escape')closeModal();else if(e.key==='ArrowRight'&&e.target.type!=='range')go(cur+1);else if(e.key==='ArrowLeft'&&e.target.type!=='range')go(cur-1)});
+
+/* scroll reveal */
+const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.card,.sec-head,.about > *,.cols > div,#contact .wrap > *').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(el.classList.contains('card')?(i%3)*90:0)+'ms';rv.observe(el)});
+
+/* analytics (GoatCounter) */
+if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
+</script>
+</body>
+</html>
