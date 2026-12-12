@@ -115,7 +115,16 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 .layers .ctrl{width:min(520px,90%);padding:14px 0 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
 .layers .ctrl input{grid-column:1/-1;width:100%;accent-color:var(--accent);height:28px}
 .layers .ctrl span.on{color:var(--accent)}
-.m-thumbs{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.m-thumbs{position:relative;display:flex;gap:10px;margin-top:12px;flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.m-thumbs button{flex:0 0 auto}
+.m-count{position:absolute;top:12px;left:12px;z-index:3;font-size:12px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;padding:5px 11px;border-radius:999px;background:rgba(11,12,14,.75);border:1px solid var(--line);color:var(--text);pointer-events:none}
+.m-count:empty{display:none}
+.m3d{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.m3d model-viewer{position:absolute;inset:0;width:100%;height:100%;--poster-color:transparent;background:#000;opacity:0;transition:opacity .4s}
+.m3d.ready model-viewer{opacity:1}
+.m3d-poster{max-width:100%;max-height:100%;object-fit:contain;opacity:.45}
+.m3d-msg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:13px;color:#d9d4ca;background:rgba(0,0,0,.65);padding:6px 14px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.m3d.ready .m3d-msg,.m3d.ready .m3d-poster{display:none}
 .m-thumbs button{width:92px;height:64px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;background:#000;position:relative}
 .m-thumbs button.on{border-color:var(--accent)}
 .m-thumbs img{width:100%;height:100%;object-fit:cover}
@@ -167,12 +176,17 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .hero .stage p{transform:translateZ(18px)}
 .hero .stage .btn-outline{transform:translateZ(54px);box-shadow:0 0 0 rgba(58,184,119,0);transition:all .25s,box-shadow .4s}
 .hero .stage .btn-outline:hover{box-shadow:0 0 34px rgba(58,184,119,.45)}
-.card{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .55s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .5s,opacity .7s ease}
-.card.in{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
-.card.reveal:not(.in){transform:translateY(24px)}
+/* cards: transform = tilt only; translate + opacity = reveal / filter pop */
+.card,.card.reveal,.card.reveal.in{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .55s cubic-bezier(.2,.7,.2,1),translate .7s cubic-bezier(.2,.7,.2,1),opacity .7s ease,border-color .3s,box-shadow .5s}
+.card.reveal:not(.in){translate:0 24px}
+.card.reveal.in{translate:0 0}
 .card.pop{animation:cardIn .45s cubic-bezier(.2,.7,.2,1) both}
 @keyframes cardIn{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
-.card.tilting{transition:transform .1s linear,border-color .3s,box-shadow .5s}
+.card.tilting{transition:transform .1s linear,translate .7s cubic-bezier(.2,.7,.2,1),opacity .7s ease,border-color .3s,box-shadow .5s}
+@media (hover:hover) and (pointer:fine){
+  .card::before{content:"";position:absolute;inset:-25%;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.07) 46%,rgba(200,255,228,.16) 50%,rgba(255,255,255,.05) 54%,transparent 62%);transform:translate3d(calc((var(--mxn,.5) - .5) * 70%),calc((var(--myn,.5) - .5) * 30%),0);mix-blend-mode:screen}
+  .card:hover::before{opacity:1}
+}
 .card::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(58,184,119,.24),transparent 48%);mix-blend-mode:screen}
 .card:hover::after,.card:focus-visible::after{opacity:1}
 .card:hover{border-color:rgba(58,184,119,.5);box-shadow:0 22px 50px -26px rgba(58,184,119,.5)}
@@ -219,7 +233,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   section{padding:80px 0}
   .btn.ghost{margin-left:0;margin-top:12px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}.card.reveal{translate:none;transform:none}.card::before{display:none}}
 </style>
 </head>
 <body>
@@ -328,6 +342,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <button class="m-arrow prev" id="m-prev" aria-label="Previous">‹</button>
       <div class="m-track" id="m-track" tabindex="0" aria-label="Project gallery"></div>
       <button class="m-arrow next" id="m-next" aria-label="Next">›</button>
+      <div class="m-count" id="m-count" aria-live="polite" aria-atomic="true"></div>
     </div>
     <div class="m-thumbs" id="m-thumbs"></div>
     <div class="m-body">
@@ -346,6 +361,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 <script>
 /* ====== EDIT HERE: your projects ====== */
+/* Optional per project: compare:{before:"clay.jpg",after:"final.jpg"} · model:{src:"assets/models/name.glb",poster:"name.jpg"} */
 const GOATCOUNTER = "alecop";
 const LINKEDIN = "https://www.linkedin.com/in/alessio-coppola-265850334/";
 const TOOLS = ["ZBrush","Maya","Substance Painter","Substance 3D Stager"];
@@ -426,12 +442,34 @@ const modal=document.getElementById('modal'),track=document.getElementById('m-tr
   prevB=document.getElementById('m-prev'),nextB=document.getElementById('m-next');
 let lastFocus=null,cur=0,count=0,io=null;
 function slideHTML(it){
-  if(it.type==='video')return `<video src="${it.src}" muted loop playsinline controls preload="none"></video>`;
+  if(it.type==='video')return `<video src="${it.src}" muted loop playsinline controls preload="metadata"></video>`;
   if(it.type==='spin')return `<video class="spinv" data-src="${it.src}" muted playsinline></video><div class="hint">↔ Drag to rotate</div>`;
   if(it.type==='layers')return `<div class="stack">${it.layers.map((l,k)=>`<img src="${l[1]}" alt="${l[0]} layer" style="opacity:${k===0?1:0}">`).join('')}</div>
     <div class="ctrl"><input type="range" min="0" max="${it.layers.length-1}" step="1" value="0" aria-label="Anatomy layer">${it.layers.map((l,k)=>`<span class="${k===0?'on':''}" data-k="${k}" style="cursor:pointer">${l[0]}</span>`).join('')}</div>`;
+  if(it.type==='model')return `<div class="m3d" data-src="${it.src}" data-poster="${it.poster}" data-alt="${it.alt}"><img class="m3d-poster" src="${it.poster}" alt=""><div class="m3d-msg">Loading 3D model…</div></div>`;
   if(it.type==='compare')return `<div class="cmp"><img src="${it.after}" alt="${it.labels[1]}"><img class="b" src="${it.before}" alt="${it.labels[0]}"><div class="cmp-line"></div><span class="cl l">${it.labels[0]}</span><span class="cl r">${it.labels[1]}</span><input type="range" min="0" max="100" value="50" aria-label="Compare ${it.labels[0]} and ${it.labels[1]}"></div>`;
   return `<img src="${it.src}" alt="" loading="lazy">`;
+}
+/* 3D viewer: <model-viewer> (self-hosted) is loaded only when a project with a model is opened */
+let mvLoad=null;
+function loadViewer(){
+  if(customElements.get('model-viewer'))return Promise.resolve();
+  if(!mvLoad)mvLoad=new Promise((res,rej)=>{const sc=document.createElement('script');sc.type='module';sc.src='assets/vendor/model-viewer.min.js';
+    sc.onload=()=>customElements.whenDefined('model-viewer').then(res);sc.onerror=()=>{mvLoad=null;sc.remove();rej(new Error('viewer'))};document.head.appendChild(sc)});
+  return mvLoad;
+}
+function initModel(el){
+  const msg=el.querySelector('.m3d-msg');
+  const fail=()=>{if(!el.isConnected)return;el.classList.remove('ready');el.querySelector('model-viewer')?.remove();msg.textContent='3D model coming soon'};
+  fetch(el.dataset.src,{method:'HEAD',cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('missing');return loadViewer()}).then(()=>{
+    if(!el.isConnected)return;
+    const mv=document.createElement('model-viewer');
+    mv.setAttribute('src',el.dataset.src);mv.setAttribute('poster',el.dataset.poster);mv.setAttribute('alt',el.dataset.alt);
+    mv.setAttribute('camera-controls','');mv.setAttribute('touch-action','pan-y');mv.setAttribute('shadow-intensity','1');mv.setAttribute('interaction-prompt','none');
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)mv.setAttribute('auto-rotate','');
+    mv.addEventListener('load',()=>el.classList.add('ready'),{once:true});mv.addEventListener('error',fail,{once:true});
+    el.appendChild(mv);
+  }).catch(fail);
 }
 function initCompare(el){const r=el.querySelector('input');r.addEventListener('input',()=>el.style.setProperty('--p',r.value+'%'));['pointerdown','touchstart'].forEach(ev=>r.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));}
 function initSpin(el){
@@ -450,14 +488,18 @@ function initLayers(el){
 }
 function go(k){k=Math.max(0,Math.min(count-1,k));track.children[k].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
 function setCur(k){cur=k;prevB.disabled=k===0;nextB.disabled=k===count-1;
-  thumbs.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k));
-  [...track.children].forEach((sl,i)=>{const v=sl.querySelector('video:not(.spinv)');if(v){if(i===k)v.play().catch(()=>{});else v.pause()}});}
+  document.getElementById('m-count').textContent=count>1?`${k+1} / ${count}`:'';
+  thumbs.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===k);if(i===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+  const tb=thumbs.children[k];
+  if(tb&&thumbs.scrollWidth>thumbs.clientWidth)thumbs.scrollTo({left:tb.offsetLeft-thumbs.clientWidth/2+tb.offsetWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  [...track.children].forEach((sl,i)=>{const v=sl.querySelector('video:not(.spinv)');if(v){if(i===k){v.preload='auto';v.play().catch(()=>{})}else v.pause()}});}
 function openModal(i){
   const p=PROJECTS[i];lastFocus=document.activeElement;
   const items=[];
   if(p.video)items.push({type:'video',src:p.video,thumb:p.cover,tag:'Video'});
   if(p.spin)items.push({type:'spin',src:p.spin,thumb:p.cover,tag:'360°'});
   if(p.layers)items.push({type:'layers',layers:p.layers,thumb:p.layers[1][1],tag:'Layers'});
+  if(p.model&&p.model.src)items.push({type:'model',src:p.model.src,poster:p.model.poster||p.cover,thumb:p.model.poster||p.cover,tag:'3D',alt:p.title+' 3D model'});
   if(p.compare)items.push({type:'compare',before:p.compare.before,after:p.compare.after,labels:p.compare.labels||['Clay','Final'],thumb:p.compare.after,tag:'Before / After'});
   p.images.forEach(s=>items.push({type:'img',src:s,thumb:s}));
   count=items.length;
@@ -465,7 +507,7 @@ function openModal(i){
   thumbs.innerHTML='';
   items.forEach((it,k)=>{const b=document.createElement('button');b.setAttribute('aria-label',(it.tag||'Image')+' '+(k+1));
     b.innerHTML=`<img src="${it.thumb}" alt="">${it.tag?`<span class="tag">${it.tag}</span>`:''}`;b.onclick=()=>go(k);thumbs.appendChild(b)});
-  track.querySelectorAll('.spin').forEach(initSpin);track.querySelectorAll('.layers').forEach(initLayers);track.querySelectorAll('.cmp').forEach(initCompare);
+  track.querySelectorAll('.spin').forEach(initSpin);track.querySelectorAll('.layers').forEach(initLayers);track.querySelectorAll('.cmp').forEach(initCompare);track.querySelectorAll('.m3d').forEach(initModel);
   if(io)io.disconnect();
   io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)setCur([...track.children].indexOf(e.target))}),{root:track,threshold:[.6]});
   [...track.children].forEach(c=>io.observe(c));
@@ -491,7 +533,7 @@ document.addEventListener('keydown',e=>{if(!modal.classList.contains('open'))ret
     if(e.shiftKey&&(a===first||!modal.contains(a))){e.preventDefault();last.focus()}
     else if(!e.shiftKey&&(a===last||!modal.contains(a))){e.preventDefault();first.focus()}
     return}
-  if(e.key==='Escape')closeModal();else if(e.key==='ArrowRight'&&e.target.type!=='range')go(cur+1);else if(e.key==='ArrowLeft'&&e.target.type!=='range')go(cur-1)});
+  if(e.key==='Escape')closeModal();else if(e.target.type==='range'||e.target.tagName==='MODEL-VIEWER')return;else if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1)});
 
 /* scroll reveal */
 window.rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add('in');rv.unobserve(t);setTimeout(()=>{t.style.transitionDelay=''},1100)}}),{threshold:.12});
@@ -524,7 +566,7 @@ if(!reduce){
     grid.querySelectorAll('.card').forEach(c=>{let raf=0;
       c.addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
         c.classList.add('tilting');c.style.setProperty('--ry',((x-.5)*10).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-y)*8).toFixed(2)+'deg');
-        c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%')})});
+        c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%');c.style.setProperty('--mxn',x.toFixed(3));c.style.setProperty('--myn',y.toFixed(3))})});
       c.addEventListener('pointerleave',()=>{c.classList.remove('tilting');c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')});
     });
   }
