@@ -14,13 +14,13 @@
 <meta property="og:title" content="Alessio Coppola — Junior 3D Artist">
 <meta property="og:description" content="Portfolio of Alessio Coppola, Junior 3D Artist: characters, creatures, game-ready assets and muscle simulation.">
 <meta property="og:url" content="https://alessio-coppola01.github.io/">
-<meta property="og:image" content="https://alessio-coppola01.github.io/assets/og-cover.jpg?v=3">
-<meta property="og:image:alt" content="Alessio Coppola, Junior 3D Artist: Vor'Kthaal, Eldrak and a muscle study">
+<meta property="og:image" content="https://alessio-coppola01.github.io/assets/og-preview.jpg?v=4">
+<meta property="og:image:alt" content="Alessio Coppola, Junior 3D Artist: Eldrak, an anatomy study and Vor'Kthaal">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Alessio Coppola — Junior 3D Artist">
 <meta name="twitter:description" content="Characters, creatures, game-ready assets and muscle simulation.">
-<meta name="twitter:image" content="https://alessio-coppola01.github.io/assets/og-cover.jpg?v=3">
+<meta name="twitter:image" content="https://alessio-coppola01.github.io/assets/og-preview.jpg?v=4">
 <link rel="canonical" href="https://alessio-coppola01.github.io/">
 
 <style>
@@ -80,7 +80,7 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
 .card{position:relative;border-radius:14px;overflow:hidden;background:var(--bg2);cursor:pointer;aspect-ratio:1/1;border:1px solid var(--line);outline:none}
 .card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s,transform .6s}
-.card video{opacity:0}
+.card video{opacity:0;transition:opacity .18s ease,transform .6s}
 .card:hover video,.card:focus-visible video{opacity:1}
 .card:hover img,.card:hover video{transform:scale(1.03)}
 .card:focus-visible{border-color:var(--accent)}
@@ -158,8 +158,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 
 /* ===== depth & motion layer ===== */
-.has-grid{position:relative;overflow:hidden;isolation:isolate}
-.gridfx{position:absolute;left:0;right:0;top:-14%;height:128%;z-index:-1;pointer-events:none;background:url('assets/bg-grid.jpg') center bottom/cover no-repeat;opacity:.5;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 76%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 76%,transparent 100%);transform:translate3d(0,var(--py,0px),0);will-change:transform}
 .hero .glow{position:absolute;left:50%;top:50%;width:min(86vw,820px);aspect-ratio:1.5;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(58,184,119,.26),rgba(58,184,119,.08) 38%,transparent 66%);pointer-events:none;z-index:1;animation:breathe 8s ease-in-out infinite}
 .hero .rim{position:absolute;left:50%;top:50%;height:100%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,transparent 46%,rgba(58,184,119,.07) 58%,rgba(58,184,119,.03) 66%,transparent 72%);pointer-events:none;z-index:1}
 @keyframes breathe{50%{opacity:.65;transform:translate(-50%,-50%) scale(1.07)}}
@@ -217,7 +215,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   section{padding:80px 0}
   .btn.ghost{margin-left:0;margin-top:12px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}.gridfx{transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -248,8 +246,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
   </div>
 
-  <section id="work" class="has-grid">
-    <div class="gridfx" aria-hidden="true"></div>
+  <section id="work">
     <div class="wrap">
       <div class="sec-head">
         <h2>Selected Work</h2>
@@ -271,8 +268,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
   </section>
 
-  <section id="toolkit" class="has-grid">
-    <div class="gridfx" aria-hidden="true"></div>
+  <section id="toolkit">
     <div class="wrap">
       <div class="sec-head"><h2>Toolkit</h2></div>
       <div class="tk-tabs" role="tablist" aria-label="Toolkit categories"><button role="tab" class="on" aria-selected="true" data-i="0">Software</button><button role="tab" aria-selected="false" data-i="1">Skills</button><button role="tab" aria-selected="false" data-i="2">Background</button></div>
@@ -488,15 +484,16 @@ const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
   const set=i=>{tabs.forEach((t,k)=>{t.classList.toggle('on',k===i);t.setAttribute('aria-selected',k===i)});cols.forEach((c,k)=>c.classList.toggle('tk-on',k===i))};
   tabs.forEach((t,i)=>t.addEventListener('click',()=>set(i)));set(0);})();
 if(!reduce){
-  /* grid backdrop parallax + hero scroll depth */
-  const fx=[...document.querySelectorAll('.gridfx')],stage=document.getElementById('stage'),hero=document.querySelector('.hero');
+  /* hero scroll depth */
+  const stage=document.getElementById('stage'),hero=document.querySelector('.hero');
   let ticking=false;
   const onScroll=()=>{ticking=false;const vh=innerHeight;
-    fx.forEach(el=>{const r=el.parentElement.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;
-      const prog=(r.top+r.height/2-vh/2)/(vh+r.height);el.style.setProperty('--py',(prog*-120).toFixed(1)+'px')});
     const h=hero.offsetHeight,y=Math.min(scrollY,h);stage.style.setProperty('--hs',(y*.28).toFixed(1)+'px');stage.style.setProperty('--ho',(1-y/h*.9).toFixed(3));};
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
   if(fine){
+    /* preload card loops just before they scroll into view, so hover playback is instant */
+    const pv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const v=e.target.querySelector('video');if(v){v.preload='auto';v.load()}pv.unobserve(e.target)}}),{rootMargin:'300px'});
+    grid.querySelectorAll('.card').forEach(c=>pv.observe(c));
     /* hero 3D tilt following the cursor */
     hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
       stage.style.setProperty('--hy',(x*9).toFixed(2)+'deg');stage.style.setProperty('--hx',(-y*7).toFixed(2)+'deg')});
