@@ -12,11 +12,15 @@
 <meta property="article:published_time" content="2026-12-07T23:00:00+01:00">
 <meta property="article:author" content="Alessio Coppola">
 <meta property="og:title" content="Alessio Coppola — Junior 3D Artist">
-<meta property="og:description" content="Characters, creatures, game-ready assets and muscle simulation.">
+<meta property="og:description" content="Portfolio of Alessio Coppola, Junior 3D Artist: characters, creatures, game-ready assets and muscle simulation.">
 <meta property="og:url" content="https://alessio-coppola01.github.io/">
-<meta property="og:image" content="https://alessio-coppola01.github.io/og-image.jpg?v=2">
+<meta property="og:image" content="https://alessio-coppola01.github.io/assets/og-cover.jpg?v=3">
+<meta property="og:image:alt" content="Alessio Coppola, Junior 3D Artist: Vor'Kthaal, Eldrak and a muscle study">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Alessio Coppola — Junior 3D Artist">
+<meta name="twitter:description" content="Characters, creatures, game-ready assets and muscle simulation.">
+<meta name="twitter:image" content="https://alessio-coppola01.github.io/assets/og-cover.jpg?v=3">
 <link rel="canonical" href="https://alessio-coppola01.github.io/">
 
 <style>
@@ -152,6 +156,56 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
+
+/* ===== depth & motion layer ===== */
+.has-grid{position:relative;overflow:hidden;isolation:isolate}
+.gridfx{position:absolute;left:0;right:0;top:-14%;height:128%;z-index:-1;pointer-events:none;background:url('assets/bg-grid.jpg') center bottom/cover no-repeat;opacity:.5;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 76%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 76%,transparent 100%);transform:translate3d(0,var(--py,0px),0);will-change:transform}
+.hero .glow{position:absolute;left:50%;top:50%;width:min(86vw,820px);aspect-ratio:1.5;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(58,184,119,.26),rgba(58,184,119,.08) 38%,transparent 66%);pointer-events:none;z-index:1;animation:breathe 8s ease-in-out infinite}
+.hero .rim{position:absolute;left:50%;top:50%;height:100%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,transparent 46%,rgba(58,184,119,.07) 58%,rgba(58,184,119,.03) 66%,transparent 72%);pointer-events:none;z-index:1}
+@keyframes breathe{50%{opacity:.65;transform:translate(-50%,-50%) scale(1.07)}}
+.hero .wrap{perspective:1000px}
+.hero .stage{display:flex;flex-direction:column;align-items:center;transform-style:preserve-3d;transform:translate3d(0,var(--hs,0px),0) rotateX(var(--hx,0deg)) rotateY(var(--hy,0deg));opacity:var(--ho,1);transition:transform .35s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.hero .stage h1{transform:translateZ(36px);text-shadow:0 2px 16px rgba(0,0,0,.6),0 0 42px rgba(58,184,119,.28)}
+.hero .stage p{transform:translateZ(18px)}
+.hero .stage .btn-outline{transform:translateZ(54px);box-shadow:0 0 0 rgba(58,184,119,0);transition:all .25s,box-shadow .4s}
+.hero .stage .btn-outline:hover{box-shadow:0 0 34px rgba(58,184,119,.45)}
+.card{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .55s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .5s,opacity .7s ease}
+.card.in{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.card.reveal:not(.in){transform:translateY(24px)}
+.card.tilting{transition:transform .1s linear,border-color .3s,box-shadow .5s}
+.card::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(58,184,119,.24),transparent 48%);mix-blend-mode:screen}
+.card:hover::after,.card:focus-visible::after{opacity:1}
+.card:hover{border-color:rgba(58,184,119,.5);box-shadow:0 22px 50px -26px rgba(58,184,119,.5)}
+.cmp{position:relative;width:100%;height:100%;--p:50%;touch-action:pan-y}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:none;max-height:none}
+.cmp .b{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.cmp-line{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:var(--accent);box-shadow:0 0 14px rgba(58,184,119,.7);pointer-events:none}
+.cmp-line::after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:rgba(11,12,14,.85);border:1px solid var(--accent);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:15px}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cmp .cl{position:absolute;top:14px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:rgba(0,0,0,.6);padding:5px 10px;border-radius:999px;pointer-events:none}
+.cmp .cl.l{left:14px}.cmp .cl.r{right:14px;color:var(--accent)}
+.chips span{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:5px 11px;transition:border-color .2s,color .2s}
+.chips span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(58,184,119,.8)}
+.chips span:hover{border-color:var(--accent)}
+.tk-tabs{display:none}
+.cols li{transition:color .25s,padding .25s,border-color .25s;position:relative}
+.cols li::before{content:"";position:absolute;left:0;top:50%;width:0;height:2px;background:var(--accent);transform:translateY(-50%);transition:width .25s;box-shadow:0 0 8px rgba(58,184,119,.7)}
+@media (hover:hover){.cols li:hover{color:var(--text);padding-left:18px;border-color:rgba(58,184,119,.45)}.cols li:hover::before{width:10px}}
+.cols > div{border-radius:14px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover){.cols > div.in:hover{transform:translateY(-3px)}}
+@media (max-width:860px){
+  .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -24px 26px;padding:2px 24px;scroll-padding-inline:24px;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+  .filters::-webkit-scrollbar{display:none}
+  .filters button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+  .js .tk-tabs{display:flex;gap:6px;margin-bottom:18px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(18,20,23,.7)}
+  .tk-tabs button{flex:1;font:inherit;font-size:13px;font-weight:600;padding:9px 6px;border-radius:999px;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:all .25s}
+  .tk-tabs button.on{background:var(--accent);color:#06140d}
+  .js .cols > div{display:none}
+  .js .cols > div.tk-on{display:block;animation:tkIn .35s ease}
+  .cols li{padding:10px 0}
+}
+@keyframes tkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
 @media (max-width:860px){
   nav ul{gap:18px}
   .hero video{opacity:.45}
@@ -163,7 +217,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   section{padding:80px 0}
   .btn.ghost{margin-left:0;margin-top:12px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}.gridfx{transform:none}}
 </style>
 </head>
 <body>
@@ -183,15 +237,19 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <main id="top">
   <div class="hero">
     <video src="musclesim-hero.mp4" poster="musclesim-muscles.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+    <div class="rim" aria-hidden="true"></div><div class="glow" aria-hidden="true"></div>
     <div class="wrap">
+      <div class="stage" id="stage">
       <div class="eyebrow">Portfolio</div>
       <h1>Junior 3D Artist</h1>
       <p>Characters · Creatures · Assets</p>
       <a class="btn-outline" href="#work">Explore works <svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M169.4 470.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 370.8 224 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 306.7L54.6 265.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg></a>
+      </div>
     </div>
   </div>
 
-  <section id="work">
+  <section id="work" class="has-grid">
+    <div class="gridfx" aria-hidden="true"></div>
     <div class="wrap">
       <div class="sec-head">
         <h2>Selected Work</h2>
@@ -213,9 +271,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
   </section>
 
-  <section id="toolkit">
+  <section id="toolkit" class="has-grid">
+    <div class="gridfx" aria-hidden="true"></div>
     <div class="wrap">
       <div class="sec-head"><h2>Toolkit</h2></div>
+      <div class="tk-tabs" role="tablist" aria-label="Toolkit categories"><button role="tab" class="on" aria-selected="true" data-i="0">Software</button><button role="tab" aria-selected="false" data-i="1">Skills</button><button role="tab" aria-selected="false" data-i="2">Background</button></div>
       <div class="cols">
           <div>
             <h4>Software</h4>
@@ -362,8 +422,10 @@ function slideHTML(it){
   if(it.type==='spin')return `<video class="spinv" data-src="${it.src}" muted playsinline></video><div class="hint">↔ Drag to rotate</div>`;
   if(it.type==='layers')return `<div class="stack">${it.layers.map((l,k)=>`<img src="${l[1]}" alt="${l[0]} layer" style="opacity:${k===0?1:0}">`).join('')}</div>
     <div class="ctrl"><input type="range" min="0" max="${it.layers.length-1}" step="1" value="0" aria-label="Anatomy layer">${it.layers.map((l,k)=>`<span class="${k===0?'on':''}" data-k="${k}" style="cursor:pointer">${l[0]}</span>`).join('')}</div>`;
+  if(it.type==='compare')return `<div class="cmp"><img src="${it.after}" alt="${it.labels[1]}"><img class="b" src="${it.before}" alt="${it.labels[0]}"><div class="cmp-line"></div><span class="cl l">${it.labels[0]}</span><span class="cl r">${it.labels[1]}</span><input type="range" min="0" max="100" value="50" aria-label="Compare ${it.labels[0]} and ${it.labels[1]}"></div>`;
   return `<img src="${it.src}" alt="" loading="lazy">`;
 }
+function initCompare(el){const r=el.querySelector('input');r.addEventListener('input',()=>el.style.setProperty('--p',r.value+'%'));['pointerdown','touchstart'].forEach(ev=>r.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));}
 function initSpin(el){
   const v=el.querySelector('video');let down=false,x0=0,t0=0;
   fetch(v.dataset.src).then(r=>r.blob()).then(b=>{v.src=URL.createObjectURL(b)}).catch(()=>{v.src=v.dataset.src});
@@ -388,13 +450,14 @@ function openModal(i){
   if(p.video)items.push({type:'video',src:p.video,thumb:p.cover,tag:'Video'});
   if(p.spin)items.push({type:'spin',src:p.spin,thumb:p.cover,tag:'360°'});
   if(p.layers)items.push({type:'layers',layers:p.layers,thumb:p.layers[1][1],tag:'Layers'});
+  if(p.compare)items.push({type:'compare',before:p.compare.before,after:p.compare.after,labels:p.compare.labels||['Clay','Final'],thumb:p.compare.after,tag:'Before / After'});
   p.images.forEach(s=>items.push({type:'img',src:s,thumb:s}));
   count=items.length;
   track.innerHTML=items.map(it=>`<div class="m-slide ${it.type==='spin'?'spin':''} ${it.type==='layers'?'layers':''}">${slideHTML(it)}</div>`).join('');
   thumbs.innerHTML='';
   items.forEach((it,k)=>{const b=document.createElement('button');b.setAttribute('aria-label',(it.tag||'Image')+' '+(k+1));
     b.innerHTML=`<img src="${it.thumb}" alt="">${it.tag?`<span class="tag">${it.tag}</span>`:''}`;b.onclick=()=>go(k);thumbs.appendChild(b)});
-  track.querySelectorAll('.spin').forEach(initSpin);track.querySelectorAll('.layers').forEach(initLayers);
+  track.querySelectorAll('.spin').forEach(initSpin);track.querySelectorAll('.layers').forEach(initLayers);track.querySelectorAll('.cmp').forEach(initCompare);
   if(io)io.disconnect();
   io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)setCur([...track.children].indexOf(e.target))}),{root:track,threshold:[.6]});
   [...track.children].forEach(c=>io.observe(c));
@@ -413,8 +476,40 @@ document.addEventListener('keydown',e=>{if(!modal.classList.contains('open'))ret
   if(e.key==='Escape')closeModal();else if(e.key==='ArrowRight'&&e.target.type!=='range')go(cur+1);else if(e.key==='ArrowLeft'&&e.target.type!=='range')go(cur-1)});
 
 /* scroll reveal */
-const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}}),{threshold:.12});
+const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add('in');rv.unobserve(t);setTimeout(()=>{t.style.transitionDelay=''},1100)}}),{threshold:.12});
 document.querySelectorAll('.card,.sec-head,.about > *,.cols > div,#contact .wrap > *').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(el.classList.contains('card')?(i%3)*90:0)+'ms';rv.observe(el)});
+
+/* depth & motion */
+document.documentElement.classList.add('js');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
+/* toolkit tabs (mobile) */
+(()=>{const tabs=[...document.querySelectorAll('.tk-tabs button')],cols=[...document.querySelectorAll('#toolkit .cols > div')];
+  const set=i=>{tabs.forEach((t,k)=>{t.classList.toggle('on',k===i);t.setAttribute('aria-selected',k===i)});cols.forEach((c,k)=>c.classList.toggle('tk-on',k===i))};
+  tabs.forEach((t,i)=>t.addEventListener('click',()=>set(i)));set(0);})();
+if(!reduce){
+  /* grid backdrop parallax + hero scroll depth */
+  const fx=[...document.querySelectorAll('.gridfx')],stage=document.getElementById('stage'),hero=document.querySelector('.hero');
+  let ticking=false;
+  const onScroll=()=>{ticking=false;const vh=innerHeight;
+    fx.forEach(el=>{const r=el.parentElement.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;
+      const prog=(r.top+r.height/2-vh/2)/(vh+r.height);el.style.setProperty('--py',(prog*-120).toFixed(1)+'px')});
+    const h=hero.offsetHeight,y=Math.min(scrollY,h);stage.style.setProperty('--hs',(y*.28).toFixed(1)+'px');stage.style.setProperty('--ho',(1-y/h*.9).toFixed(3));};
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
+  if(fine){
+    /* hero 3D tilt following the cursor */
+    hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      stage.style.setProperty('--hy',(x*9).toFixed(2)+'deg');stage.style.setProperty('--hx',(-y*7).toFixed(2)+'deg')});
+    hero.addEventListener('pointerleave',()=>{stage.style.setProperty('--hy','0deg');stage.style.setProperty('--hx','0deg')});
+    /* card tilt + glow that follows the cursor */
+    grid.querySelectorAll('.card').forEach(c=>{let raf=0;
+      c.addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+        c.classList.add('tilting');c.style.setProperty('--ry',((x-.5)*10).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-y)*8).toFixed(2)+'deg');
+        c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%')})});
+      c.addEventListener('pointerleave',()=>{c.classList.remove('tilting');c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')});
+    });
+  }
+}
 
 /* analytics (GoatCounter) */
 if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
