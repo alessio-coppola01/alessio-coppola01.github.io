@@ -170,6 +170,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .card{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .55s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .5s,opacity .7s ease}
 .card.in{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .card.reveal:not(.in){transform:translateY(24px)}
+.card.pop{animation:cardIn .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes cardIn{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 .card.tilting{transition:transform .1s linear,border-color .3s,box-shadow .5s}
 .card::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(58,184,119,.24),transparent 48%);mix-blend-mode:screen}
 .card:hover::after,.card:focus-visible::after{opacity:1}
@@ -206,7 +208,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 @media (max-width:860px){
   nav ul{gap:18px}
-  .hero video{opacity:.45}
+  .hero video{opacity:.5;height:auto;width:min(120vw,560px);top:47%;-webkit-mask-image:radial-gradient(ellipse 58% 54% at 50% 48%,#000 30%,rgba(0,0,0,.6) 55%,transparent 80%);mask-image:radial-gradient(ellipse 58% 54% at 50% 48%,#000 30%,rgba(0,0,0,.6) 55%,transparent 80%)}
+  .hero .glow{top:47%;width:118vw}
+  .hero .rim{top:47%;height:auto;width:118vw}
   .m-body,.about{grid-template-columns:1fr}
   .about img{max-width:320px;margin:0 auto}
   .about{text-align:center}
@@ -395,7 +399,15 @@ const used=CATEGORIES.filter(c=>PROJECTS.some(p=>p.category===c));
 ["All",...used].forEach((c,i)=>{
   const b=document.createElement('button');b.textContent=c;if(i===0)b.classList.add('on');
   b.onclick=()=>{filters.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-    grid.querySelectorAll('.card').forEach(card=>card.classList.toggle('hide',c!=="All"&&card.dataset.cat!==c));};
+    grid.querySelectorAll('.card').forEach(card=>{
+      const show=c==="All"||card.dataset.cat===c, wasHidden=card.classList.contains('hide');
+      card.classList.remove('tilting');card.style.removeProperty('--rx');card.style.removeProperty('--ry');
+      card.classList.toggle('hide',!show);
+      if(show){
+        if(!card.classList.contains('in')){card.classList.add('in');card.style.transitionDelay='';if(window.rv)rv.unobserve(card)}
+        if(wasHidden){card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop')}
+      }
+    });};
   filters.appendChild(b);
 });
 PROJECTS.forEach((p,idx)=>{
@@ -462,17 +474,27 @@ function openModal(i){
   document.getElementById('m-desc').innerHTML=p.desc.map(t=>`<p>${t}</p>`).join('');
   document.getElementById('m-tools').innerHTML=p.tools.map(t=>`<span>${t}</span>`).join('');
   modal.classList.add('open');modal.scrollTop=0;document.body.style.overflow='hidden';
-  track.scrollLeft=0;setCur(0);document.getElementById('m-close').focus();
+  track.scrollLeft=0;setCur(0);setInert(true);document.getElementById('m-close').focus();
 }
-function closeModal(){modal.classList.remove('open');if(io)io.disconnect();track.innerHTML='';document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
+const behind=[...document.querySelectorAll('body > header, body > main, body > footer, body > .skip')];
+function setInert(on){behind.forEach(el=>{if(on){el.setAttribute('inert','');el.setAttribute('aria-hidden','true')}else{el.removeAttribute('inert');el.removeAttribute('aria-hidden')}})}
+function focusables(){return [...modal.querySelectorAll('button,[href],input,select,textarea,video[controls],[tabindex]:not([tabindex="-1"])')]
+  .filter(el=>!el.disabled&&!el.hidden&&el.offsetParent!==null&&getComputedStyle(el).visibility!=='hidden')}
+function closeModal(){modal.classList.remove('open');if(io)io.disconnect();track.innerHTML='';document.body.style.overflow='';setInert(false);
+  if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true});lastFocus=null}
 prevB.onclick=()=>go(cur-1);nextB.onclick=()=>go(cur+1);
 document.getElementById('m-close').onclick=closeModal;
 modal.addEventListener('click',e=>{if(e.target===modal||e.target.classList.contains('m-inner'))closeModal()});
 document.addEventListener('keydown',e=>{if(!modal.classList.contains('open'))return;
+  if(e.key==='Tab'){const f=focusables();if(!f.length){e.preventDefault();return}
+    const first=f[0],last=f[f.length-1],a=document.activeElement;
+    if(e.shiftKey&&(a===first||!modal.contains(a))){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&(a===last||!modal.contains(a))){e.preventDefault();first.focus()}
+    return}
   if(e.key==='Escape')closeModal();else if(e.key==='ArrowRight'&&e.target.type!=='range')go(cur+1);else if(e.key==='ArrowLeft'&&e.target.type!=='range')go(cur-1)});
 
 /* scroll reveal */
-const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add('in');rv.unobserve(t);setTimeout(()=>{t.style.transitionDelay=''},1100)}}),{threshold:.12});
+window.rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add('in');rv.unobserve(t);setTimeout(()=>{t.style.transitionDelay=''},1100)}}),{threshold:.12});
 document.querySelectorAll('.card,.sec-head,.about > *,.cols > div,#contact .wrap > *').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(el.classList.contains('card')?(i%3)*90:0)+'ms';rv.observe(el)});
 
 /* depth & motion */
