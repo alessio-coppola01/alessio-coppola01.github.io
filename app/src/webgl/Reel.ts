@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /* WebGL showreel: the project turntables rendered as video textures on a full-screen quad.
-   - noise "dissolve" transition with an emerald glowing edge between clips
+   - soft noise dissolve transition between clips
    - per-clip fit (cover / contain), floor darkening, radial vignette into the page colour
    - cursor parallax + scroll zoom; pauses off-screen, in background tabs and on demand */
 
@@ -17,7 +17,6 @@ const FRAG = /* glsl */ `
   uniform vec2 uRes, uSizeA, uSizeB, uMouse;
   uniform float uFitA, uFitB, uKeyA, uKeyB, uProg, uTime, uScroll, uMobile;
   const vec3 BG = vec3(0.043, 0.047, 0.055);
-  const vec3 ACC = vec3(0.227, 0.722, 0.467);
 
   float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
@@ -30,7 +29,7 @@ const FRAG = /* glsl */ `
     vec2 s = vec2(1.0);
     if (fit < 0.5) { if (ra > rv) s.y = rv / ra; else s.x = ra / rv; }
     else { if (ra > rv) s.x = ra / rv; else s.y = rv / ra; }
-    float zoom = 1.0 + uScroll * 0.12;
+    float zoom = (1.0 + uScroll * 0.12) * mix(1.0, 1.75, uMobile * step(1.0, rv)); // landscape clips on phones: contain, then zoom in
     return (uv - 0.5) * s / zoom + 0.5;
   }
   vec3 sampleVid(sampler2D t, vec2 uv, vec2 size, float fit, float key){
@@ -50,11 +49,10 @@ const FRAG = /* glsl */ `
     vec3 a = sampleVid(uA, uv, uSizeA, uFitA, uKeyA);
     vec3 b = sampleVid(uB, uv, uSizeB, uFitB, uKeyB);
     float n = fbm(uv * uRes / min(uRes.x, uRes.y) * 4.5 + uTime * 0.05);
-    float p = uProg * 1.25 - 0.12;
-    float m = smoothstep(p - 0.06, p, n);
+    // soft organic dissolve: wide feathered noise band, no hard edges or coloured outlines
+    float p = uProg * 1.5 - 0.25;
+    float m = smoothstep(p - 0.2, p + 0.02, n);
     vec3 col = mix(a, b, m);
-    float edge = smoothstep(p - 0.035, p - 0.012, n) * (1.0 - smoothstep(p - 0.012, p + 0.008, n));
-    col += ACC * edge * 0.85 * step(0.001, uProg) * step(uProg, 0.999);
     // radial vignette into the page colour (narrower on phones)
     vec2 q = (vUv - vec2(0.5, mix(0.47, 0.44, uMobile))) * vec2(uRes.x / uRes.y, 1.0);
     float r = length(q / vec2(mix(0.62, 0.55, uMobile), mix(0.56, 0.5, uMobile)));
@@ -82,7 +80,7 @@ export function createReel(canvas: HTMLCanvasElement, clips: Clip[], opts: { dur
   const texs = vids.map((v) => { const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t; });
   const ensure = (i: number) => { const v = vids[i]; if (!v.src) { v.src = v.dataset.src!; v.preload = 'auto'; v.load(); } return v; };
   const size = (i: number) => new THREE.Vector2(vids[i].videoWidth || 16, vids[i].videoHeight || 9);
-  const fitOf = (i: number) => (clips[i].tall ? 1 : 0);
+  const fitOf = (i: number) => (clips[i].tall || mobile ? 1 : 0);
   const keyOf = (i: number) => clips[i].key ?? 0.06;
 
   const uniforms = {

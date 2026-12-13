@@ -147,7 +147,8 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 @media (hover:hover){.cols li:hover{color:var(--text);padding-left:18px;border-color:rgba(58,184,119,.45)}.cols li:hover::before{width:10px}}
 
 /* contact */
-.contact{text-align:center}
+.contact{text-align:center;padding-top:40px}
+.hero h1,.hero .tag,.hero .eyebrow{text-shadow:0 2px 24px rgba(11,12,14,.85),0 1px 3px rgba(11,12,14,.7)}
 .contact h2{max-width:700px;margin:0 auto}
 .contact .sub{color:var(--muted);margin-top:16px;font-size:17px}
 .links{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;margin-top:36px}
