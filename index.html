@@ -220,6 +220,16 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 }
 @keyframes tkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
+
+/* ===== atmosphere layers (screen-blended textures) ===== */
+.has-fx{position:relative}
+.has-fx > .wrap{position:relative;z-index:1}
+.fx-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.fx-layer{position:absolute;left:0;right:0;top:-10%;bottom:-10%;background:center/cover no-repeat;mix-blend-mode:screen;pointer-events:none;transform:translate3d(var(--fx-x,0px),var(--fx-y,0px),0);will-change:transform;opacity:0;transition:opacity 1.2s ease}
+.fx-layer.on{opacity:var(--fx-o,.3)}
+.fx-fade{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 78%,transparent 100%)}
+.hero .fx-clip{z-index:1}
+.hero .fx-layer{inset:-6%;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}
 @media (max-width:860px){
   nav ul{gap:18px}
   .hero video{opacity:.5;height:auto;width:min(120vw,560px);top:47%;-webkit-mask-image:radial-gradient(ellipse 58% 54% at 50% 48%,#000 30%,rgba(0,0,0,.6) 55%,transparent 80%);mask-image:radial-gradient(ellipse 58% 54% at 50% 48%,#000 30%,rgba(0,0,0,.6) 55%,transparent 80%)}
@@ -254,6 +264,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   <div class="hero">
     <video src="musclesim-hero.mp4" poster="musclesim-muscles.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
     <div class="rim" aria-hidden="true"></div><div class="glow" aria-hidden="true"></div>
+    <div class="fx-clip" aria-hidden="true"><div class="fx-layer" id="fx-hero" data-bg="assets/emerald-bokeh.jpg" style="--fx-o:.6"></div></div>
     <div class="wrap">
       <div class="stage" id="stage">
       <div class="eyebrow">Portfolio</div>
@@ -264,7 +275,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
   </div>
 
-  <section id="work">
+  <section id="work" class="has-fx">
+    <div class="fx-clip" aria-hidden="true"><div class="fx-layer fx-fade" data-bg="assets/hud-wireframe-grid.jpg" data-par="90" style="--fx-o:.18"></div></div>
     <div class="wrap">
       <div class="sec-head">
         <h2>Selected Work</h2>
@@ -316,7 +328,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
   </section>
 
-  <section id="contact">
+  <section id="contact" class="has-fx">
+    <div class="fx-clip" aria-hidden="true"><div class="fx-layer fx-fade" data-bg="assets/emerald-aurora.jpg" data-par="60" style="--fx-o:.5"></div></div>
     <div class="wrap">
       <div class="eyebrow">Get in touch</div>
       <h2>Have a character, creature or asset in mind?</h2>
@@ -543,6 +556,13 @@ document.querySelectorAll('.card,.sec-head,.about > *,.cols > div,#contact .wrap
 document.documentElement.classList.add('js');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
+/* atmosphere textures: loaded only when their section comes near the viewport */
+(()=>{const layers=[...document.querySelectorAll('.fx-layer[data-bg]')];
+  const show=el=>{const img=new Image();img.onload=()=>{el.style.backgroundImage=`url('${el.dataset.bg}')`;el.classList.add('on')};img.src=el.dataset.bg};
+  if(!('IntersectionObserver' in window)){layers.forEach(show);return}
+  const lo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){show(e.target);lo.unobserve(e.target)}}),{rootMargin:'200px 0px'});
+  const start=()=>layers.forEach(el=>lo.observe(el));
+  if(document.readyState==='complete')start();else addEventListener('load',start,{once:true});})();
 /* toolkit tabs (mobile) */
 (()=>{const tabs=[...document.querySelectorAll('.tk-tabs button')],cols=[...document.querySelectorAll('#toolkit .cols > div')];
   const set=i=>{tabs.forEach((t,k)=>{t.classList.toggle('on',k===i);t.setAttribute('aria-selected',k===i)});cols.forEach((c,k)=>c.classList.toggle('tk-on',k===i))};
@@ -551,7 +571,11 @@ if(!reduce){
   /* hero scroll depth */
   const stage=document.getElementById('stage'),hero=document.querySelector('.hero');
   let ticking=false;
+  const par=[...document.querySelectorAll('.fx-layer[data-par]')],fxHero=document.getElementById('fx-hero');let hx=0,hy=0;
   const onScroll=()=>{ticking=false;const vh=innerHeight;
+    par.forEach(el=>{const r=el.parentElement.getBoundingClientRect();if(r.bottom<-100||r.top>vh+100)return;
+      el.style.setProperty('--fx-y',(((r.top+r.height/2)-vh/2)/(vh+r.height)*-(+el.dataset.par)).toFixed(1)+'px')});
+    if(fxHero&&scrollY<innerHeight*1.2){fxHero.style.setProperty('--fx-y',(scrollY*.18+hy).toFixed(1)+'px');fxHero.style.setProperty('--fx-x',hx.toFixed(1)+'px')}
     const h=hero.offsetHeight,y=Math.min(scrollY,h);stage.style.setProperty('--hs',(y*.28).toFixed(1)+'px');stage.style.setProperty('--ho',(1-y/h*.9).toFixed(3));};
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
   if(fine){
@@ -561,7 +585,8 @@ if(!reduce){
     /* hero 3D tilt following the cursor */
     hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
       stage.style.setProperty('--hy',(x*9).toFixed(2)+'deg');stage.style.setProperty('--hx',(-y*7).toFixed(2)+'deg')});
-    hero.addEventListener('pointerleave',()=>{stage.style.setProperty('--hy','0deg');stage.style.setProperty('--hx','0deg')});
+    hero.addEventListener('pointerleave',()=>{stage.style.setProperty('--hy','0deg');stage.style.setProperty('--hx','0deg');hx=hy=0;onScroll()});
+    hero.addEventListener('pointermove',e=>{hx=-(e.clientX/innerWidth-.5)*24;hy=-(e.clientY/innerHeight-.5)*16;if(!ticking){ticking=true;requestAnimationFrame(onScroll)}});
     /* card tilt + glow that follows the cursor */
     grid.querySelectorAll('.card').forEach(c=>{let raf=0;
       c.addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
