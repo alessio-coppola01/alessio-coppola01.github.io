@@ -22,6 +22,9 @@
 <meta name="twitter:description" content="Characters, creatures, game-ready assets and muscle simulation.">
 <meta name="twitter:image" content="https://alessio-coppola01.github.io/assets/og-preview.jpg?v=4">
 <link rel="canonical" href="https://alessio-coppola01.github.io/">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
 <style>
 @font-face{font-family:'DM Sans';src:url('DMSans.ttf') format('truetype');font-weight:100 1000;font-display:swap}
@@ -125,6 +128,7 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 .m3d-poster{max-width:100%;max-height:100%;object-fit:contain;opacity:.45}
 .m3d-msg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:13px;color:#d9d4ca;background:rgba(0,0,0,.65);padding:6px 14px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .m3d.ready .m3d-msg,.m3d.ready .m3d-poster{display:none}
+.m3d.soon .m3d-poster{opacity:1}
 .m-thumbs button{width:92px;height:64px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;background:#000;position:relative}
 .m-thumbs button.on{border-color:var(--accent)}
 .m-thumbs img{width:100%;height:100%;object-fit:cover}
@@ -230,6 +234,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .fx-fade{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 78%,transparent 100%)}
 .hero .fx-clip{z-index:1}
 .hero .fx-layer{inset:-6%;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}
+.hero .fx-haze{inset:auto -12% -4% -12%;height:75%;background-position:center bottom;-webkit-mask-image:linear-gradient(to top,#000 40%,transparent);mask-image:linear-gradient(to top,#000 40%,transparent);animation:haze 28s ease-in-out infinite alternate}
+@keyframes haze{from{translate:-4% 0}to{translate:4% 0}}
+.divider{position:relative;height:140px;margin:-70px 0;pointer-events:none;overflow:hidden;z-index:0}
+.divider .fx-layer{inset:0;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 35%,transparent 75%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 35%,transparent 75%)}
+@media (min-width:861px) and (pointer:fine){body::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;background:url('assets/grain.jpg');opacity:.07;mix-blend-mode:screen}}
 @media (max-width:860px){
   nav ul{gap:18px}
   .hero video{opacity:.5;height:auto;width:min(120vw,560px);top:47%;-webkit-mask-image:radial-gradient(ellipse 58% 54% at 50% 48%,#000 30%,rgba(0,0,0,.6) 55%,transparent 80%);mask-image:radial-gradient(ellipse 58% 54% at 50% 48%,#000 30%,rgba(0,0,0,.6) 55%,transparent 80%)}
@@ -264,7 +273,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   <div class="hero">
     <video src="musclesim-hero.mp4" poster="musclesim-muscles.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
     <div class="rim" aria-hidden="true"></div><div class="glow" aria-hidden="true"></div>
-    <div class="fx-clip" aria-hidden="true"><div class="fx-layer" id="fx-hero" data-bg="assets/emerald-bokeh.jpg" style="--fx-o:.6"></div></div>
+    <div class="fx-clip" aria-hidden="true"><div class="fx-layer fx-haze" data-bg="assets/volumetric-haze.jpg" style="--fx-o:.75"></div><div class="fx-layer" id="fx-hero" data-bg="assets/emerald-bokeh.jpg" style="--fx-o:.6"></div></div>
     <div class="wrap">
       <div class="stage" id="stage">
       <div class="eyebrow">Portfolio</div>
@@ -286,6 +295,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
   </section>
 
+  <div class="divider" aria-hidden="true"><div class="fx-layer" data-bg="assets/light-streaks.jpg" style="--fx-o:.9"></div></div>
+
   <section id="about">
     <div class="wrap about">
       <img src="alessio.jpg" alt="Portrait of Alessio Coppola" loading="lazy">
@@ -298,7 +309,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
   </section>
 
-  <section id="toolkit">
+  <section id="toolkit" class="has-fx">
+    <div class="fx-clip" aria-hidden="true"><div class="fx-layer fx-fade" data-bg="assets/topology-flow.jpg" data-par="70" style="--fx-o:.16"></div></div>
     <div class="wrap">
       <div class="sec-head"><h2>Toolkit</h2></div>
       <div class="tk-tabs" role="tablist" aria-label="Toolkit categories"><button role="tab" class="on" aria-selected="true" data-i="0">Software</button><button role="tab" aria-selected="false" data-i="1">Skills</button><button role="tab" aria-selected="false" data-i="2">Background</button></div>
@@ -327,6 +339,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
         </div>
     </div>
   </section>
+
+  <div class="divider" aria-hidden="true"><div class="fx-layer" data-bg="assets/light-streaks.jpg" style="--fx-o:.9"></div></div>
 
   <section id="contact" class="has-fx">
     <div class="fx-clip" aria-hidden="true"><div class="fx-layer fx-fade" data-bg="assets/emerald-aurora.jpg" data-par="60" style="--fx-o:.5"></div></div>
@@ -473,7 +487,7 @@ function loadViewer(){
 }
 function initModel(el){
   const msg=el.querySelector('.m3d-msg');
-  const fail=()=>{if(!el.isConnected)return;el.classList.remove('ready');el.querySelector('model-viewer')?.remove();msg.textContent='3D model coming soon'};
+  const fail=()=>{if(!el.isConnected)return;el.classList.remove('ready');el.classList.add('soon');el.querySelector('model-viewer')?.remove();el.querySelector('.m3d-poster').src='assets/model-coming-soon.jpg';msg.textContent='3D model coming soon'};
   fetch(el.dataset.src,{method:'HEAD',cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('missing');return loadViewer()}).then(()=>{
     if(!el.isConnected)return;
     const mv=document.createElement('model-viewer');
