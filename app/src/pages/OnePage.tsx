@@ -6,15 +6,14 @@ import { Compare } from '../components/sections';
 
 const ModelBlock = lazy(() => import('../components/sections').then((m) => ({ default: m.ModelBlock })));
 
-const webglOK = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
 
 /* ================= HERO (WebGL showreel) ================= */
 const CLIPS = [
-  { id: 'musclesim', src: 'musclesim-hero-clean.mp4', tall: true, key: 0 },
-  { id: 'vorkthaal', src: 'vorkthaal-loop.mp4', key: 0.03 },
-  { id: 'eldrak', src: 'eldrak-loop.mp4', key: 0.12 },
-  { id: 'skeleton', src: 'skeleton-loop.mp4', tall: true, key: 0.03 },
-  { id: 'barrel', src: 'barrel-loop.mp4', tall: true, key: 0.04 },
+  { id: 'musclesim', src: 'musclesim-hero-clean.mp4', tall: true },
+  { id: 'vorkthaal', src: 'vorkthaal-loop.mp4' },
+  { id: 'eldrak', src: 'eldrak-loop.mp4' },
+  { id: 'skeleton', src: 'skeleton-loop.mp4', tall: true },
+  { id: 'barrel', src: 'barrel-loop.mp4', tall: true },
 ].filter((c) => PROJECTS.some((p) => p.id === c.id));
 const DUR = 6000;
 
@@ -27,14 +26,14 @@ function Hero({ onOpen, modalOpen }: { onOpen: (id: string) => void; modalOpen: 
   const [tick, setTick] = useState(0);
   const btn = useMagnetic<HTMLAnchorElement>();
   const reduce = prefersReducedMotion();
+  const stageEl = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (reduce || !webglOK()) { setGl('off'); return; }
+    if (reduce) { setGl('off'); return; }
     let alive = true;
     import('../webgl/Reel').then(({ createReel }) => {
-      if (!alive || !canvas.current) return;
-      const r = createReel(canvas.current, CLIPS.map((c) => ({ ...c, src: asset(c.src) })), { duration: DUR, onChange: (i) => { setCur(i); setTick((t) => t + 1); } });
-      if (!r) { setGl('off'); return; }
+      if (!alive || !canvas.current || !stageEl.current) return;
+      const r = createReel(stageEl.current, canvas.current, CLIPS.map((c) => ({ ...c, src: asset(c.src) })), { duration: DUR, onChange: (i) => { setCur(i); setTick((t) => t + 1); } });
       reel.current = r; setGl('on');
     });
     return () => { alive = false; reel.current?.dispose(); reel.current = null; };
@@ -57,7 +56,10 @@ function Hero({ onOpen, modalOpen }: { onOpen: (id: string) => void; modalOpen: 
   let k = 0;
   return (
     <section ref={root} className="hero" aria-label="Introduction">
-      <canvas ref={canvas} className={`reel-gl ${gl === 'on' ? 'on' : ''}`} aria-hidden="true" />
+      <div ref={stageEl} className={`reel-stage ${gl === 'on' ? 'on' : ''}`} aria-hidden="true">
+        <canvas ref={canvas} className="reel-gl" />
+      </div>
+      <div className="reel-vig" aria-hidden="true" />
       {gl === 'off' && <video className="reel-fallback" src={asset(CLIPS[0].src)} poster={asset('musclesim-muscles.jpg')} muted loop playsInline autoPlay={!reduce} aria-hidden="true" />}
       <div className="hero-glow" aria-hidden="true" />
       <div className="wrap hero-in">
