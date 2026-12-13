@@ -21,7 +21,7 @@ import{g as te,p as oe,u as re,f as ie}from"./gl-3RBPeSyD.js";const ne="attribut
     vec2 s = vec2(1.0);
     if (fit < 0.5) { if (ra > rv) s.y = rv / ra; else s.x = ra / rv; }
     else { if (ra > rv) s.x = ra / rv; else s.y = rv / ra; }
-    float zoom = (1.0 + uScroll * 0.12) * mix(1.0, mix(1.25, 1.75, step(1.0, rv)), uMobile); // landscape clips on phones: contain, then zoom in
+    float zoom = (1.0 + uScroll * 0.12) * mix(1.0, mix(1.0, 1.6, step(1.0, rv)), uMobile); // landscape clips on phones: contain, then zoom in
     return (uv - 0.5) * s / zoom + 0.5;
   }
   vec3 sampleVid(sampler2D t, vec2 uv, vec2 size, float fit, float key){
