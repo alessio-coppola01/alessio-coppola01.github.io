@@ -144,7 +144,7 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 .chips span{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg2)}
 
 /* about */
-#about{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#about{background:linear-gradient(to bottom,transparent,rgba(18,20,23,.6) 20%,rgba(18,20,23,.6) 80%,transparent)}
 .about{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:64px;align-items:center;max-width:1040px}
 .about img{border-radius:14px;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1)}
 .about .bio{font-size:18px;color:#d6d1c7;margin-top:22px;max-width:640px}
@@ -226,40 +226,25 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 
 /* ===== atmosphere layers (screen-blended textures) ===== */
-.has-fx{position:relative}
-.has-fx > .wrap{position:relative;z-index:1}
-.fx-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .fx-layer{position:absolute;left:0;right:0;top:-10%;bottom:-10%;background:center/cover no-repeat;mix-blend-mode:screen;pointer-events:none;transform:translate3d(var(--fx-x,0px),var(--fx-y,0px),0);will-change:transform;opacity:0;transition:opacity 1.2s ease}
 .fx-layer.on{opacity:var(--fx-o,.3)}
 /* ===== slow ambient motion (compositor-friendly; paused off-screen and with reduced motion) ===== */
 @property --pulse{syntax:'<number>';inherits:false;initial-value:1}
 .fx-layer.on{opacity:calc(var(--fx-o,.3) * var(--pulse))}
-.fx-clip .fx-layer,.divider .fx-layer,.m3d.soon .m3d-poster{animation-play-state:paused!important}
-.play .fx-layer,.m3d.soon .m3d-poster{animation-play-state:running!important}
-#fx-hero{animation:bokehDrift 38s ease-in-out infinite alternate,pulse 7s ease-in-out infinite}
 @keyframes bokehDrift{0%{translate:0 0;scale:1}50%{translate:-1.5% -3%;scale:1.05}100%{translate:1.5% -5%;scale:1.08}}
 @keyframes pulse{0%,100%{--pulse:.7}50%{--pulse:1}}
-.divider .fx-layer{animation:streak 9s ease-in-out infinite}
-.divider:last-of-type .fx-layer{animation-delay:-4.5s}
-@keyframes streak{0%,100%{scale:.85 1;--pulse:.55}50%{scale:1.15 1;--pulse:1}}
-#contact .fx-layer{animation:aurora 34s ease-in-out infinite alternate}
-@keyframes aurora{0%{translate:-3% 0;scale:1.02}100%{translate:3% -2%;scale:1.08}}
-#toolkit .fx-layer{left:-10%;right:-10%;animation:topo 46s ease-in-out infinite alternate}
-@keyframes topo{0%{translate:-4% 0}100%{translate:4% -1.5%}}
-.scan{position:absolute;left:0;right:0;top:0;height:160px;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(to bottom,transparent,rgba(58,184,119,.07) 45%,rgba(140,255,200,.12) 50%,rgba(58,184,119,.07) 55%,transparent);translate:0 -200px;opacity:0;animation:scan 11s cubic-bezier(.45,0,.2,1) infinite;animation-play-state:paused}
-.play .scan{animation-play-state:running}
-@keyframes scan{0%{translate:0 -200px;opacity:0}8%{opacity:1}55%{opacity:1}62%{translate:0 calc(var(--scan-h,900px));opacity:0}100%{translate:0 calc(var(--scan-h,900px));opacity:0}}
+#atmo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#atmo .fx-layer{-webkit-mask-image:none;mask-image:none}
+.atmo-far{inset:-15% -8%!important;animation:bokehDrift 54s ease-in-out infinite alternate,pulse 9s ease-in-out infinite}
+.atmo-near{inset:-25% -15%!important;rotate:180deg;background-size:cover;animation:bokehDrift 38s ease-in-out infinite alternate-reverse,pulse 6.5s ease-in-out -3s infinite}
+.atmo-haze{top:auto!important;height:60%;bottom:-6%!important;left:-12%!important;right:-12%!important;background-position:center bottom!important;-webkit-mask-image:linear-gradient(to top,#000 35%,transparent)!important;mask-image:linear-gradient(to top,#000 35%,transparent)!important;animation:haze 30s ease-in-out infinite alternate}
+@keyframes haze{from{translate:-4% 0}to{translate:4% 0}}
+.modal-on #atmo .fx-layer{animation-play-state:paused}
+main,footer{position:relative;z-index:1}
 .m3d.soon .m3d-poster{animation:ring 3.2s ease-in-out infinite}
 @keyframes ring{0%,100%{filter:brightness(.9)}50%{filter:brightness(1.3)}}
 
-.fx-fade{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 78%,transparent 100%)}
-.hero .fx-clip{z-index:1}
-.hero .fx-layer{inset:-6%;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}
-.hero .fx-haze{inset:auto -12% -4% -12%;height:75%;background-position:center bottom;-webkit-mask-image:linear-gradient(to top,#000 40%,transparent);mask-image:linear-gradient(to top,#000 40%,transparent);animation:haze 28s ease-in-out infinite alternate}
 @keyframes haze{from{translate:-4% 0}to{translate:4% 0}}
-.divider{position:relative;height:140px;margin:-70px 0;pointer-events:none;overflow:hidden;z-index:0}
-.divider .fx-layer{inset:0;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 35%,transparent 75%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 35%,transparent 75%)}
-@media (min-width:861px) and (pointer:fine){body::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;background:url('assets/grain.jpg');opacity:.07;mix-blend-mode:screen}}
 @media (max-width:860px){
   nav ul{gap:18px}
   .hero video{opacity:.5;height:auto;width:min(120vw,560px);top:47%;-webkit-mask-image:radial-gradient(ellipse 58% 54% at 50% 48%,#000 30%,rgba(0,0,0,.6) 55%,transparent 80%);mask-image:radial-gradient(ellipse 58% 54% at 50% 48%,#000 30%,rgba(0,0,0,.6) 55%,transparent 80%)}
@@ -277,6 +262,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 </style>
 </head>
 <body>
+<div id="atmo" aria-hidden="true"><div class="fx-layer atmo-far" data-bg="assets/emerald-bokeh.jpg" style="--fx-o:.4"></div><div class="fx-layer atmo-near" data-bg="assets/emerald-bokeh.jpg" style="--fx-o:.5"></div><div class="fx-layer atmo-haze" data-bg="assets/volumetric-haze.jpg" style="--fx-o:.75"></div></div>
 <a class="skip" href="#work">Skip to projects</a>
 
 <header>
@@ -294,7 +280,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   <div class="hero">
     <video src="musclesim-hero.mp4" poster="musclesim-muscles.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
     <div class="rim" aria-hidden="true"></div><div class="glow" aria-hidden="true"></div>
-    <div class="fx-clip" aria-hidden="true"><div class="fx-layer fx-haze" data-bg="assets/volumetric-haze.jpg" style="--fx-o:.75"></div><div class="fx-layer" id="fx-hero" data-bg="assets/emerald-bokeh.jpg" style="--fx-o:.6"></div></div>
     <div class="wrap">
       <div class="stage" id="stage">
       <div class="eyebrow">Portfolio</div>
@@ -305,8 +290,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
   </div>
 
-  <section id="work" class="has-fx">
-    <div class="fx-clip" aria-hidden="true"><div class="fx-layer fx-fade" data-bg="assets/hud-wireframe-grid.jpg" data-par="90" style="--fx-o:.18"></div><div class="scan"></div></div>
+  <section id="work">
     <div class="wrap">
       <div class="sec-head">
         <h2>Selected Work</h2>
@@ -315,8 +299,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <div class="grid" id="grid"></div>
     </div>
   </section>
-
-  <div class="divider" aria-hidden="true"><div class="fx-layer" data-bg="assets/light-streaks.jpg" style="--fx-o:.9"></div></div>
 
   <section id="about">
     <div class="wrap about">
@@ -330,8 +312,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
   </section>
 
-  <section id="toolkit" class="has-fx">
-    <div class="fx-clip" aria-hidden="true"><div class="fx-layer fx-fade" data-bg="assets/topology-flow.jpg" data-par="70" style="--fx-o:.16"></div></div>
+  <section id="toolkit">
     <div class="wrap">
       <div class="sec-head"><h2>Toolkit</h2></div>
       <div class="tk-tabs" role="tablist" aria-label="Toolkit categories"><button role="tab" class="on" aria-selected="true" data-i="0">Software</button><button role="tab" aria-selected="false" data-i="1">Skills</button><button role="tab" aria-selected="false" data-i="2">Background</button></div>
@@ -361,10 +342,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
   </section>
 
-  <div class="divider" aria-hidden="true"><div class="fx-layer" data-bg="assets/light-streaks.jpg" style="--fx-o:.9"></div></div>
-
-  <section id="contact" class="has-fx">
-    <div class="fx-clip" aria-hidden="true"><div class="fx-layer fx-fade" data-bg="assets/emerald-aurora.jpg" data-par="60" style="--fx-o:.5"></div></div>
+  <section id="contact">
     <div class="wrap">
       <div class="eyebrow">Get in touch</div>
       <h2>Have a character, creature or asset in mind?</h2>
@@ -564,13 +542,13 @@ function openModal(i){
   document.getElementById('m-desc').innerHTML=p.desc.map(t=>`<p>${t}</p>`).join('');
   document.getElementById('m-tools').innerHTML=p.tools.map(t=>`<span>${t}</span>`).join('');
   modal.classList.add('open');modal.scrollTop=0;document.body.style.overflow='hidden';
-  track.scrollLeft=0;setCur(0);setInert(true);document.getElementById('m-close').focus();
+  track.scrollLeft=0;setCur(0);setInert(true);document.documentElement.classList.add('modal-on');document.getElementById('m-close').focus();
 }
 const behind=[...document.querySelectorAll('body > header, body > main, body > footer, body > .skip')];
 function setInert(on){behind.forEach(el=>{if(on){el.setAttribute('inert','');el.setAttribute('aria-hidden','true')}else{el.removeAttribute('inert');el.removeAttribute('aria-hidden')}})}
 function focusables(){return [...modal.querySelectorAll('button,[href],input,select,textarea,video[controls],[tabindex]:not([tabindex="-1"])')]
   .filter(el=>!el.disabled&&!el.hidden&&el.offsetParent!==null&&getComputedStyle(el).visibility!=='hidden')}
-function closeModal(){modal.classList.remove('open');if(io)io.disconnect();track.innerHTML='';document.body.style.overflow='';setInert(false);
+function closeModal(){modal.classList.remove('open');if(io)io.disconnect();track.innerHTML='';document.body.style.overflow='';setInert(false);document.documentElement.classList.remove('modal-on');
   if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true});lastFocus=null}
 prevB.onclick=()=>go(cur-1);nextB.onclick=()=>go(cur+1);
 document.getElementById('m-close').onclick=closeModal;
@@ -594,14 +572,8 @@ const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
 /* atmosphere textures: loaded only when their section comes near the viewport */
 (()=>{const layers=[...document.querySelectorAll('.fx-layer[data-bg]')];
   const show=el=>{const img=new Image();img.onload=()=>{el.style.backgroundImage=`url('${el.dataset.bg}')`;el.classList.add('on');setTimeout(()=>{el.style.transition='none'},1400)};img.src=el.dataset.bg};
-  if(!('IntersectionObserver' in window)){layers.forEach(show);return}
-  const lo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){show(e.target);lo.unobserve(e.target)}}),{rootMargin:'200px 0px'});
-  const start=()=>layers.forEach(el=>lo.observe(el));
+  const start=()=>layers.forEach(show);
   if(document.readyState==='complete')start();else addEventListener('load',start,{once:true});})();
-/* run ambient animations only while their layer is on screen */
-(()=>{const els=[...document.querySelectorAll('.fx-clip,.divider')];if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('play'));return}
-  const po=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('play',e.isIntersecting);if(e.isIntersecting)e.target.style.setProperty('--scan-h',e.target.offsetHeight+'px')}),{rootMargin:'50px 0px'});
-  els.forEach(e=>po.observe(e));})();
 /* toolkit tabs (mobile) */
 (()=>{const tabs=[...document.querySelectorAll('.tk-tabs button')],cols=[...document.querySelectorAll('#toolkit .cols > div')];
   const set=i=>{tabs.forEach((t,k)=>{t.classList.toggle('on',k===i);t.setAttribute('aria-selected',k===i)});cols.forEach((c,k)=>c.classList.toggle('tk-on',k===i))};
@@ -610,11 +582,11 @@ if(!reduce){
   /* hero scroll depth */
   const stage=document.getElementById('stage'),hero=document.querySelector('.hero');
   let ticking=false;
-  const par=[...document.querySelectorAll('.fx-layer[data-par]')],fxHero=document.getElementById('fx-hero');let hx=0,hy=0;
+  const far=document.querySelector('.atmo-far'),near=document.querySelector('.atmo-near');let hx=0,hy=0;
   const onScroll=()=>{ticking=false;const vh=innerHeight;
-    par.forEach(el=>{const r=el.parentElement.getBoundingClientRect();if(r.bottom<-100||r.top>vh+100)return;
-      el.style.setProperty('--fx-y',(((r.top+r.height/2)-vh/2)/(vh+r.height)*-(+el.dataset.par)).toFixed(1)+'px')});
-    if(fxHero&&scrollY<innerHeight*1.2){fxHero.style.setProperty('--fx-y',(scrollY*.18+hy).toFixed(1)+'px');fxHero.style.setProperty('--fx-x',hx.toFixed(1)+'px')}
+    const prog=scrollY/Math.max(1,document.documentElement.scrollHeight-vh);
+    far.style.setProperty('--fx-y',(-prog*vh*.06+hy*.5).toFixed(1)+'px');far.style.setProperty('--fx-x',(hx*.5).toFixed(1)+'px');
+    near.style.setProperty('--fx-y',(-prog*vh*.16+hy).toFixed(1)+'px');near.style.setProperty('--fx-x',hx.toFixed(1)+'px');
     const h=hero.offsetHeight,y=Math.min(scrollY,h);stage.style.setProperty('--hs',(y*.28).toFixed(1)+'px');stage.style.setProperty('--ho',(1-y/h*.9).toFixed(3));};
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
   if(fine){
@@ -624,8 +596,8 @@ if(!reduce){
     /* hero 3D tilt following the cursor */
     hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
       stage.style.setProperty('--hy',(x*9).toFixed(2)+'deg');stage.style.setProperty('--hx',(-y*7).toFixed(2)+'deg')});
-    hero.addEventListener('pointerleave',()=>{stage.style.setProperty('--hy','0deg');stage.style.setProperty('--hx','0deg');hx=hy=0;onScroll()});
-    hero.addEventListener('pointermove',e=>{hx=-(e.clientX/innerWidth-.5)*24;hy=-(e.clientY/innerHeight-.5)*16;if(!ticking){ticking=true;requestAnimationFrame(onScroll)}});
+    hero.addEventListener('pointerleave',()=>{stage.style.setProperty('--hy','0deg');stage.style.setProperty('--hx','0deg')});
+    addEventListener('pointermove',e=>{hx=-(e.clientX/innerWidth-.5)*20;hy=-(e.clientY/innerHeight-.5)*14;if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
     /* card tilt + glow that follows the cursor */
     grid.querySelectorAll('.card').forEach(c=>{let raf=0;
       c.addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
