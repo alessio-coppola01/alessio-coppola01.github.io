@@ -1,66 +1,46 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { asset, CATEGORIES, PROFILE, PROJECTS, type Project } from '../data/projects';
-import { getLenis, gsap, prefersReducedMotion, finePointer, ScrollTrigger } from '../lib/motion';
+import { getLenis, gsap, prefersReducedMotion, finePointer } from '../lib/motion';
 import { Arrow, Icon, Reveal, SplitText, useMagnetic } from '../components/ui';
 import { Compare } from '../components/sections';
 
 const ModelBlock = lazy(() => import('../components/sections').then((m) => ({ default: m.ModelBlock })));
 
 
-/* ================= HERO (WebGL showreel) ================= */
-const CLIPS = [
-  { id: 'musclesim', src: 'musclesim-hero-clean.mp4', tall: true },
-  { id: 'vorkthaal', src: 'vorkthaal-loop.mp4' },
-  { id: 'eldrak', src: 'eldrak-loop.mp4' },
-  { id: 'skeleton', src: 'skeleton-loop.mp4', tall: true },
-  { id: 'barrel', src: 'barrel-loop.mp4', tall: true },
-].filter((c) => PROJECTS.some((p) => p.id === c.id));
-const DUR = 6000;
-
+/* ================= HERO (muscle simulation, as on the live site) ================= */
 function Hero({ onOpen, modalOpen }: { onOpen: (id: string) => void; modalOpen: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
   const root = useRef<HTMLElement>(null);
-  const reel = useRef<import('../webgl/Reel').Reel | null>(null);
-  const [cur, setCur] = useState(0);
-  const [gl, setGl] = useState<'pending' | 'on' | 'off'>('pending');
-  const [tick, setTick] = useState(0);
+  const vid = useRef<HTMLVideoElement>(null);
   const btn = useMagnetic<HTMLAnchorElement>();
   const reduce = prefersReducedMotion();
-  const stageEl = useRef<HTMLDivElement>(null);
+  const p = PROJECTS.find((x) => x.id === 'musclesim')!;
 
+  // pause the video when the modal is open, the hero is off-screen or the tab is hidden
   useEffect(() => {
-    if (reduce) { setGl('off'); return; }
-    let alive = true;
-    import('../webgl/Reel').then(({ createReel }) => {
-      if (!alive || !canvas.current || !stageEl.current) return;
-      const r = createReel(stageEl.current, canvas.current, CLIPS.map((c) => ({ ...c, src: asset(c.src) })), { duration: DUR, onChange: (i) => { setCur(i); setTick((t) => t + 1); } });
-      reel.current = r; setGl('on');
-    });
-    return () => { alive = false; reel.current?.dispose(); reel.current = null; };
-  }, [reduce]);
+    const v = vid.current; if (!v || reduce) return;
+    let visible = true;
+    const sync = () => { if (visible && !modalOpen && !document.hidden) v.play().catch(() => {}); else v.pause(); };
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.05 });
+    io.observe(v); document.addEventListener('visibilitychange', sync); sync();
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', sync); };
+  }, [modalOpen, reduce]);
 
-  useEffect(() => { reel.current?.pause(modalOpen); }, [modalOpen]);
-
-  // scroll: copy drifts away, reel zooms
+  // scroll: copy drifts away
   useEffect(() => {
     if (reduce || !root.current) return;
     const ctx = gsap.context(() => {
       gsap.to('.stage', { y: () => innerHeight * 0.22, opacity: 0.1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } });
-      ScrollTrigger.create({ trigger: root.current, start: 'top top', end: 'bottom top', onUpdate: (s) => reel.current?.setScroll(s.progress) });
     }, root);
     return () => ctx.revert();
   }, [reduce]);
 
-  const p = PROJECTS.find((x) => x.id === CLIPS[cur].id)!;
   const title = 'Junior 3D Artist';
   let k = 0;
   return (
     <section ref={root} className="hero" aria-label="Introduction">
-      <div ref={stageEl} className={`reel-stage ${gl === 'on' ? 'on' : ''}`} aria-hidden="true">
-        <canvas ref={canvas} className="reel-gl" />
+      <div className="reel" aria-hidden="true">
+        <video ref={vid} src={asset('musclesim-hero.mp4')} poster={asset('musclesim-muscles.jpg')} muted loop playsInline autoPlay={!reduce} preload="auto" />
       </div>
-      <div className="reel-vig" aria-hidden="true" />
-      {gl === 'off' && <video className="reel-fallback" src={asset(CLIPS[0].src)} poster={asset('musclesim-muscles.jpg')} muted loop playsInline autoPlay={!reduce} aria-hidden="true" />}
       <div className="hero-glow" aria-hidden="true" />
       <div className="wrap hero-in">
         <div className="stage">
@@ -77,23 +57,11 @@ function Hero({ onOpen, modalOpen }: { onOpen: (id: string) => void; modalOpen: 
           <a ref={btn} className="btn-outline fade" style={{ animationDelay: '1s' }} href="#work">Explore works <Arrow dir="down" /></a>
         </div>
       </div>
-      {gl === 'on' && CLIPS.length > 1 && (
-        <div className="reel-ui fade" style={{ animationDelay: '1.3s' }}>
-          <div className="reel-bars" role="group" aria-label="Showreel">
-            {CLIPS.map((c, i) => {
-              const pr = PROJECTS.find((x) => x.id === c.id)!;
-              return (
-                <button key={c.id} type="button" aria-label={`Show ${pr.title}`} className={i < cur ? 'done' : i === cur ? 'cur' : ''} onClick={() => reel.current?.goTo(i)}>
-                  <i key={i === cur ? `c${tick}` : 'x'} style={{ animationDuration: `${DUR}ms`, animationPlayState: modalOpen ? 'paused' : 'running' }} />
-                </button>
-              );
-            })}
-          </div>
-          <button type="button" className="reel-title" onClick={() => onOpen(p.id)}>
-            <span className="n">{String(cur + 1).padStart(2, '0')}</span>{p.category.split(' ')[0]}<b>{p.title} <Arrow /></b>
-          </button>
-        </div>
-      )}
+      <div className="reel-ui fade" style={{ animationDelay: '1.3s' }}>
+        <button type="button" className="reel-title" onClick={() => onOpen(p.id)}>
+          <span className="n">01</span>Simulation<b>{p.title} <Arrow /></b>
+        </button>
+      </div>
     </section>
   );
 }
