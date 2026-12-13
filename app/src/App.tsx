@@ -34,6 +34,10 @@ export default function App() {
   // WebGL atmosphere (lazy, after first paint)
   useEffect(() => {
     if (reduce || !atmo.current) return;
+    // low-end / data-saver phones keep the CSS haze only: one WebGL context (the reel) is enough
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    const lowEnd = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4 || !!nav.connection?.saveData;
+    if (lowEnd && matchMedia('(pointer: coarse)').matches) return;
     let dispose: (() => void) | undefined, alive = true;
     const start = () => import('./webgl/Atmosphere').then(({ createAtmosphere }) => {
       if (!alive || !atmo.current) return;

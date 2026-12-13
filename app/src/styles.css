@@ -1,5 +1,5 @@
 /* ================= Design tokens (v2 look) ================= */
-@font-face{font-family:'DM Sans';src:url('/DMSans.ttf') format('truetype');font-weight:100 1000;font-display:swap}
+@font-face{font-family:'DM Sans';src:url('/DMSans-latin.woff2') format('woff2');font-weight:100 1000;font-display:swap}
 :root{
   --bg:#0b0c0e;--bg2:#121417;--line:#23262b;--line2:#30343a;--text:#ece7dd;--muted:#9a978f;
   --accent:#3ab877;--accent-dim:#0a593c;--ease:cubic-bezier(.2,.7,.2,1);
@@ -120,7 +120,7 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 .marquee{overflow:hidden;padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
 .mq-track{display:flex;align-items:center;width:max-content;animation:mq 38s linear infinite}
 .marquee:hover .mq-track{animation-play-state:paused}
-.mq-track span{font-size:clamp(30px,5vw,66px);font-weight:600;letter-spacing:-1px;white-space:nowrap;padding:0 28px;color:transparent;-webkit-text-stroke:1px rgba(236,231,221,.28);transition:color .3s,-webkit-text-stroke-color .3s}
+.mq-track span{font-size:clamp(30px,5vw,66px);font-weight:600;letter-spacing:-1px;white-space:nowrap;padding:0 28px;color:transparent;-webkit-text-stroke:1px rgba(236,231,221,.4);transition:color .3s,-webkit-text-stroke-color .3s}
 .mq-track span:hover{color:var(--text);-webkit-text-stroke-color:transparent}
 .mq-track i{font-style:normal;color:var(--accent);font-size:clamp(18px,2.4vw,30px);text-shadow:0 0 12px rgba(58,184,119,.8)}
 @keyframes mq{to{transform:translateX(-50%)}}
@@ -140,7 +140,7 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 /* toolkit */
 .tk-tabs{display:none}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
-.cols h4{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.cols h3{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
 .cols ul{list-style:none}
 .cols li{position:relative;font-size:15px;color:#d6d1c7;padding:8px 0;border-bottom:1px solid var(--line);transition:color .25s,padding .25s,border-color .25s}
 .cols li::before{content:"";position:absolute;left:0;top:50%;width:0;height:2px;background:var(--accent);transform:translateY(-50%);transition:width .25s;box-shadow:0 0 8px rgba(58,184,119,.7)}

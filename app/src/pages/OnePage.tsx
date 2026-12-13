@@ -10,7 +10,7 @@ const webglOK = () => { try { const c = document.createElement('canvas'); return
 
 /* ================= HERO (WebGL showreel) ================= */
 const CLIPS = [
-  { id: 'musclesim', src: 'musclesim-hero.mp4', tall: true, key: 0.62 },
+  { id: 'musclesim', src: 'musclesim-hero-clean.mp4', tall: true, key: 0 },
   { id: 'vorkthaal', src: 'vorkthaal-loop.mp4', key: 0.03 },
   { id: 'eldrak', src: 'eldrak-loop.mp4', key: 0.12 },
   { id: 'skeleton', src: 'skeleton-loop.mp4', tall: true, key: 0.03 },
@@ -87,7 +87,7 @@ function Hero({ onOpen, modalOpen }: { onOpen: (id: string) => void; modalOpen: 
               );
             })}
           </div>
-          <button type="button" className="reel-title" onClick={() => onOpen(p.id)} aria-label={`Open project: ${p.title}`}>
+          <button type="button" className="reel-title" onClick={() => onOpen(p.id)}>
             <span className="n">{String(cur + 1).padStart(2, '0')}</span>{p.category.split(' ')[0]}<b>{p.title} <Arrow /></b>
           </button>
         </div>
@@ -358,7 +358,7 @@ function Toolkit() {
         <div className="cols">
           {cols.map((c, i) => (
             <Reveal key={c.h} className={`col ${tab === i ? 'tk-on' : ''}`} delay={i * 90}>
-              <h4>{c.h}</h4><ul>{c.items.map((x) => <li key={x}>{x}</li>)}</ul>
+              <h3>{c.h}</h3><ul>{c.items.map((x) => <li key={x}>{x}</li>)}</ul>
             </Reveal>
           ))}
         </div>
