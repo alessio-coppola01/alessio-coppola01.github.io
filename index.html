@@ -6,6 +6,7 @@
 <title>Alessio Coppola — Junior 3D Artist</title>
 <meta name="description" content="Portfolio of Alessio Coppola, Junior 3D Artist: characters, creatures and game-ready assets.">
 <meta name="theme-color" content="#0b0c0e">
+<meta name="color-scheme" content="dark">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -29,8 +30,20 @@
   --accent:#3ab877;--accent-dim:#0a593c;--navy:#0f2a5c;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{color-scheme:dark;scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+/* animated fog background */
+.fog{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.fog i{position:absolute;left:-15%;right:-15%;bottom:-6%;height:80%;background:url(bg-fog.jpg) center bottom/cover no-repeat;mix-blend-mode:screen;will-change:transform;-webkit-mask-image:linear-gradient(to top,#000 45%,transparent);mask-image:linear-gradient(to top,#000 45%,transparent)}
+.fog i:nth-child(1){animation:fogA 38s ease-in-out infinite alternate}
+.fog i:nth-child(2){opacity:.55;animation:fogB 52s ease-in-out infinite alternate}
+@keyframes fogA{from{transform:translate3d(-5%,0,0) scale(1.04)}to{transform:translate3d(5%,-3%,0) scale(1.12)}}
+@keyframes fogB{from{transform:scaleX(-1) translate3d(-6%,2%,0);opacity:.3}to{transform:scaleX(-1) translate3d(6%,-4%,0);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.fog i{animation:none}}
+.fog-gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;image-rendering:auto}
+.fog-on .fog{display:none}
+
+
 a{color:inherit;text-decoration:none}
 img,video{display:block;max-width:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
@@ -55,8 +68,10 @@ nav ul a:hover{color:var(--text)}
 .hero p{margin-top:22px;font-size:clamp(16px,1.6vw,19px);color:#cfcac0;max-width:560px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .btn-outline{display:inline-flex;align-items:center;gap:10px;margin-top:34px;padding:13px 28px;border-radius:999px;border:1px solid var(--accent);color:var(--text);font-weight:600;font-size:15px;background:rgba(11,12,14,.35);transition:all .25s}
 .btn-outline svg{height:14px;width:auto;transition:transform .25s}
-.btn-outline:hover,.btn-outline:focus-visible{background:var(--accent);color:#06140d}
-.btn-outline:hover svg{transform:translateY(3px)}
+.btn-outline{-webkit-tap-highlight-color:transparent}
+.btn-outline:focus-visible{background:rgba(58,184,119,.14);color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(58,184,119,.25)}
+@media (hover:hover) and (pointer:fine){.btn-outline:hover{background:rgba(58,184,119,.14);color:var(--accent)}.btn-outline:hover svg{transform:translateY(3px)}}
+.btn-outline:active{transform:scale(.97)}
 .btn{display:inline-flex;align-items:center;gap:10px;margin-top:34px;padding:14px 26px;border-radius:999px;background:var(--accent);color:#06140d;font-weight:700;font-size:15px;transition:transform .2s,background .2s}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:10px}
@@ -130,7 +145,7 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 .chips span{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg2)}
 
 /* about */
-#about{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#about{background:rgba(18,20,23,.55);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .about{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:64px;align-items:center;max-width:1040px}
 .about img{border-radius:14px;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1)}
 .about .bio{font-size:18px;color:#d6d1c7;margin-top:22px;max-width:640px}
@@ -170,6 +185,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 </style>
 </head>
 <body>
+<div class="fog" aria-hidden="true"><i></i><i></i></div>
 <a class="skip" href="#work">Skip to projects</a>
 
 <header>
@@ -421,6 +437,43 @@ document.querySelectorAll('.card,.sec-head,.about > *,.cols > div,#contact .wrap
 
 /* analytics (GoatCounter) */
 if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
+</script>
+
+<script>
+/* animated fog: tiny WebGL shader (domain-warped noise), drawn at low resolution and stretched (fog is soft anyway) */
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var c=document.createElement('canvas');c.className='fog-gl';c.setAttribute('aria-hidden','true');
+  var gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
+  if(!gl)return;
+  var vs='attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  var fs='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+'varying vec2 u;uniform float t;uniform float a;'+
+   'float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}'+
+   'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
+   'float fb(vec2 p){float v=0.,s=.5;for(int i=0;i<5;i++){v+=s*n(p);p=p*2.02+vec2(1.7,9.2);s*=.5;}return v;}'+
+   'void main(){vec2 q=vec2(u.x*a,u.y)*1.6;'+
+   'vec2 w=vec2(fb(q+vec2(t*.12,t*.05)),fb(q+vec2(5.2,1.3)-vec2(t*.10,0.)));'+
+   'float f=fb(q*1.2+w*1.8+vec2(t*.08,-t*.035));'+
+   'float m=smoothstep(.95,.0,u.y);'+                       /* fog lives in the lower part of the screen */
+   'float d=pow(f,1.4)*m*1.8;'+
+   'd=clamp(d,0.,1.);vec3 g=vec3(.17,.35,.28),b=vec3(.13,.18,.20);'+
+   'vec3 col=mix(g,b,smoothstep(.2,.9,u.x));'+          /* emerald on the left, cooler on the right, like the reference */
+   'gl_FragColor=vec4(col*d,d);}';
+  function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return gl.getShaderParameter(s,gl.COMPILE_STATUS)?s:null;}
+  var v=sh(gl.VERTEX_SHADER,vs),f=sh(gl.FRAGMENT_SHADER,fs);if(!v||!f)return;
+  var pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;
+  gl.useProgram(pr);
+  var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  var l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  var ut=gl.getUniformLocation(pr,'t'),ua=gl.getUniformLocation(pr,'a');
+  document.body.insertBefore(c,document.body.firstChild);var checked=false;
+  var SCALE=.25,last=0,t0=performance.now()-60000;
+  function size(){var w=Math.max(1,Math.round(innerWidth*SCALE)),hh=Math.max(1,Math.round(innerHeight*SCALE));if(c.width!==w||c.height!==hh){c.width=w;c.height=hh;gl.viewport(0,0,w,hh);}gl.uniform1f(ua,innerWidth/innerHeight);}
+  function frame(now){requestAnimationFrame(frame);if(document.hidden||now-last<33)return;last=now;size();gl.uniform1f(ut,((now-t0)/1000)%3600);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    if(!checked){checked=true;var px=new Uint8Array(4*c.width*c.height),ok=0;gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,px);for(var i=3;i<px.length;i+=4)ok=Math.max(ok,px[i]);
+      if(ok>8)document.documentElement.classList.add('fog-on');else{c.remove();}}}  /* the shader really drew fog: hide the static fallback image */
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
