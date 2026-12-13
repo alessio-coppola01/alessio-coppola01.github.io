@@ -187,7 +187,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 <main id="top">
   <div class="hero">
-    <video src="musclesim-hero.mp4" poster="musclesim-muscles.webp" autoplay muted loop playsinline aria-hidden="true"></video>
+    <video src="musclesim-hero.mp4" poster="musclesim-muscles.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
     <div class="wrap">
       <div class="eyebrow">Portfolio</div>
       <h1>Junior 3D Artist</h1>
@@ -208,7 +208,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
   <section id="about">
     <div class="wrap about">
-      <img src="alessio.webp" alt="Portrait of Alessio Coppola" loading="lazy" width="600" height="900">
+      <img src="alessio.jpg" alt="Portrait of Alessio Coppola" loading="lazy" width="600" height="900">
       <div>
         <div class="eyebrow">About me</div>
         <h2>Hi, I'm Alessio.</h2>
@@ -295,7 +295,6 @@ const GOATCOUNTER = "alecop";
 const LINKEDIN = "https://www.linkedin.com/in/alessio-coppola-265850334/";
 const TOOLS = ["ZBrush","Maya","Substance Painter","Substance 3D Stager"];
 const CATEGORIES = ["Characters & Creatures","3D Assets & Props","Simulation & FX"];
-const webp=s=>s.replace(/\.jpg$/,'.webp'), small=s=>s.replace(/\.jpg$/,'-sm.webp');
 const PROJECTS = [
   {
     id:"vorkthaal", title:"Vor'Kthaal", category:"Characters & Creatures", year:"2025",
@@ -351,7 +350,7 @@ const used=CATEGORIES.filter(c=>PROJECTS.some(p=>p.category===c));
 PROJECTS.forEach((p,idx)=>{
   const a=document.createElement('article');a.className='card'+(p.fit==='contain'?' contain':'');a.tabIndex=0;a.dataset.cat=p.category;
   a.setAttribute('aria-label',p.title+' — open project');
-  a.innerHTML=`<img src="${small(p.cover)}" alt="${p.title}" loading="lazy">${(p.loop||p.video)?`<video src="${p.loop||p.video}" muted loop playsinline preload="none"></video>`:''}
+  a.innerHTML=`<img src="${p.cover}" alt="${p.title}" loading="lazy">${(p.loop||p.video)?`<video src="${p.loop||p.video}" muted loop playsinline preload="none"></video>`:''}
   <div class="info"><div class="cat">${p.category}</div><h3>${p.title}</h3></div>`;
   const v=a.querySelector('video');
   if(v){a.addEventListener('mouseenter',()=>v.play().catch(()=>{}));a.addEventListener('mouseleave',()=>{v.pause();v.currentTime=0});}
@@ -366,9 +365,9 @@ let lastFocus=null,cur=0,count=0,io=null;
 function slideHTML(it){
   if(it.type==='video')return `<video src="${it.src}" muted loop playsinline controls preload="none"></video>`;
   if(it.type==='spin')return `<video class="spinv" data-src="${it.src}" muted playsinline></video><div class="hint">↔ Drag to rotate</div>`;
-  if(it.type==='layers')return `<div class="stack">${it.layers.map((l,k)=>`<img src="${webp(l[1])}" alt="${l[0]} layer" style="opacity:${k===0?1:0}">`).join('')}</div>
+  if(it.type==='layers')return `<div class="stack">${it.layers.map((l,k)=>`<img src="${l[1]}" alt="${l[0]} layer" style="opacity:${k===0?1:0}">`).join('')}</div>
     <div class="ctrl"><input type="range" min="0" max="${it.layers.length-1}" step="1" value="0" aria-label="Anatomy layer">${it.layers.map((l,k)=>`<span class="${k===0?'on':''}" data-k="${k}" style="cursor:pointer">${l[0]}</span>`).join('')}</div>`;
-  return `<img src="${webp(it.src)}" alt="" loading="lazy">`;
+  return `<img src="${it.src}" alt="" loading="lazy">`;
 }
 function initSpin(el){
   const v=el.querySelector('video');let down=false,x0=0,t0=0;
@@ -399,7 +398,7 @@ function openModal(i){
   track.innerHTML=items.map(it=>`<div class="m-slide ${it.type==='spin'?'spin':''} ${it.type==='layers'?'layers':''}">${slideHTML(it)}</div>`).join('');
   thumbs.innerHTML='';
   items.forEach((it,k)=>{const b=document.createElement('button');b.setAttribute('aria-label',(it.tag||'Image')+' '+(k+1));
-    b.innerHTML=`<img src="${small(it.thumb)}" alt="">${it.tag?`<span class="tag">${it.tag}</span>`:''}`;b.onclick=()=>go(k);thumbs.appendChild(b)});
+    b.innerHTML=`<img src="${it.thumb}" alt="">${it.tag?`<span class="tag">${it.tag}</span>`:''}`;b.onclick=()=>go(k);thumbs.appendChild(b)});
   track.querySelectorAll('.spin').forEach(initSpin);track.querySelectorAll('.layers').forEach(initLayers);
   if(io)io.disconnect();
   io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)setCur([...track.children].indexOf(e.target))}),{root:track,threshold:[.6]});
