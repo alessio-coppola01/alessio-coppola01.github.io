@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/components/chrome.tsx","./src/components/sections.tsx","./src/components/ui.tsx","./src/data/projects.ts","./src/lib/motion.ts","./src/lib/router.ts","./src/pages/pages.tsx","./src/three/Stage.tsx"],"version":"5.9.3"}
