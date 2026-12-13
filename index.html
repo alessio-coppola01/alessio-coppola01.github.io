@@ -231,6 +231,27 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .fx-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .fx-layer{position:absolute;left:0;right:0;top:-10%;bottom:-10%;background:center/cover no-repeat;mix-blend-mode:screen;pointer-events:none;transform:translate3d(var(--fx-x,0px),var(--fx-y,0px),0);will-change:transform;opacity:0;transition:opacity 1.2s ease}
 .fx-layer.on{opacity:var(--fx-o,.3)}
+/* ===== slow ambient motion (compositor-friendly; paused off-screen and with reduced motion) ===== */
+@property --pulse{syntax:'<number>';inherits:false;initial-value:1}
+.fx-layer.on{opacity:calc(var(--fx-o,.3) * var(--pulse))}
+.fx-clip .fx-layer,.divider .fx-layer,.m3d.soon .m3d-poster{animation-play-state:paused!important}
+.play .fx-layer,.m3d.soon .m3d-poster{animation-play-state:running!important}
+#fx-hero{animation:bokehDrift 38s ease-in-out infinite alternate,pulse 7s ease-in-out infinite}
+@keyframes bokehDrift{0%{translate:0 0;scale:1}50%{translate:-1.5% -3%;scale:1.05}100%{translate:1.5% -5%;scale:1.08}}
+@keyframes pulse{0%,100%{--pulse:.7}50%{--pulse:1}}
+.divider .fx-layer{animation:streak 9s ease-in-out infinite}
+.divider:last-of-type .fx-layer{animation-delay:-4.5s}
+@keyframes streak{0%,100%{scale:.85 1;--pulse:.55}50%{scale:1.15 1;--pulse:1}}
+#contact .fx-layer{animation:aurora 34s ease-in-out infinite alternate}
+@keyframes aurora{0%{translate:-3% 0;scale:1.02}100%{translate:3% -2%;scale:1.08}}
+#toolkit .fx-layer{left:-10%;right:-10%;animation:topo 46s ease-in-out infinite alternate}
+@keyframes topo{0%{translate:-4% 0}100%{translate:4% -1.5%}}
+.scan{position:absolute;left:0;right:0;top:0;height:160px;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(to bottom,transparent,rgba(58,184,119,.07) 45%,rgba(140,255,200,.12) 50%,rgba(58,184,119,.07) 55%,transparent);translate:0 -200px;opacity:0;animation:scan 11s cubic-bezier(.45,0,.2,1) infinite;animation-play-state:paused}
+.play .scan{animation-play-state:running}
+@keyframes scan{0%{translate:0 -200px;opacity:0}8%{opacity:1}55%{opacity:1}62%{translate:0 calc(var(--scan-h,900px));opacity:0}100%{translate:0 calc(var(--scan-h,900px));opacity:0}}
+.m3d.soon .m3d-poster{animation:ring 3.2s ease-in-out infinite}
+@keyframes ring{0%,100%{filter:brightness(.9)}50%{filter:brightness(1.3)}}
+
 .fx-fade{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 78%,transparent 100%)}
 .hero .fx-clip{z-index:1}
 .hero .fx-layer{inset:-6%;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}
@@ -285,7 +306,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   </div>
 
   <section id="work" class="has-fx">
-    <div class="fx-clip" aria-hidden="true"><div class="fx-layer fx-fade" data-bg="assets/hud-wireframe-grid.jpg" data-par="90" style="--fx-o:.18"></div></div>
+    <div class="fx-clip" aria-hidden="true"><div class="fx-layer fx-fade" data-bg="assets/hud-wireframe-grid.jpg" data-par="90" style="--fx-o:.18"></div><div class="scan"></div></div>
     <div class="wrap">
       <div class="sec-head">
         <h2>Selected Work</h2>
@@ -572,11 +593,15 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
 /* atmosphere textures: loaded only when their section comes near the viewport */
 (()=>{const layers=[...document.querySelectorAll('.fx-layer[data-bg]')];
-  const show=el=>{const img=new Image();img.onload=()=>{el.style.backgroundImage=`url('${el.dataset.bg}')`;el.classList.add('on')};img.src=el.dataset.bg};
+  const show=el=>{const img=new Image();img.onload=()=>{el.style.backgroundImage=`url('${el.dataset.bg}')`;el.classList.add('on');setTimeout(()=>{el.style.transition='none'},1400)};img.src=el.dataset.bg};
   if(!('IntersectionObserver' in window)){layers.forEach(show);return}
   const lo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){show(e.target);lo.unobserve(e.target)}}),{rootMargin:'200px 0px'});
   const start=()=>layers.forEach(el=>lo.observe(el));
   if(document.readyState==='complete')start();else addEventListener('load',start,{once:true});})();
+/* run ambient animations only while their layer is on screen */
+(()=>{const els=[...document.querySelectorAll('.fx-clip,.divider')];if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('play'));return}
+  const po=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('play',e.isIntersecting);if(e.isIntersecting)e.target.style.setProperty('--scan-h',e.target.offsetHeight+'px')}),{rootMargin:'50px 0px'});
+  els.forEach(e=>po.observe(e));})();
 /* toolkit tabs (mobile) */
 (()=>{const tabs=[...document.querySelectorAll('.tk-tabs button')],cols=[...document.querySelectorAll('#toolkit .cols > div')];
   const set=i=>{tabs.forEach((t,k)=>{t.classList.toggle('on',k===i);t.setAttribute('aria-selected',k===i)});cols.forEach((c,k)=>c.classList.toggle('tk-on',k===i))};
