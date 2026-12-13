@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { href, type Route } from '../lib/router';
 import { finePointer, prefersReducedMotion } from '../lib/motion';
 import { PROFILE } from '../data/projects';
-import { Icon } from './ui';
 
-export function Nav({ route }: { route: Route }) {
+export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const on = () => setScrolled(scrollY > 24);
@@ -12,45 +10,25 @@ export function Nav({ route }: { route: Route }) {
     addEventListener('scroll', on, { passive: true });
     return () => removeEventListener('scroll', on);
   }, []);
-  const cur = (n: Route['name'] | 'works') => (route.name === n || (n === 'works' && route.name === 'project') ? 'page' : undefined);
   return (
     <header className={`nav ${scrolled ? 'scrolled' : ''}`}>
-      <a className="skip" href="#main">Skip to content</a>
+      <a className="skip" href="#work">Skip to projects</a>
       <nav className="wrap nav-in" aria-label="Main">
-        <a className="brand" href={href.home} aria-label="Alessio Coppola — home">
-          <span className="brand-mark" aria-hidden="true">AC</span>
-          <span className="brand-name">Alessio Coppola</span>
-        </a>
+        <a className="brand" href="#top" aria-label="Alessio Coppola — back to top">Alessio Coppola</a>
         <ul>
-          <li><a href={href.works} aria-current={cur('works')}>Works</a></li>
-          <li><a href={href.about} aria-current={cur('about')}>About</a></li>
-          <li><a href={href.contact} aria-current={cur('contact')}>Contact</a></li>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
     </header>
   );
 }
 
-export function Socials({ size = 'md' }: { size?: 'md' | 'lg' }) {
-  const l = PROFILE.links;
-  return (
-    <div className={`socials ${size}`}>
-      <a href={`mailto:${PROFILE.email}`} aria-label="Email" title="Email">{Icon.mail}</a>
-      <a href={l.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">{Icon.linkedin}</a>
-      <a href={l.artstation} target="_blank" rel="noopener" aria-label="ArtStation" title="ArtStation">{Icon.artstation}</a>
-      <a href={l.instagram} target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">{Icon.instagram}</a>
-    </div>
-  );
-}
-
 export function Footer() {
   return (
     <footer className="footer">
-      <div className="wrap footer-in">
-        <span>© {new Date().getFullYear()} Alessio Coppola · Junior 3D Artist</span>
-        <Socials />
-        <span>All artwork is my own.</span>
-      </div>
+      <div className="wrap footer-in"><span>© {new Date().getFullYear()} {PROFILE.name}</span><span>All artwork is my own.</span></div>
     </footer>
   );
 }
@@ -81,7 +59,9 @@ export function Cursor() {
     const leave = () => { ring.current?.classList.add('hide'); dot.current?.classList.add('hide'); };
     addEventListener('pointermove', move, { passive: true });
     document.addEventListener('pointerleave', leave);
-    return () => { removeEventListener('pointermove', move); document.removeEventListener('pointerleave', leave); cancelAnimationFrame(raf); document.documentElement.classList.remove('has-cursor'); };
+    const rescan = () => { const el = document.elementFromPoint(mx, my); const t = el?.closest?.('[data-cursor],a,button,input,[role=tab]'); if (ring.current) ring.current.dataset.mode = t?.getAttribute('data-cursor') || (t ? 'link' : ''); };
+    addEventListener('scroll', rescan, { passive: true });
+    return () => { removeEventListener('scroll', rescan); removeEventListener('pointermove', move); document.removeEventListener('pointerleave', leave); cancelAnimationFrame(raf); document.documentElement.classList.remove('has-cursor'); };
   }, []);
   return (
     <>

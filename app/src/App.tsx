@@ -1,64 +1,69 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
-import { useRoute, type Route } from './lib/router';
-import { ScrollTrigger, scrollToTop, useReducedMotion, useSmoothScroll } from './lib/motion';
+import { useEffect, useRef } from 'react';
+import { getLenis, prefersReducedMotion, useReducedMotion, useSmoothScroll } from './lib/motion';
 import { Cursor, Footer, Nav } from './components/chrome';
-import { About, Contact, Home, NotFound, ProjectPage, Works } from './pages/pages';
+import OnePage from './pages/OnePage';
 import { PROFILE } from './data/projects';
 
 declare global {
   interface Window { goatcounter?: { count?: (o: { path: string; title?: string }) => void; no_onload?: boolean } }
 }
 
-function page(r: Route) {
-  switch (r.name) {
-    case 'home': return <Home />;
-    case 'works': return <Works />;
-    case 'project': return <ProjectPage id={r.id} />;
-    case 'about': return <About />;
-    case 'contact': return <Contact />;
-    default: return <NotFound />;
-  }
-}
-
-const key = (r: Route) => (r.name === 'project' ? `p-${r.id}` : r.name);
-
 export default function App() {
-  const route = useRoute();
   const reduce = useReducedMotion();
-  const first = useRef(true);
+  const atmo = useRef<HTMLCanvasElement>(null);
   useSmoothScroll(!reduce);
 
-  // new page: back to top, refresh scroll-driven animations, count the view
-  useLayoutEffect(() => {
-    scrollToTop(true);
-    requestAnimationFrame(() => ScrollTrigger.refresh());
-    if (!first.current) document.getElementById('main')?.focus({ preventScroll: true });
-    first.current = false;
-    const path = location.hash.replace(/^#/, '') || '/';
-    window.goatcounter?.count?.({ path, title: document.title });
-  }, [key(route)]); // eslint-disable-line react-hooks/exhaustive-deps
+  // in-page anchors through Lenis (with header offset)
+  useEffect(() => {
+    const on = (e: MouseEvent) => {
+      const a = (e.target as Element).closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!a) return;
+      const id = a.getAttribute('href')!.slice(1);
+      if (id.startsWith('work/')) return;
+      const el = id === 'top' ? document.body : document.getElementById(id);
+      if (!el) return;
+      e.preventDefault();
+      const l = getLenis();
+      if (l) l.scrollTo(id === 'top' ? 0 : el, { offset: -64 });
+      else (id === 'top' ? scrollTo({ top: 0 }) : el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }));
+    };
+    document.addEventListener('click', on);
+    return () => document.removeEventListener('click', on);
+  }, []);
 
-  // analytics (GoatCounter), loaded after the page; SPA views are counted manually above
+  // WebGL atmosphere (lazy, after first paint)
+  useEffect(() => {
+    if (reduce || !atmo.current) return;
+    let dispose: (() => void) | undefined, alive = true;
+    const start = () => import('./webgl/Atmosphere').then(({ createAtmosphere }) => {
+      if (!alive || !atmo.current) return;
+      const a = createAtmosphere(atmo.current);
+      if (a) { atmo.current.classList.add('on'); dispose = a.dispose;
+        const mo = new MutationObserver(() => a.pause(document.documentElement.classList.contains('modal-on')));
+        mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        const d0 = dispose; dispose = () => { mo.disconnect(); d0(); };
+      }
+    });
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+    return () => { alive = false; dispose?.(); };
+  }, [reduce]);
+
+  // analytics (GoatCounter) — live site only
   useEffect(() => {
     if (!PROFILE.goatcounter || location.hostname !== 'alessio-coppola01.github.io' || location.pathname.startsWith('/anteprima')) return;
-    window.goatcounter = { no_onload: true };
     const s = document.createElement('script');
-    s.async = true;
-    s.dataset.goatcounter = `https://${PROFILE.goatcounter}.goatcounter.com/count`;
-    s.src = 'https://gc.zgo.at/count.js';
-    s.onload = () => window.goatcounter?.count?.({ path: location.hash.replace(/^#/, '') || '/', title: document.title });
+    s.async = true; s.dataset.goatcounter = `https://${PROFILE.goatcounter}.goatcounter.com/count`; s.src = 'https://gc.zgo.at/count.js';
     document.body.appendChild(s);
   }, []);
 
   return (
     <>
-      <Nav route={route} />
-      <main id="main" tabIndex={-1} key={key(route)} className="page-enter">
-        {page(route)}
-      </main>
+      <canvas ref={atmo} className="atmo-gl" aria-hidden="true" />
+      <div className="atmo-haze" aria-hidden="true" />
+      <Nav />
+      <OnePage />
       <Footer />
       <Cursor />
-      <div className="atmo" aria-hidden="true" />
     </>
   );
 }
