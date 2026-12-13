@@ -443,11 +443,11 @@ if(false){const sc=document.createElement('script');sc.async=true;sc.dataset.goa
 (function(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var c=document.createElement('canvas');c.className='fog-gl';c.setAttribute('aria-hidden','true');
-  var gl=c.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
+  var gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!gl)return;
   var vs='attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-  var fs='precision mediump float;varying vec2 u;uniform float t;uniform float a;'+
-   'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'+
+  var fs='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+'varying vec2 u;uniform float t;uniform float a;'+
+   'float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}'+
    'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
    'float fb(vec2 p){float v=0.,s=.5;for(int i=0;i<5;i++){v+=s*n(p);p=p*2.02+vec2(1.7,9.2);s*=.5;}return v;}'+
    'void main(){vec2 q=vec2(u.x*a,u.y)*1.6;'+
@@ -455,9 +455,9 @@ if(false){const sc=document.createElement('script');sc.async=true;sc.dataset.goa
    'float f=fb(q*1.2+w*1.8+vec2(t*.08,-t*.035));'+
    'float m=smoothstep(.95,.0,u.y);'+                       /* fog lives in the lower part of the screen */
    'float d=pow(f,1.4)*m*1.8;'+
-   'vec3 bg=vec3(.043,.047,.055),g=vec3(.12,.30,.22),b=vec3(.09,.13,.15);'+
-   'vec3 col=bg+mix(g,b,smoothstep(.2,.9,u.x))*d;'+          /* emerald on the left, cooler on the right, like the reference */
-   'gl_FragColor=vec4(col,1.);}';
+   'd=clamp(d,0.,1.);vec3 g=vec3(.17,.35,.28),b=vec3(.13,.18,.20);'+
+   'vec3 col=mix(g,b,smoothstep(.2,.9,u.x));'+          /* emerald on the left, cooler on the right, like the reference */
+   'gl_FragColor=vec4(col*d,d);}';
   function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return gl.getShaderParameter(s,gl.COMPILE_STATUS)?s:null;}
   var v=sh(gl.VERTEX_SHADER,vs),f=sh(gl.FRAGMENT_SHADER,fs);if(!v||!f)return;
   var pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;
@@ -465,10 +465,12 @@ if(false){const sc=document.createElement('script');sc.async=true;sc.dataset.goa
   var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   var l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
   var ut=gl.getUniformLocation(pr,'t'),ua=gl.getUniformLocation(pr,'a');
-  document.body.insertBefore(c,document.body.firstChild);document.documentElement.classList.add('fog-on');
-  var SCALE=.25,last=0,t0=performance.now();
+  document.body.insertBefore(c,document.body.firstChild);var checked=false;
+  var SCALE=.25,last=0,t0=performance.now()-60000;
   function size(){var w=Math.max(1,Math.round(innerWidth*SCALE)),hh=Math.max(1,Math.round(innerHeight*SCALE));if(c.width!==w||c.height!==hh){c.width=w;c.height=hh;gl.viewport(0,0,w,hh);}gl.uniform1f(ua,innerWidth/innerHeight);}
-  function frame(now){requestAnimationFrame(frame);if(document.hidden||now-last<33)return;last=now;size();gl.uniform1f(ut,(now-t0)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+  function frame(now){requestAnimationFrame(frame);if(document.hidden||now-last<33)return;last=now;size();gl.uniform1f(ut,((now-t0)/1000)%3600);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    if(!checked){checked=true;var px=new Uint8Array(4*c.width*c.height),ok=0;gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,px);for(var i=3;i<px.length;i+=4)ok=Math.max(ok,px[i]);
+      if(ok>8)document.documentElement.classList.add('fog-on');else{c.remove();}}}  /* the shader really drew fog: hide the static fallback image */
   requestAnimationFrame(frame);
 })();
 </script>
