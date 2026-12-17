@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Alessio Coppola · Bestiary (preview)</title>
+<link rel="icon" href="../favicon-32.png">
+<link rel="preload" href="../art/forest-arch-1920.webp" as="image" media="(min-width:900px)">
+<link rel="preload" href="../art/forest-arch-1100.webp" as="image" media="(max-width:899px)">
+<style>
+@font-face{font-family:'Cormorant';src:url('../fonts/cormorant.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Cormorant';src:url('../fonts/cormorant-italic.woff2') format('woff2');font-weight:400 700;font-style:italic;font-display:swap}
+@font-face{font-family:'DM Sans';src:url('../DMSans.ttf') format('truetype');font-weight:100 1000;font-display:swap}
+:root{--ink:#efe6d2;--dim:#b9ad94;--amber:#e9b25a;--moss:#7fa36a;--bg:#07100c}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--ink)}
+body{font:400 17px/1.6 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:'Cormorant',serif;font-weight:500;line-height:1}
+.kick{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--amber)}
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,5vw,64px);font-size:14px}
+nav b{font:500 24px 'Cormorant',serif}
+nav div{display:flex;gap:clamp(16px,3vw,36px)}
+nav a{text-decoration:none;opacity:.85}nav a:hover{opacity:1;color:var(--amber)}
+#flies{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+
+/* ---------- sticky scroll scenes ---------- */
+.scene{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+
+/* gate: walking through the forest arch */
+#gate{height:260vh}
+#gate .stage{background:
+  radial-gradient(60% 55% at 50% 52%,#2f4a2c 0%,#16261a 45%,#07100c 80%)}
+.glow{position:absolute;inset:0;background:radial-gradient(30% 35% at 50% 45%,rgba(233,178,90,.28),transparent 70%);will-change:opacity}
+.title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:18px;will-change:transform,opacity}
+.title h1{font-size:clamp(52px,9vw,140px);letter-spacing:-.01em;text-shadow:0 4px 40px rgba(0,0,0,.6)}
+.title h1 i{color:#f3dfb4}
+.arch{position:absolute;inset:-2%;background:url(../art/forest-arch-1920.webp) center/cover no-repeat;will-change:transform,opacity;transform-origin:50% 46%}
+@media(max-width:899px){.arch{background-image:url(../art/forest-arch-1100.webp);background-size:128% auto;background-position:50% 64%;transform-origin:50% 60%;-webkit-mask:linear-gradient(transparent 41%,#000 54%,#000 68%,transparent 76%);mask:linear-gradient(transparent 41%,#000 54%,#000 68%,transparent 76%)}}
+@media(max-width:899px){.title{place-content:start center;padding-top:30vh}}
+.hint{position:absolute;left:50%;bottom:28px;translate:-50% 0;font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.after{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0;gap:14px;padding:0 24px}
+.after h2{font-size:clamp(40px,6vw,88px);font-style:italic}
+
+/* creature chapters */
+.chapter{height:420vh}
+.chapter .stage{display:grid;place-items:center}
+.aura{position:absolute;inset:0;will-change:opacity}
+#vor .aura{background:radial-gradient(38% 45% at 50% 55%,rgba(150,40,90,.38),transparent 70%),radial-gradient(70% 70% at 50% 60%,#1a0d18,#07090b 75%)}
+#eld .aura{background:radial-gradient(38% 45% at 50% 55%,rgba(110,160,90,.33),transparent 70%),radial-gradient(70% 70% at 50% 60%,#0f1c13,#07100c 75%)}
+.spin{position:relative;width:min(78vh,92vw);aspect-ratio:600/540;
+  -webkit-mask:radial-gradient(closest-side,#000 62%,transparent 100%);mask:radial-gradient(closest-side,#000 62%,transparent 100%);
+  will-change:transform}
+.spin canvas{width:100%;height:100%;display:block}
+.beat{position:absolute;max-width:min(420px,84vw);opacity:0;will-change:transform,opacity}
+.beat h2{font-size:clamp(46px,7vw,110px)}
+.beat p:not(.kick){font:italic 400 clamp(20px,2vw,27px)/1.4 'Cormorant',serif;color:var(--ink)}
+.beat dl{display:grid;gap:14px}
+.beat dt{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--amber)}
+.beat dd{font:400 24px 'Cormorant',serif}
+.L{left:clamp(20px,7vw,120px);top:50%;translate:0 -50%}
+.R{right:clamp(20px,7vw,120px);top:50%;translate:0 -50%;text-align:right}
+.C{left:50%;bottom:9vh;translate:-50% 0;text-align:center}
+@media(max-width:899px){.L,.R{left:50%;right:auto;top:auto;bottom:7vh;translate:-50% 0;text-align:center}.beat h2{font-size:56px}}
+.btn{display:inline-block;margin-top:18px;padding:12px 26px;border:1px solid rgba(233,178,90,.6);border-radius:40px;text-decoration:none;font-size:14px;letter-spacing:.06em;background:rgba(233,178,90,.08);transition:background .3s,box-shadow .3s}
+.btn:hover{background:rgba(233,178,90,.2);box-shadow:0 0 30px rgba(233,178,90,.35)}
+
+/* workshop + rest */
+section.flow{padding:18vh clamp(20px,5vw,64px);max-width:1280px;margin:auto}
+.flow>h2{font-size:clamp(42px,6vw,84px);margin:12px 0 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.card{position:relative;border-radius:14px;overflow:hidden;background:#0c1511;text-decoration:none;transform:translateY(40px);opacity:0;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity 1s}
+.card.in{transform:none;opacity:1}
+.card video{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;filter:saturate(.9) brightness(.85);transition:filter .5s,transform .8s}
+.card:hover video{filter:none;transform:scale(1.04)}
+.card div{position:absolute;inset:auto 0 0;padding:22px;background:linear-gradient(transparent,rgba(5,10,8,.9))}
+.card h3{font-size:30px}.card span{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--moss)}
+.about{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:6vw;align-items:center}
+.about img{width:100%;border-radius:14px;filter:grayscale(1) contrast(1.05)}
+.about p{font:400 clamp(20px,1.8vw,24px)/1.5 'Cormorant',serif;color:var(--dim);margin-top:16px}
+@media(max-width:760px){.about{grid-template-columns:1fr}.about img{max-width:260px}}
+.contact{text-align:center}
+.contact a.mail{font:400 clamp(26px,4vw,52px) 'Cormorant',serif}
+.contact .soc{margin-top:28px;display:flex;justify-content:center;gap:26px;font-size:14px}
+footer{text-align:center;padding:40px;font-size:12px;color:#7c7464}
+.reveal{transform:translateY(30px);opacity:0;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity 1s}
+.reveal.in{transform:none;opacity:1}
+@media(prefers-reduced-motion:reduce){.hint{animation:none}.card,.reveal{transform:none;opacity:1;transition:none}}
+</style>
+</head>
+<body>
+<nav><b>AC</b><div><a href="#vor">Bestiary</a><a href="#workshop">Workshop</a><a href="#about">About</a><a href="#contact">Contact</a></div></nav>
+<canvas id="flies" aria-hidden="true"></canvas>
+
+<section id="gate" class="scene">
+  <div class="stage">
+    <div class="glow"></div>
+    <div class="title"><p class="kick">3D Character &amp; Creature Artist</p><h1>Alessio <i>Coppola</i></h1></div>
+    <div class="after"><p class="kick">Beyond the roots</p><h2>The Bestiary</h2><p style="color:var(--dim)">Creatures sculpted, painted and brought to life.</p></div>
+    <div class="arch" role="img" aria-label="An arch of ancient mossy trees"></div>
+    <p class="hint">Scroll to enter</p>
+  </div>
+</section>
+
+<section id="vor" class="scene chapter" data-frames="frames/vor/" data-n="90">
+  <div class="stage">
+    <div class="aura"></div>
+    <div class="spin"><canvas width="600" height="540" aria-label="Vor'Kthaal turntable"></canvas></div>
+    <div class="beat L" data-in=".02" data-out=".24"><p class="kick">Entry I · Bestiary</p><h2>Vor'Kthaal</h2></div>
+    <div class="beat R" data-in=".28" data-out=".52"><p>Deep beneath a forgotten world, where the ground pulses and the air burns with venom, Vor'Kthaal crawls in silence.</p></div>
+    <div class="beat L" data-in=".56" data-out=".78"><dl><div><dt>Origin</dt><dd>The Crimson Oblivion</dd></div><div><dt>Nature</dt><dd>Corrupted, once humanoid</dd></div><div><dt>Forged in</dt><dd>ZBrush · Maya · Substance</dd></div></dl></div>
+    <div class="beat C" data-in=".82" data-out="1.1"><a class="btn" href="../classic/#work">Open the full entry</a></div>
+  </div>
+</section>
+
+<section id="eld" class="scene chapter" data-frames="frames/eld/" data-n="90">
+  <div class="stage">
+    <div class="aura"></div>
+    <div class="spin"><canvas width="600" height="540" aria-label="Eldrak turntable"></canvas></div>
+    <div class="beat R" data-in=".02" data-out=".24"><p class="kick">Entry II · Bestiary</p><h2>Eldrak</h2><p>the Silent One</p></div>
+    <div class="beat L" data-in=".28" data-out=".52"><p>The youngest of the Urdhal. When his people fell, the ancient forest sheltered him and gave him one last mission.</p></div>
+    <div class="beat R" data-in=".56" data-out=".78"><dl><div><dt>Habitat</dt><dd>The forest of Elarion</dd></div><div><dt>Nature</dt><dd>Silent guardian</dd></div><div><dt>Forged in</dt><dd>ZBrush · Maya · Substance</dd></div></dl></div>
+    <div class="beat C" data-in=".82" data-out="1.1"><a class="btn" href="../classic/#work">Open the full entry</a></div>
+  </div>
+</section>
+
+<section id="workshop" class="flow">
+  <p class="kick reveal">The workshop</p>
+  <h2 class="reveal">Studies &amp; relics</h2>
+  <div class="grid">
+    <a class="card" href="../classic/#work"><video muted loop playsinline preload="none" poster="../skeleton-front.jpg" data-src="../skeleton-loop.mp4"></video><div><span>Anatomy</span><h3>The Human Skeleton</h3></div></a>
+    <a class="card" href="../classic/#work"><video muted loop playsinline preload="none" poster="../musclesim-muscles.jpg" data-src="../musclesim-loop.mp4"></video><div><span>Houdini simulation</span><h3>Muscle &amp; Skin</h3></div></a>
+    <a class="card" href="../classic/#work"><video muted loop playsinline preload="none" poster="../barrel-left.jpg" data-src="../barrel-loop.mp4"></video><div><span>Game-ready prop</span><h3>The Wooden Barrel</h3></div></a>
+  </div>
+</section>
+
+<section id="about" class="flow about">
+  <img class="reveal" src="../alessio.jpg" alt="Portrait of Alessio Coppola" loading="lazy">
+  <div class="reveal"><p class="kick">The keeper</p><h2 style="font-size:clamp(40px,5vw,72px)">Hi, I'm Alessio.</h2>
+  <p>I've loved video games since I was a kid, and I've always wanted to be on the other side of the screen, creating them. With 3D I create characters, creatures and props, from sculpting to texturing and the final render.</p></div>
+</section>
+
+<section id="contact" class="flow contact">
+  <p class="kick reveal">Send a message through the roots</p>
+  <h2 class="reveal">Get in touch</h2>
+  <a class="mail reveal" href="mailto:alessiocoppola001@gmail.com">alessiocoppola001@gmail.com</a>
+  <div class="soc reveal"><a href="https://www.artstation.com/vireon_lab">ArtStation</a><a href="https://www.linkedin.com/in/alessio-coppola-265850334/">LinkedIn</a><a href="https://www.instagram.com/vireon.lab/">Instagram</a></div>
+</section>
+<footer>© 2026 Alessio Coppola · <a href="../privacy.html">Privacy and credits</a></footer>
+
+<script>
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+let VH=innerHeight;addEventListener('resize',()=>{VH=innerHeight;sizeFlies();tick()});
+
+/* progress of a sticky scene: 0 at its top, 1 when its last screen ends */
+function prog(el){const r=el.getBoundingClientRect();return clamp(-r.top/(r.height-VH),0,1)}
+
+/* ---- gate ---- */
+const gate=document.getElementById('gate'),arch=gate.querySelector('.arch'),title=gate.querySelector('.title'),
+      after=gate.querySelector('.after'),glow=gate.querySelector('.glow'),hint=gate.querySelector('.hint');
+function gateFrame(){
+  const p=prog(gate),a=ease(clamp(p/.6,0,1));
+  arch.style.transform=`scale(${1+a*2.6})`;
+  arch.style.opacity=1-clamp((p-.35)/.25,0,1);
+  title.style.transform=`translateY(${-a*40}px) scale(${1-a*.12})`;
+  title.style.opacity=1-clamp((p-.05)/.3,0,1);
+  glow.style.opacity=.6+a*.4;
+  const ai=clamp((p-.3)/.2,0,1);after.style.opacity=ai*(1-clamp((p-.9)/.1,0,1));
+  after.style.transform=`translateY(${(1-ai)*30}px) scale(${.94+ai*.06})`;
+  hint.style.opacity=1-clamp(p/.08,0,1);
+}
+
+/* ---- creature chapters: turntable frames scrubbed by scroll ---- */
+const chapters=[...document.querySelectorAll('.chapter')].map(sec=>{
+  const c=sec.querySelector('canvas');
+  return {sec,ctx:c.getContext('2d'),spin:sec.querySelector('.spin'),aura:sec.querySelector('.aura'),
+    beats:[...sec.querySelectorAll('.beat')].map(b=>({el:b,i:+b.dataset.in,o:+b.dataset.out})),
+    n:+sec.dataset.n,base:sec.dataset.frames,imgs:[],loading:false,last:-1};
+});
+function load(ch){
+  if(ch.loading)return;ch.loading=true;
+  // load every 6th frame first so scrubbing works quickly, then fill the gaps
+  const order=[];for(let s=6;s>=1;s=s>1?Math.floor(s/2):0)for(let i=0;i<ch.n;i+=s)if(!order.includes(i))order.push(i);
+  for(let i=0;i<ch.n;i++)if(!order.includes(i))order.push(i);
+  order.forEach(i=>{const im=new Image();im.decoding='async';im.src=ch.base+String(i).padStart(2,'0')+'.webp';
+    im.onload=()=>{ch.imgs[i]=im;if(ch.last<0||Math.abs(i-ch.want)<3){ch.last=-1;draw(ch)}}});
+}
+function draw(ch){
+  let f=ch.want;if(f==null)return;
+  if(!ch.imgs[f]){for(let d=1;d<ch.n;d++){const a=(f+d)%ch.n,b=(f-d+ch.n)%ch.n;if(ch.imgs[b]){f=b;break}if(ch.imgs[a]){f=a;break}}}
+  if(f===ch.last||!ch.imgs[f])return;
+  ch.ctx.drawImage(ch.imgs[f],0,0);ch.last=f;
+}
+function chapterFrame(ch){
+  const r=ch.sec.getBoundingClientRect();
+  if(r.top<VH*2.5&&r.bottom>-VH)load(ch);
+  if(r.bottom<0||r.top>VH)return;
+  const p=prog(ch.sec);
+  ch.want=Math.round(p*(ch.n-1)*1)%ch.n;
+  draw(ch);
+  const enter=clamp((VH-r.top)/VH,0,1);           // as the scene slides in
+  ch.spin.style.transform=`translateY(${(1-ease(enter))*12}vh) scale(${.86+ease(enter)*.14})`;
+  ch.aura.style.opacity=ease(enter);
+  for(const b of ch.beats){
+    const fi=clamp((p-b.i)/.05,0,1),fo=clamp((p-b.o)/.05,0,1),v=fi*(1-fo);
+    b.el.style.opacity=v;b.el.style.transform=`translateY(${(1-fi)*24-fo*24}px)`;
+    b.el.style.pointerEvents=v>.5?'auto':'none';
+  }
+}
+
+/* ---- fireflies: few soft glows, drift and dodge the pointer ---- */
+const fc=document.getElementById('flies'),fx=fc.getContext('2d');let flies=[],W,H,mx=-999,my=-999;
+const dot=document.createElement('canvas');dot.width=dot.height=32;{const g=dot.getContext('2d'),gr=g.createRadialGradient(16,16,0,16,16,16);
+  gr.addColorStop(0,'rgba(255,236,170,1)');gr.addColorStop(.25,'rgba(240,200,110,.55)');gr.addColorStop(1,'rgba(240,200,110,0)');g.fillStyle=gr;g.fillRect(0,0,32,32)}
+function sizeFlies(){W=fc.width=innerWidth;H=fc.height=innerHeight;const n=W<760?8:14;
+  flies=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,ph:Math.random()*6.3,s:10+Math.random()*12}))}
+sizeFlies();
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
+let lastT=0;
+function fliesFrame(t){
+  if(t-lastT<32)return;lastT=t;                   // ~30fps is plenty for slow glows
+  fx.clearRect(0,0,W,H);
+  for(const f of flies){
+    f.ph+=.02;f.vx+=Math.cos(f.ph*.7)*.02;f.vy+=Math.sin(f.ph*.5)*.02-.004;
+    const dx=f.x-mx,dy=f.y-my,d=dx*dx+dy*dy;if(d<14000){f.vx+=dx/Math.sqrt(d+1)*.25;f.vy+=dy/Math.sqrt(d+1)*.25}
+    f.vx*=.96;f.vy*=.96;f.x+=f.vx;f.y+=f.vy;
+    if(f.x<-20)f.x=W+20;if(f.x>W+20)f.x=-20;if(f.y<-20)f.y=H+20;if(f.y>H+20)f.y=-20;
+    fx.globalAlpha=.35+.65*Math.abs(Math.sin(f.ph));fx.drawImage(dot,f.x-f.s/2,f.y-f.s/2,f.s,f.s);
+  }
+}
+
+/* ---- loop: only does work when something changed ---- */
+let dirty=true;addEventListener('scroll',()=>dirty=true,{passive:true});
+function tick(){gateFrame();chapters.forEach(chapterFrame)}
+function loop(t){if(dirty){dirty=false;tick()}if(!reduce)fliesFrame(t);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ---- reveal on scroll + workshop videos play only when visible ---- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting)e.target.classList.add('in');
+  const v=e.target.querySelector&&e.target.querySelector('video');
+  if(v){if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}
+}),{threshold:.25});
+document.querySelectorAll('.reveal,.card').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
