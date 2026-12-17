@@ -474,8 +474,8 @@ if(false){const sc=document.createElement('script');sc.async=true;sc.dataset.goa
   var ut=gl.getUniformLocation(pr,'t'),ua=gl.getUniformLocation(pr,'a');
   document.body.insertBefore(c,document.body.firstChild);var checked=false;
   var SCALE=.25,last=0,t0=performance.now()-60000;
-  /* ignore the browser toolbar hiding/showing while scrolling: only a width change or a taller viewport resizes the fog */
-  var VW=0,VH=0;function size(){var iw=innerWidth,ih=innerHeight;if(iw!==VW){VW=iw;VH=ih;}else if(ih>VH){VH=ih;}else return;var w=Math.max(1,Math.round(VW*SCALE)),hh=Math.max(1,Math.round(VH*SCALE));if(c.width!==w||c.height!==hh){c.width=w;c.height=hh;gl.viewport(0,0,w,hh);}gl.uniform1f(ua,VW/VH);}
+  /* size the fog from the canvas itself (100lvh: does not change when the toolbar hides while scrolling), so it is never stretched */
+  var dirty=true;addEventListener('resize',function(){dirty=true;});function size(){if(!dirty)return;dirty=false;var cw=c.clientWidth||innerWidth,ch=c.clientHeight||innerHeight;var w=Math.max(1,Math.round(cw*SCALE)),hh=Math.max(1,Math.round(ch*SCALE));if(c.width!==w||c.height!==hh){c.width=w;c.height=hh;gl.viewport(0,0,w,hh);}gl.uniform1f(ua,cw/ch);}
   function frame(now){requestAnimationFrame(frame);if(document.hidden||now-last<33)return;last=now;size();gl.uniform1f(ut,((now-t0)/1000)%3600);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     if(!checked){checked=true;var px=new Uint8Array(4*c.width*c.height),ok=0;gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,px);for(var i=3;i<px.length;i+=4)ok=Math.max(ok,px[i]);
       if(ok>8)document.documentElement.classList.add('fog-on');else{c.remove();}}}  /* the shader really drew fog: hide the static fallback image */
