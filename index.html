@@ -453,7 +453,7 @@ function layout(){
   pw=Math.round(pw);ph=Math.round(ph);
   document.documentElement.style.setProperty('--pw',pw+'px');document.documentElement.style.setProperty('--ph',ph+'px');
   if(REDUCED){document.body.classList.add('static');return;}
-  unit=vh*.62;TL=buildTL();
+  unit=vh*.85;TL=buildTL();
   sec.style.height=(TL.total*unit+vh)+'px';
   stops=[];const seen=new Set();TL.k.forEach(k=>{const key=k.s;if(!seen.has(key)&&k.v!=='e'){seen.add(key);stops.push({s:k.s,t:k.t})}});
   if(!seedsEl.children.length){stops.forEach((st,i)=>{const b=document.createElement('button');b.innerHTML='<i></i>';
@@ -612,7 +612,7 @@ function initButtons(){
   const S=[spr('232,176,74'),spr('127,255,208')];
   function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
   size();addEventListener('resize',size);
-  const ps=[];for(let i=0;i<(W<760?16:30);i++)ps.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,ph:Math.random()*6.3,sp:.4+Math.random()*.9,z:.4+Math.random()*.9,k:Math.random()<.55?0:1});
+  const ps=[];for(let i=0;i<(W<760?9:16);i++)ps.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,ph:Math.random()*6.3,sp:.4+Math.random()*.9,z:.4+Math.random()*.9,k:Math.random()<.55?0:1});
   let lastY=scrollY,last=0;
   function draw(){x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
     for(const p of ps){const a=.25+.75*Math.pow(Math.max(0,Math.sin(p.ph)),2),s=(5+9*p.z);x.globalAlpha=a*.85;x.drawImage(S[p.k],p.x-s,p.y-s,s*2,s*2)}}
