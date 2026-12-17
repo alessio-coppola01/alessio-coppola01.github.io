@@ -18,7 +18,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let renderer;
 try {
   renderer = new WebGLRenderer({ canvas, antialias: !narrow(), alpha: false, powerPreference: 'high-performance' });
-} catch (e) { document.documentElement.classList.add('no-world'); throw e; }
+} catch (e) { document.documentElement.classList.add('no-world'); dispatchEvent(new Event('world-ready')); throw e; }
 renderer.outputColorSpace = SRGBColorSpace;
 renderer.setClearColor(0x07110f);
 
@@ -110,8 +110,12 @@ loader.load(MODELS + 'island.glb', (g) => {
     const c = m.clone(); c.position.set(0, 0, 0); const h = new Group(); h.add(c); h.scale.setScalar(s); h.rotation.y = r;
     h.position.set(x, y, z); h.userData = { y, bob: r }; scene.add(h); distant.push(h);
   });
-  isle.scale.setScalar(.001); isleIn = 0;
-});
+  isle.scale.setScalar(.001);
+  // the island rises once the loading screen has opened
+  if (window.__revealed) isleIn = 0; else addEventListener('world-reveal', () => { isleIn = 0; }, { once: true });
+  dispatchEvent(new Event('world-ready'));
+}, (e) => { if (e.total) dispatchEvent(new CustomEvent('world-progress', { detail: e.loaded / e.total })); },
+() => dispatchEvent(new Event('world-ready')));
 /* ---------- glow sprites (soft halos) ---------- */
 const glowMat = new ShaderMaterial({
   transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false,
