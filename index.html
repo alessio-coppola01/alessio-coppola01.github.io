@@ -40,7 +40,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(-
 @keyframes fogA{from{transform:translate3d(-5%,0,0) scale(1.04)}to{transform:translate3d(5%,-3%,0) scale(1.12)}}
 @keyframes fogB{from{transform:scaleX(-1) translate3d(-6%,2%,0);opacity:.3}to{transform:scaleX(-1) translate3d(6%,-4%,0);opacity:.7}}
 @media (prefers-reduced-motion:reduce){.fog i{animation:none}}
-.fog-gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;image-rendering:auto}
+.fog-gl{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;pointer-events:none;image-rendering:auto}
 .fog-on .fog{display:none}
 
 
@@ -56,7 +56,8 @@ nav{display:flex;align-items:center;justify-content:space-between;height:64px}
 .brand{font-weight:700;letter-spacing:.2px;font-size:17px}
 .brand span{color:var(--accent)}
 nav ul{display:flex;gap:28px;list-style:none;font-size:14px;color:var(--muted)}
-nav ul a:hover{color:var(--text)}
+nav ul a{display:inline-block;padding:13px 0}
+@media (hover:hover) and (pointer:fine){nav ul a:hover{color:var(--text)}}
 
 /* hero */
 .hero{position:relative;min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;border-bottom:1px solid var(--line)}
@@ -73,9 +74,9 @@ nav ul a:hover{color:var(--text)}
 @media (hover:hover) and (pointer:fine){.btn-outline:hover{background:rgba(58,184,119,.14);color:var(--accent)}.btn-outline:hover svg{transform:translateY(3px)}}
 .btn-outline:active{transform:scale(.97)}
 .btn{display:inline-flex;align-items:center;gap:10px;margin-top:34px;padding:14px 26px;border-radius:999px;background:var(--accent);color:#06140d;font-weight:700;font-size:15px;transition:transform .2s,background .2s}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+@media (hover:hover) and (pointer:fine){.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:10px}
-.btn.ghost:hover{border-color:var(--accent);background:transparent}
+@media (hover:hover) and (pointer:fine){.btn.ghost:hover{border-color:var(--accent);background:transparent}}
 
 /* sections */
 section{padding:110px 0}
@@ -87,7 +88,7 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 /* filters */
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px}
 .filters button{font:inherit;font-size:14px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
-.filters button:hover{color:var(--text);border-color:#3a3e45}
+@media (hover:hover) and (pointer:fine){.filters button:hover{color:var(--text);border-color:#3a3e45}}
 .filters button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
 
 /* grid */
@@ -95,8 +96,9 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 .card{position:relative;border-radius:14px;overflow:hidden;background:var(--bg2);cursor:pointer;aspect-ratio:1/1;border:1px solid var(--line);outline:none}
 .card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s,transform .6s}
 .card video{opacity:0}
-.card:hover video,.card:focus-visible video{opacity:1}
-.card:hover img,.card:hover video{transform:scale(1.03)}
+.card:focus-visible video{opacity:1}
+@media (hover:hover) and (pointer:fine){.card:hover video{opacity:1}.card:hover img,.card:hover video{transform:scale(1.03)}}
+.card{transition:transform .15s}.card:active{transform:scale(.98)}
 .card:focus-visible{border-color:var(--accent)}
 .card .info{position:absolute;left:0;right:0;bottom:0;padding:18px;background:linear-gradient(transparent,rgba(0,0,0,.85));z-index:2}
 .card .cat{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
@@ -110,14 +112,14 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 .modal.open{display:block}
 .m-inner{max-width:1100px;margin:0 auto;padding:70px 24px 60px}
 .m-close{position:fixed;top:18px;right:22px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:22px;cursor:pointer;z-index:210}
-.m-close:hover{border-color:var(--accent)}
+@media (hover:hover) and (pointer:fine){.m-close:hover{border-color:var(--accent)}}
 .m-gal{position:relative}
 .m-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:14px;background:#000;scrollbar-width:none}
 .m-track::-webkit-scrollbar{display:none}
 .m-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;height:min(72vh,640px);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .m-slide img,.m-slide video{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .m-arrow{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(11,12,14,.75);color:var(--text);font-size:20px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
-.m-arrow:hover{border-color:var(--accent);color:var(--accent)}
+@media (hover:hover) and (pointer:fine){.m-arrow:hover{border-color:var(--accent);color:var(--accent)}}
 .m-arrow.prev{left:12px}.m-arrow.next{right:12px}
 .m-arrow[disabled]{opacity:.25;cursor:default}
 .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:13px;color:#d9d4ca;background:rgba(0,0,0,.6);padding:6px 14px;border-radius:999px;pointer-events:none;white-space:nowrap}
@@ -163,7 +165,9 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 .links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:36px}
 .links .btn{margin:0}
 .ico{width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--text);font-size:20px;transition:all .2s}
-.ico:hover,.ico:focus-visible{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.ico:focus-visible{border-color:var(--accent);color:var(--accent)}
+@media (hover:hover) and (pointer:fine){.ico:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}}
+.ico:active,.filters button:active{transform:scale(.95)}
 .ico[hidden]{display:none}
 .ico svg{height:20px;width:auto}
 /* Icons: Font Awesome Free 6.5.2, CC BY 4.0, fontawesome.com */
@@ -468,7 +472,8 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   var ut=gl.getUniformLocation(pr,'t'),ua=gl.getUniformLocation(pr,'a');
   document.body.insertBefore(c,document.body.firstChild);var checked=false;
   var SCALE=.25,last=0,t0=performance.now()-60000;
-  function size(){var w=Math.max(1,Math.round(innerWidth*SCALE)),hh=Math.max(1,Math.round(innerHeight*SCALE));if(c.width!==w||c.height!==hh){c.width=w;c.height=hh;gl.viewport(0,0,w,hh);}gl.uniform1f(ua,innerWidth/innerHeight);}
+  /* size the fog from the canvas itself (100lvh: does not change when the toolbar hides while scrolling), so it is never stretched */
+  var dirty=true;addEventListener('resize',function(){dirty=true;});function size(){if(!dirty)return;dirty=false;var cw=c.clientWidth||innerWidth,ch=c.clientHeight||innerHeight;var w=Math.max(1,Math.round(cw*SCALE)),hh=Math.max(1,Math.round(ch*SCALE));if(c.width!==w||c.height!==hh){c.width=w;c.height=hh;gl.viewport(0,0,w,hh);}gl.uniform1f(ua,cw/ch);}
   function frame(now){requestAnimationFrame(frame);if(document.hidden||now-last<33)return;last=now;size();gl.uniform1f(ut,((now-t0)/1000)%3600);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     if(!checked){checked=true;var px=new Uint8Array(4*c.width*c.height),ok=0;gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,px);for(var i=3;i<px.length;i+=4)ok=Math.max(ok,px[i]);
       if(ok>8)document.documentElement.classList.add('fog-on');else{c.remove();}}}  /* the shader really drew fog: hide the static fallback image */
