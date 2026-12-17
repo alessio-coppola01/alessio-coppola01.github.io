@@ -181,7 +181,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 #world{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;display:block}
 .no-world #world{display:none}
 .hero{border-bottom:0;justify-content:flex-start;text-align:left}
-.hero::after{background:linear-gradient(90deg,rgba(5,12,10,.5),transparent 55%)}
+.hero::after{background:none}
 .hero .wrap{align-items:flex-start}
 .hero h1{font-size:clamp(64px,10vw,136px);max-width:none}
 /* hand-written titles: Nanum Pen Script (OFL) */
@@ -200,6 +200,21 @@ h2{font-size:clamp(44px,5.6vw,66px);line-height:1}
 nav ul{font-size:22px}
 .layers .ctrl{font-size:19px}
 #loader .pct{font-size:18px}
+/* the first scroll walks towards the island before the works arrive */
+.approach{height:85vh;height:85svh;pointer-events:none}
+#work{background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,.82) 320px)}
+/* green glow */
+.hero h1{text-shadow:0 2px 16px rgba(0,0,0,.6),0 0 38px rgba(58,184,119,.35)}
+.btn-outline{box-shadow:0 0 18px rgba(58,184,119,.25),inset 0 0 12px rgba(58,184,119,.12);animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 30px rgba(58,184,119,.45),inset 0 0 16px rgba(58,184,119,.2)}}
+@media (hover:hover) and (pointer:fine){
+  .card:hover{border-color:rgba(58,184,119,.55);box-shadow:0 0 34px rgba(58,184,119,.28)}
+  .ico:hover{box-shadow:0 0 22px rgba(58,184,119,.45)}
+  .filters button:hover{box-shadow:0 0 16px rgba(58,184,119,.3)}
+}
+.card{transition:transform .15s,box-shadow .35s,border-color .35s}
+.filters button.on{box-shadow:0 0 18px rgba(58,184,119,.35)}
+@media (prefers-reduced-motion:reduce){.btn-outline{animation:none}}
 .m-thumbs .tag,.chips span,.hint{font-family:'Nanum Pen','DM Sans',cursive;text-transform:none;letter-spacing:.3px;font-weight:400}
 .m-thumbs .tag{font-size:19px}.chips span{font-size:19px}.hint{font-size:18px}
 .eyebrow{color:#e9b25a}
@@ -292,6 +307,7 @@ html.loading{overflow:hidden}
     </div>
   </div>
 
+  <div class="approach" aria-hidden="true"></div>
   <section id="work">
     <div class="wrap">
       <div class="sec-head">

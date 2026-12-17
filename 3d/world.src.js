@@ -5,7 +5,7 @@ import {
   IcosahedronGeometry, CylinderGeometry, ConeGeometry, OctahedronGeometry, SphereGeometry, BufferGeometry,
   BufferAttribute, Float32BufferAttribute, MeshToonMaterial, MeshBasicMaterial, ShaderMaterial,
   DataTexture, RedFormat, NearestFilter, HemisphereLight, DirectionalLight, BackSide, AdditiveBlending,
-  Vector3, MathUtils, SRGBColorSpace, Box3
+  Vector3, MathUtils, SRGBColorSpace, Box3, PlaneGeometry
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -92,10 +92,20 @@ const sky = new Mesh(new SphereGeometry(90, 32, 16), new ShaderMaterial({
 }));
 scene.add(sky);
 
+/* green halo around the island */
+const halo = new Mesh(new PlaneGeometry(20, 20), new ShaderMaterial({
+  transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false,
+  uniforms: { uI: { value: .55 } },
+  vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+  fragmentShader: `varying vec2 vU; uniform float uI; void main(){ float d = length(vU - .5) * 2.; float a = pow(max(0., 1. - d), 2.2) * uI;
+    gl_FragColor = vec4(vec3(.16,.62,.34) * a, 1.); }`
+}));
+halo.renderOrder = -1; scene.add(halo);
+
 /* ---------- lights ---------- */
 scene.add(new HemisphereLight(0x9fd6c4, 0x2a1a2c, 1.25));
 const sun = new DirectionalLight(0xffd59a, 2.4); sun.position.set(-6, 9, 5); scene.add(sun);
-const rim = new DirectionalLight(0x6fd3ff, 1.1); rim.position.set(5, 3, -8); scene.add(rim);
+const rim = new DirectionalLight(0x7dffb4, 1.9); rim.position.set(5, 3, -8); scene.add(rim);
 
 /* ---------- island (Alessio's model) ---------- */
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
@@ -178,19 +188,22 @@ function frame(now) {
   cmx += (mx - cmx) * Math.min(1, dt * 2.5); cmy += (my - cmy) * Math.min(1, dt * 2.5);
 
   const hero = MathUtils.clamp(cs / vh, 0, 1.4);   // 0 → 1 while leaving the hero
+  const ap = MathUtils.smoothstep(cs / vh, 0, 1.8);  // approach: 0 at top → 1 close to the island
   const deep = cs / Math.max(1, document.documentElement.scrollHeight - vh); // whole page 0 → 1
   const n = narrow();
 
   // camera: starts wide on the island, swings round and down as you scroll
-  const ang = -.25 + hero * .9 + deep * 1.6 + cmx * .12;
-  const dist = (n ? 21 : 17) - hero * 2.5;
-  const ht = 2.8 + hero * 1.6 - deep * 3 - cmy * .6;
+  const ang = -.25 + ap * .75 + deep * 1.3 + cmx * .12;
+  const dist = (n ? 22 : 18) - ap * (n ? 9 : 8);
+  const ht = 2.8 + ap * .6 - deep * 3 - cmy * .6;
   camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist);
-  look.set(0, 1.2 - deep * 1.5, 0);
+  look.set(0, 1.2 + ap * 1.4 - deep * 1.5, 0);
   camera.lookAt(look);
   // on wide screens keep the island to the right of the hero text
-  const shift = n ? 0 : (1 - Math.min(1, hero)) * -.31;
-  camera.setViewOffset(W, H, shift * W, n ? -H * .2 * (1 - Math.min(1, hero)) : 0, W, H);
+  const shift = n ? 0 : (1 - ap) * -.31;
+  camera.setViewOffset(W, H, shift * W, (n ? -H * .2 : H * .07) * (1 - ap), W, H);
+  halo.position.set(0, 1.8 + world.position.y, 0); halo.quaternion.copy(camera.quaternion);
+  halo.material.uniforms.uI.value = .26 + ap * .1 + Math.sin(t * .8) * .03;
 
   // life
   world.position.y = Math.sin(t * .6) * .25;
