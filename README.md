@@ -1,7 +1,7 @@
-# Alessio Coppola — Junior 3D Artist
+# Alessio Coppola — 3D Artist
 
 Portfolio of characters, creatures, props and muscle simulations.
-I'm a Junior 3D Artist who grew up with video games and loves bringing imagined characters and worlds to life.
+I'm a 3D Artist who grew up with video games and loves bringing imagined characters and worlds to life.
 
 **🌐 Live site: [alessio-coppola01.github.io](https://alessio-coppola01.github.io)**
 
