@@ -207,6 +207,13 @@ header{background:rgba(7,14,12,.6)}
   .hero .wrap{align-items:center;padding-top:9vh}
   .hero::after{background:linear-gradient(rgba(5,12,10,.5),transparent 40%)}
 }
+.tk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px;align-items:center}
+.tk .cols{grid-template-columns:repeat(3,minmax(0,1fr))}
+canvas.prop{display:block;width:100%;aspect-ratio:1;opacity:0;transform:translateY(20px);transition:opacity 1s,transform 1s;cursor:grab;touch-action:pan-y}
+canvas.prop.ready{opacity:1;transform:none}
+.mbox{display:block;width:min(240px,60vw);margin:0 auto 10px}
+.no-world canvas.prop{display:none}
+@media (max-width:860px){.tk{grid-template-columns:1fr}.tk .desk{max-width:340px;margin:0 auto}.tk .cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -260,6 +267,8 @@ header{background:rgba(7,14,12,.6)}
   <section id="toolkit">
     <div class="wrap">
       <div class="sec-head"><h2>Toolkit</h2></div>
+      <div class="tk">
+      <canvas class="prop desk" data-model="desk.glb" data-dist="1.35" aria-label="A stylized sculptor's workbench"></canvas>
       <div class="cols">
           <div>
             <h3>Software</h3>
@@ -283,11 +292,13 @@ header{background:rgba(7,14,12,.6)}
             </ul>
           </div>
         </div>
+      </div>
     </div>
   </section>
 
   <section id="contact">
     <div class="wrap">
+      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" aria-label="Write to me"><canvas class="prop" data-model="mailbox.glb" data-dist="1.7" aria-hidden="true"></canvas></a>
       <div class="eyebrow">Get in touch</div>
       <h2>Have a character, creature or asset in mind?</h2>
       <p>I'm open to studio positions, collaborations and commissions.<br><span style="color:var(--text)">alessiocoppola001@gmail.com</span></p>

@@ -5,8 +5,10 @@ import {
   IcosahedronGeometry, CylinderGeometry, ConeGeometry, OctahedronGeometry, SphereGeometry, BufferGeometry,
   BufferAttribute, Float32BufferAttribute, MeshToonMaterial, MeshBasicMaterial, ShaderMaterial,
   DataTexture, RedFormat, NearestFilter, HemisphereLight, DirectionalLight, BackSide, AdditiveBlending,
-  Vector3, MathUtils, SRGBColorSpace
+  Vector3, MathUtils, SRGBColorSpace, Box3
 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const canvas = document.getElementById('world');
@@ -95,137 +97,21 @@ scene.add(new HemisphereLight(0x9fd6c4, 0x2a1a2c, 1.25));
 const sun = new DirectionalLight(0xffd59a, 2.4); sun.position.set(-6, 9, 5); scene.add(sun);
 const rim = new DirectionalLight(0x6fd3ff, 1.1); rim.position.set(5, 3, -8); scene.add(rim);
 
-/* ---------- island ---------- */
-function makeIsland(r, s, detail = 4) {
-  seed = s;
-  const g = new Group();
-  const off = R(0, 100);
-  const rockLight = C('#8a7a6a'), rockDark = C('#3b2c3b'), rockMid = C('#5f4c55');
-  const rock = paint(new IcosahedronGeometry(r, detail), (v, col) => {
-    const t = (v.y + r * 1.9) / (r * 2.1);
-    mix(rockDark, rockMid, t * 1.3, col); if (t > .8) col.lerp(rockLight, (t - .8) * 3);
-    col.offsetHSL(0, 0, noise(v.x * .9 + off, v.y * .9, v.z * .9) * .05);
-  }, (v) => {
-    if (v.y > 0) v.y *= .16;
-    else {
-      const k = -v.y / r;                         // 0 at rim → 1 at bottom
-      v.y *= 1.9;
-      const taper = 1 - Math.pow(k, 1.35) * .82;
-      v.x *= taper; v.z *= taper;
-    }
-    const n = noise(v.x * .55 + off, v.y * .55, v.z * .55);
-    v.addScaledVector(v.clone().setY(v.y < 0 ? v.y * .4 : 0).normalize(), n * r * .14);
-  });
-  g.add(new Mesh(rock, toon({ vertexColors: true })));
-  // grass cap with an overhanging lip
-  const grassA = C('#5f8f4a'), grassB = C('#9cbf5c'), grassC = C('#3f6a3e');
-  const cap = paint(new CylinderGeometry(r * 1.03, r * .98, r * .16, 48, 3), (v, col) => {
-    const n = noise(v.x * .7 + off, 0, v.z * .7);
-    mix(grassC, grassA, .5 + n, col); if (n > .35) col.lerp(grassB, (n - .35) * 2);
-    if (v.y < 0) col.lerp(grassC, .5);
-  }, (v) => { const n = noise(v.x * .5 + off, 3, v.z * .5); v.x *= 1 + n * .07; v.z *= 1 + n * .07; v.y += n * r * .03; }, true);
-  const capM = new Mesh(cap, toon({ vertexColors: true })); capM.position.y = r * .14; g.add(capM);
-  return g;
-}
-
+/* ---------- island (Alessio's model) ---------- */
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const MODELS = new URL('models/', import.meta.url).href;
 const world = new Group(); scene.add(world);
-const isle = makeIsland(4, 11); world.add(isle);
-const TOP = 4 * .22;
-
-/* ancient tree */
-function makeTree() {
-  seed = 21;
-  const g = new Group();
-  const bark = C('#6b4a3a'), barkD = C('#3e2a2a');
-  const trunk = paint(new CylinderGeometry(.38, .9, 4.2, 14, 12), (v, col) => mix(barkD, bark, (v.y + 2.1) / 4.2 + noise(v.x * 3, v.y * 3, v.z * 3) * .3, col),
-    (v) => { const t = (v.y + 2.1) / 4.2; v.x += Math.sin(t * 2.6) * .45; v.z += Math.cos(t * 2.1) * .2;
-      if (t < .12) { const f = 1 + (0.12 - t) * 5; v.x *= f; v.z *= f; } }, true);
-  const tm = new Mesh(trunk, toon({ vertexColors: true })); tm.position.y = 2.1; g.add(tm);
-  // canopy: clustered blobs, mossy greens with a warm top light
-  const lA = C('#2f5e3f'), lB = C('#5e9a52'), lC = C('#b7cf6a');
-  const blobs = [[0, 4.6, 0, 1.75], [1.4, 4.2, .5, 1.25], [-1.3, 4.3, -.3, 1.35], [.3, 5.4, -.6, 1.25], [-.5, 4.0, 1.2, 1.1], [.9, 3.7, -1.1, 1.0], [-1.8, 3.6, .9, .85]];
-  blobs.forEach(([x, y, z, s], i) => {
-    const off = i * 9.1;
-    const geo = paint(new IcosahedronGeometry(s, 3), (v, col) => {
-      const t = (v.y / s + 1) / 2;
-      mix(lA, lB, t * 1.2 + noise(v.x * 2 + off, v.y * 2, v.z * 2) * .25, col); if (t > .78) col.lerp(lC, (t - .78) * 2.6);
-    }, (v) => v.multiplyScalar(1 + noise(v.x * 1.4 + off, v.y * 1.4, v.z * 1.4) * .16), true);
-    const m = new Mesh(geo, toon({ vertexColors: true })); m.position.set(x + .35, y, z); m.userData.sway = R(0, 6);
-    g.add(m);
-  });
-  return g;
-}
-const tree = makeTree(); tree.position.set(-.6, TOP, -.4); isle.add(tree);
-
-/* little pines */
-function pine(h) {
-  const g = new Group(); const dark = C('#24473a'), light = C('#4f8a5b');
-  for (let i = 0; i < 3; i++) {
-    const s = 1 - i * .27;
-    const geo = paint(new ConeGeometry(.55 * s * h, .9 * h, 7), (v, col) => mix(dark, light, (v.y / (.9 * h) + .5) * .9, col));
-    const m = new Mesh(geo, toon({ vertexColors: true })); m.position.y = (.45 + i * .45) * h; g.add(m);
-  }
-  const tr = new Mesh(new CylinderGeometry(.06 * h, .09 * h, .4 * h, 6), toon({ color: '#4a3326' })); tr.position.y = .1 * h; g.add(tr);
-  return g;
-}
-[[2.6, .3, 1.1, 1.1], [2.1, .3, -1.9, .85], [-2.7, .3, 1.6, .8], [1.4, .3, 2.6, .7], [-2.2, .3, -2.4, 1.0]].forEach(([x, , z, h]) => {
-  const p = pine(h); p.position.set(x, TOP, z); p.rotation.y = R(0, 6); isle.add(p);
-});
-
-/* glowing mushrooms */
-const glowSpots = [];
-function mushroom(x, z, s, hue) {
-  const g = new Group();
-  const stem = new Mesh(new CylinderGeometry(.05 * s, .08 * s, .35 * s, 6), toon({ color: '#e7d9bd' })); stem.position.y = .17 * s; g.add(stem);
-  const cap = new Mesh(new SphereGeometry(.2 * s, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), new MeshBasicMaterial({ color: hue }));
-  cap.position.y = .33 * s; g.add(cap);
-  g.position.set(x, TOP, z); isle.add(g); glowSpots.push({ obj: cap, color: hue, size: .9 * s });
-}
-mushroom(.9, 1.6, 1.1, '#ffb45a'); mushroom(1.15, 1.85, .75, '#ffb45a'); mushroom(-1.6, .9, .9, '#ffc870'); mushroom(.2, -2.2, .8, '#ff9f4a');
-
-/* crystals */
-const crystals = [];
-function crystalCluster(x, z, s, hue) {
-  const g = new Group();
-  for (let i = 0; i < 4; i++) {
-    const geo = new OctahedronGeometry(.28 * s, 0); geo.scale(1, 2.6 + rnd(), 1);
-    const m = new Mesh(geo, toon({ color: hue, emissive: hue, emissiveIntensity: .55 }));
-    m.position.set(R(-.25, .25) * s, .55 * s, R(-.25, .25) * s); m.rotation.set(R(-.4, .4), R(0, 3), R(-.4, .4));
-    g.add(m);
-  }
-  g.position.set(x, TOP, z); isle.add(g); crystals.push(g); glowSpots.push({ obj: g, color: hue, size: 2.2 * s, crystal: true });
-}
-crystalCluster(2.9, -.6, 1, '#5ff0d0'); crystalCluster(-2.9, -.9, .8, '#8fd8ff');
-
-/* hanging roots under the island */
-const roots = new Group(); isle.add(roots);
-for (let i = 0; i < 9; i++) {
-  const a = R(0, Math.PI * 2), rad = R(1, 3.2), len = R(1.5, 3.8);
-  const geo = paint(new CylinderGeometry(.03, .11, len, 5, 6), (v, col) => col.set('#3a2a2d'),
-    (v) => { const t = (len / 2 - v.y) / len; v.x += Math.sin(t * 3 + i) * .25 * t; v.z += Math.cos(t * 2 + i) * .2 * t; });
-  const m = new Mesh(geo, toon({ vertexColors: true }));
-  m.position.set(Math.cos(a) * rad, -len / 2 - rad * .45, Math.sin(a) * rad); m.userData.sway = R(0, 6); roots.add(m);
-}
-
-/* rocks orbiting the island */
-const orbit = new Group(); world.add(orbit);
-for (let i = 0; i < 9; i++) {
-  seed = 100 + i;
-  const s = R(.18, .5);
-  const m = new Mesh(paint(new IcosahedronGeometry(s, 0), (v, col) => col.set(v.y > 0 ? '#7d6e66' : '#46353f')), toon({ vertexColors: true }));
-  const a = i / 9 * Math.PI * 2, d = R(5.4, 7.2);
-  m.position.set(Math.cos(a) * d, R(-1.5, 1.8), Math.sin(a) * d); m.userData = { a, d, y: m.position.y, sp: R(.05, .12), bob: R(0, 6) };
-  orbit.add(m);
-}
-
-/* distant islands */
+const isle = new Group(); world.add(isle);
 const distant = [];
-[[-17, 3, -22, .55, 31], [15, 6, -26, .45, 47], [22, -3, -14, .35, 53], [-24, -5, -10, .4, 61]].forEach(([x, y, z, s, sd]) => {
-  const g = makeIsland(4, sd, 2); g.scale.setScalar(s); g.position.set(x, y, z);
-  const p = pine(1.6); p.position.set(0, TOP, 0); g.add(p);
-  g.userData.bob = R(0, 6); g.userData.y = y; scene.add(g); distant.push(g);
+let isleIn = -1;                                   // time the island appeared (pop-in)
+loader.load(MODELS + 'island.glb', (g) => {
+  const m = g.scene; m.scale.setScalar(5); m.position.y = .5; isle.add(m);
+  [[-17, 3, -22, .3, 1], [15, 6, -26, .24, 2.2], [22, -3, -14, .2, 4], [-24, -5, -10, .22, 5.5]].forEach(([x, y, z, s, r]) => {
+    const c = m.clone(); c.position.set(0, 0, 0); const h = new Group(); h.add(c); h.scale.setScalar(s); h.rotation.y = r;
+    h.position.set(x, y, z); h.userData = { y, bob: r }; scene.add(h); distant.push(h);
+  });
+  isle.scale.setScalar(.001); isleIn = 0;
 });
-
 /* ---------- glow sprites (soft halos) ---------- */
 const glowMat = new ShaderMaterial({
   transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false,
@@ -243,8 +129,6 @@ function glowPoints(list) {
   geo.setAttribute('size', new Float32BufferAttribute(size, 1)); geo.setAttribute('ph', new Float32BufferAttribute(ph, 1));
   return new Points(geo, glowMat);
 }
-world.updateMatrixWorld(true);
-world.add(glowPoints(glowSpots));
 
 /* ---------- fireflies ---------- */
 const N = narrow() ? 70 : 150;
@@ -295,7 +179,7 @@ function frame(now) {
 
   // camera: starts wide on the island, swings round and down as you scroll
   const ang = -.25 + hero * .9 + deep * 1.6 + cmx * .12;
-  const dist = (n ? 25 : 21) - hero * 3;
+  const dist = (n ? 21 : 17) - hero * 2.5;
   const ht = 2.8 + hero * 1.6 - deep * 3 - cmy * .6;
   camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist);
   look.set(0, 1.2 - deep * 1.5, 0);
@@ -307,10 +191,7 @@ function frame(now) {
   // life
   world.position.y = Math.sin(t * .6) * .25;
   world.rotation.y = t * .03;
-  tree.children.forEach((m) => { if (m.userData.sway != null) m.rotation.z = Math.sin(t * 1.2 + m.userData.sway) * .025; });
-  roots.children.forEach((m) => { m.rotation.z = Math.sin(t * .9 + m.userData.sway) * .06; m.rotation.x = Math.cos(t * .7 + m.userData.sway) * .05; });
-  orbit.children.forEach((m) => { const u = m.userData; const a = u.a + t * u.sp; m.position.set(Math.cos(a) * u.d, u.y + Math.sin(t + u.bob) * .3, Math.sin(a) * u.d); m.rotation.x += dt * .3; m.rotation.y += dt * .2; });
-  crystals.forEach((g, i) => { g.position.y = TOP + Math.sin(t * 1.4 + i) * .08; g.rotation.y = t * .2 * (i ? -1 : 1); });
+  if (isleIn >= 0 && isleIn < 1) { isleIn = Math.min(1, isleIn + dt / 1.4); const e = 1 - Math.pow(1 - isleIn, 3); isle.scale.setScalar(.6 + .4 * e); isle.position.y = (1 - e) * -3; }
   distant.forEach((g) => { g.position.y = g.userData.y + Math.sin(t * .4 + g.userData.bob) * .5; });
   glowMat.uniforms.uTime.value = flyMat.uniforms.uTime.value = sky.material.uniforms.uTime.value = t;
 
@@ -318,3 +199,48 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 document.documentElement.classList.add('world-on');
+
+/* ---------- props: small 3D pieces inside sections (desk, mailbox) ---------- */
+function mountProp(cv) {
+  const r = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  r.outputColorSpace = SRGBColorSpace; r.setClearColor(0x000000, 0);
+  const sc = new Scene();
+  sc.add(new HemisphereLight(0xcfe9dc, 0x3a2a30, 1.6));
+  const k = new DirectionalLight(0xffd9a8, 2.6); k.position.set(-3, 5, 4); sc.add(k);
+  const rm = new DirectionalLight(0x7fd8ff, 1.2); rm.position.set(4, 2, -4); sc.add(rm);
+  const cam = new PerspectiveCamera(30, 1, .01, 50);
+  const holder = new Group(); sc.add(holder);
+  let ready = false, on = false, hover = 0, hv = 0, wig = 0, dragX = 0, drag = null, rot = 0;
+  loader.load(MODELS + cv.dataset.model, (g) => {
+    const m = g.scene; m.updateMatrixWorld(true);
+    const box = new Box3().setFromObject(m), size = box.getSize(new Vector3()), c = box.getCenter(new Vector3());
+    m.position.sub(c); holder.add(m);
+    const d = size.length() * (+cv.dataset.dist || 1.55);
+    cam.position.set(0, size.y * .22, d); cam.lookAt(0, 0, 0);
+    ready = true; cv.classList.add('ready');
+  });
+  function fit() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  new IntersectionObserver((es) => { on = es[0].isIntersecting; if (on) fit(); }, { rootMargin: '100px' }).observe(cv);
+  addEventListener('resize', fit);
+  cv.addEventListener('pointerenter', () => { hover = 1; wig = 1; });
+  cv.addEventListener('pointerleave', () => { hover = 0; drag = null; });
+  cv.addEventListener('pointerdown', (e) => { drag = e.clientX; wig = 1; });
+  addEventListener('pointerup', () => { drag = null; });
+  cv.addEventListener('pointermove', (e) => { if (drag != null) { dragX += (e.clientX - drag) * .012; drag = e.clientX; } });
+  let lt = performance.now(), tt = 0;
+  (function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - lt) / 1000); lt = now;
+    if (!on || !ready || document.hidden) return;
+    if (!reduce) tt += dt;
+    const rc = cv.getBoundingClientRect();
+    const sp = MathUtils.clamp(1 - (rc.top + rc.height / 2) / innerHeight, 0, 1);   // 0 entering → 1 leaving
+    hv += (hover - hv) * Math.min(1, dt * 4); wig = Math.max(0, wig - dt * 1.2);
+    rot += ((-.7 + sp * 1.4 + dragX) - rot) * Math.min(1, dt * 5);
+    holder.rotation.y = rot + Math.sin(tt * .5) * .08;
+    holder.rotation.z = Math.sin(tt * 18) * .04 * wig;
+    holder.position.y = Math.sin(tt * 1.1) * .03 + hv * .04;
+    r.render(sc, cam);
+  })(lt);
+}
+document.querySelectorAll('canvas.prop').forEach((c) => { try { mountProp(c); } catch (e) { c.remove(); } });
