@@ -106,7 +106,7 @@ const distant = [];
 let isleIn = -1;                                   // time the island appeared (pop-in)
 loader.load(MODELS + 'island.glb', (g) => {
   const m = g.scene; m.scale.setScalar(5); m.position.y = .5; isle.add(m);
-  [[-17, 3, -22, .3, 1], [15, 6, -26, .24, 2.2], [22, -3, -14, .2, 4], [-24, -5, -10, .22, 5.5]].forEach(([x, y, z, s, r]) => {
+  [[-19, 8, -24, .3, 1], [15, 6, -26, .24, 2.2], [22, -3, -14, .2, 4], [-24, -5, -10, .22, 5.5]].forEach(([x, y, z, s, r]) => {
     const c = m.clone(); c.position.set(0, 0, 0); const h = new Group(); h.add(c); h.scale.setScalar(s); h.rotation.y = r;
     h.position.set(x, y, z); h.userData = { y, bob: r }; scene.add(h); distant.push(h);
   });
