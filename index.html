@@ -81,7 +81,7 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 .filters button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
 
 /* grid */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px}
 .card{position:relative;border-radius:14px;overflow:hidden;background:var(--bg2);cursor:pointer;aspect-ratio:1/1;border:1px solid var(--line);outline:none}
 .card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s,transform .6s}
 .card video{opacity:0}
@@ -231,6 +231,7 @@ canvas.prop.ready{opacity:1;transform:none}
 /* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
 .mbox canvas.prop{width:160%;margin:-30%}
 .tk canvas.desk{width:120%;margin:-10%}
+@media (max-width:860px){.tk canvas.desk{--w:min(120%,408px,100vw);width:var(--w);max-width:none;margin:calc(var(--w)/-12) 0 calc(var(--w)/-12) calc((100% - var(--w))/2)}}
 .no-world canvas.prop{display:none}
 @media (max-width:860px){.tk{grid-template-columns:1fr}.tk .desk{max-width:340px;margin:0 auto}.tk .cols{grid-template-columns:1fr}}
 .brand{white-space:nowrap}
