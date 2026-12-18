@@ -6,7 +6,7 @@
 <title>Privacy and credits — Alessio Coppola</title>
 <meta name="description" content="Privacy notice and credits for the portfolio of Alessio Coppola.">
 <meta name="theme-color" content="var(--bg)">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="only dark">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="canonical" href="https://alessio-coppola01.github.io/privacy.html">
 <style>
@@ -14,6 +14,8 @@
 @font-face{font-family:'Nanum Pen';src:url('fonts/nanum-pen-latin.woff2') format('woff2');font-display:swap}
 :root{--bg:#070e0c;--line:#1e2f29;--text:#ece7dd;--soft:#cfcac0;--muted:#8f9a90;--accent:#3ab877}
 *{box-sizing:border-box;margin:0;padding:0}
+/* the site is dark by design: telling browsers so keeps forced dark modes (Samsung Internet) from re-tinting it */
+@media (prefers-color-scheme:dark){:root{color-scheme:only dark}}
 html{color-scheme:dark;-webkit-tap-highlight-color:transparent}
 body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}

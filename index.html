@@ -6,7 +6,7 @@
 <title>Alessio Coppola — 3D Artist</title>
 <meta name="description" content="Portfolio of Alessio Coppola, 3D Artist: characters, creatures and game-ready assets.">
 <meta name="theme-color" content="#0b0c0e">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="only dark">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -32,6 +32,8 @@
   --accent:#3ab877;--accent-lt:#8fdcae;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+/* the site is dark by design: telling browsers so keeps forced dark modes (Samsung Internet) from re-tinting it */
+@media (prefers-color-scheme:dark){:root{color-scheme:only dark}}
 html{color-scheme:dark;scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
 
