@@ -24,7 +24,7 @@
 <link rel="canonical" href="https://alessio-coppola01.github.io/">
 
 <style>
-@font-face{font-family:'DM Sans';src:url('DMSans.ttf') format('truetype');font-weight:100 1000;font-display:swap}
+@font-face{font-family:'DM Sans';src:url('fonts/dm-sans.woff2') format('woff2');font-weight:100 1000;font-display:swap}
 :root{
   --bg:#0b0c0e;--bg2:#121417;--line:#23262b;--text:#ece7dd;--muted:#9a978f;
   --accent:#3ab877;--accent-dim:#0a593c;--navy:#0f2a5c;
@@ -216,7 +216,7 @@ nav ul{font-size:22px}
 @media (prefers-reduced-motion:reduce){.btn-outline{animation:none}}
 .m-thumbs .tag,.chips span,.hint{font-family:'Nanum Pen','DM Sans',cursive;text-transform:none;letter-spacing:.3px;font-weight:400}
 .m-thumbs .tag{font-size:19px}.chips span{font-size:19px}.hint{font-size:18px}
-.eyebrow{color:#e9b25a}
+.eyebrow{color:#8fdcae;text-shadow:0 0 16px rgba(58,184,119,.35)}
 section{background:rgba(7,14,12,.8)}
 #work{background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,.82) 220px)}
 #about{background:rgba(10,20,17,.78)}
@@ -313,7 +313,7 @@ canvas.prop.ready{opacity:1;transform:none}
 
   <section id="about">
     <div class="wrap about">
-      <img src="alessio.jpg" alt="Portrait of Alessio Coppola" loading="lazy">
+      <img src="alessio.webp" alt="Portrait of Alessio Coppola" loading="lazy">
       <div>
         <div class="eyebrow">About me</div>
         <h2>Hi, I'm Alessio.</h2>
@@ -407,40 +407,40 @@ const CATEGORIES = ["Characters & Creatures","3D Assets & Props","Simulation & F
 const PROJECTS = [
   {
     id:"vorkthaal", title:"Vor'Kthaal", category:"Characters & Creatures", year:"2025",
-    cover:"vorkthaal-side.jpg", video:"vorkthaal-loop.mp4",
-    images:["vorkthaal-side.jpg","vorkthaal-front.jpg","vorkthaal-side2.jpg"],
+    cover:"vorkthaal-side.webp", video:"vorkthaal-loop.mp4",
+    images:["vorkthaal-side.webp","vorkthaal-front.webp","vorkthaal-side2.webp"],
     tools:TOOLS,
     desc:["Deep beneath a forgotten world, where the ground pulses and the air burns with venom, Vor'Kthaal crawls in silence.",
           "Once humanoid, it was corrupted by the core of an ancient meteorite carrying a cosmic plague known as The Crimson Oblivion. What remains is a hybrid of grotesque muscle and a bloated, rotting shell — and a face that still clings to a memory of sentience."]
   },
   {
     id:"eldrak", title:"Eldrak, the Silent One", category:"Characters & Creatures", year:"2025",
-    cover:"eldrak-front.jpg", video:"eldrak-loop.mp4",
-    images:["eldrak-front.jpg","eldrak-side.jpg","eldrak-side2.jpg"],
+    cover:"eldrak-front.webp", video:"eldrak-loop.mp4",
+    images:["eldrak-front.webp","eldrak-side.webp","eldrak-side2.webp"],
     tools:TOOLS,
     desc:["The youngest of the Urdhal, large-eared guardians of Elarion — a hidden civilization that kept the balance between nature and magic.",
           "When the Empire of Men destroyed his people, the ancient forest sheltered him and gave him one last mission: to preserve what remains. He does not speak. He does not sleep. He protects."]
   },
   {
     id:"skeleton", title:"Human Skeleton — Anatomy Study", category:"Characters & Creatures", year:"", fit:"contain",
-    cover:"skeleton-front.jpg", video:"skeleton-loop.mp4",
-    images:["skeleton-front.jpg","skeleton-left.jpg","skeleton-right.jpg"],
+    cover:"skeleton-front.webp", video:"skeleton-loop.mp4",
+    images:["skeleton-front.webp","skeleton-left.webp","skeleton-right.webp"],
     tools:TOOLS,
     desc:["A complete human skeleton sculpted bone by bone as an anatomy study.",
           "Understanding the structure underneath helps characters and creatures move and read believably."]
   },
   {
     id:"musclesim", title:"Muscle & Skin Simulation", category:"Simulation & FX", year:"2026 · in progress",
-    cover:"musclesim-muscles.jpg", loop:"musclesim-loop.mp4", video:"musclesim-full.mp4",
-    images:["musclesim-skeleton.jpg","musclesim-muscles.jpg","musclesim-skin.jpg"],
+    cover:"musclesim-muscles.webp", loop:"musclesim-loop.mp4", video:"musclesim-full.mp4",
+    images:["musclesim-skeleton.webp","musclesim-muscles.webp","musclesim-skin.webp"],
     tools:["ZBrush","Houdini"],
     desc:["An anatomy-based character built in layers — skeleton, muscles and skin — and driven by a muscle and skin simulation in Houdini on top of an animation cycle.",
           "The goal is believable deformation: muscles that bulge, slide and jiggle under the skin as the body moves."]
   },
   {
     id:"barrel", title:"Stylized Wooden Barrel", category:"3D Assets & Props", year:"",
-    cover:"barrel-left.jpg", video:"barrel-loop.mp4",
-    images:["barrel-left.jpg","barrel-front.jpg","barrel-right.jpg"],
+    cover:"barrel-left.webp", video:"barrel-loop.mp4",
+    images:["barrel-left.webp","barrel-front.webp","barrel-right.webp"],
     tools:TOOLS,
     desc:["A stylized, game-ready prop: hand-sculpted wood planks with worn edges, forged iron bands and a small metal tap.",
           "Textured in Substance Painter with a painterly PBR look designed to sit in a fantasy tavern or dungeon environment."]
