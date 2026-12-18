@@ -142,8 +142,6 @@ h2{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.8px;line-heig
 #toolkit{border-bottom:1px solid var(--line)}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
 .cols h3{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
-.cols li{list-style:none;font-size:16px;color:var(--soft);padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.cols li small{color:var(--muted)}
 
 /* contact */
 #contact{text-align:center}
@@ -229,6 +227,26 @@ canvas.prop.ready{opacity:1;transform:none}
 @media (max-width:860px){.tk{grid-template-columns:1fr}.tk .desk{max-width:340px;margin:0 auto}.tk .cols{grid-template-columns:1fr}}
 .brand{white-space:nowrap}
 @media (max-width:380px){.brand{font-size:22px}nav ul{gap:12px;font-size:19px}}
+/* toolkit: stone tiles cut from the rune tablet, they light up green */
+.tk .cols{gap:22px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tiles.sk,.tiles.bg{grid-template-columns:1fr}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:64px;padding:11px 12px;border-radius:10px;
+  background:linear-gradient(rgba(7,14,12,.62),rgba(7,14,12,.8)),url(img/stone.webp) center/cover;border:1px solid rgba(143,220,174,.13);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;transition-delay:calc(var(--i,0) * 60ms)}
+.tiles.in .tile{opacity:1;transform:none}
+.tiles.sw .tile{align-items:center;text-align:center;min-height:92px}
+.tile .mono{font:600 36px/1 'Nanum Pen','DM Sans',cursive;color:var(--accent-lt);text-shadow:0 0 12px rgba(58,184,119,.35);transition:text-shadow .3s,color .3s}
+.tile .nm{font-size:13px;line-height:1.2;color:var(--soft)}
+.tile .carve{font:400 21px/1.1 'Nanum Pen','DM Sans',cursive;color:var(--text);text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.tile .lb{font-size:12px;color:var(--muted)}
+@media (hover:hover) and (pointer:fine){
+  .tiles.in .tile:hover{transform:translateY(-3px);transition-delay:0s;border-color:rgba(58,184,119,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 0 24px rgba(58,184,119,.3)}
+  .tile:hover .mono{color:#c8f5d8;text-shadow:0 0 18px rgba(58,184,119,.8)}
+}
+@media (max-width:860px){.tiles.sw{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.tiles.sk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.tile{opacity:1;transform:none}}
 /* titles write themselves in, letter by letter, like a pen */
 .hw .w{white-space:nowrap}
 .hw .ch{display:inline-block;clip-path:inset(-40px 100% -40px -40px)}
@@ -355,24 +373,35 @@ canvas.prop.ready{opacity:1;transform:none}
       <div class="cols">
           <div>
             <h3>Software</h3>
-            <ul>
-              <li>ZBrush</li><li>Maya</li><li>Substance Painter</li><li>Substance 3D Stager</li><li>Houdini</li><li>Blender</li><li>Unreal Engine 5</li>
-            </ul>
+            <div class="tiles sw">
+              <div class="tile"><span class="mono" aria-hidden="true">Zb</span><span class="nm">ZBrush</span></div>
+              <div class="tile"><span class="mono" aria-hidden="true">Ma</span><span class="nm">Maya</span></div>
+              <div class="tile"><span class="mono" aria-hidden="true">Pt</span><span class="nm">Substance Painter</span></div>
+              <div class="tile"><span class="mono" aria-hidden="true">St</span><span class="nm">Substance 3D Stager</span></div>
+              <div class="tile"><span class="mono" aria-hidden="true">Hd</span><span class="nm">Houdini</span></div>
+              <div class="tile"><span class="mono" aria-hidden="true">Bl</span><span class="nm">Blender</span></div>
+              <div class="tile"><span class="mono" aria-hidden="true">UE</span><span class="nm">Unreal Engine 5</span></div>
+            </div>
           </div>
           <div>
             <h3>Skills</h3>
-            <ul>
-              <li>Digital sculpting</li><li>Human &amp; creature anatomy</li><li>Retopology &amp; UVs</li><li>Baking &amp; PBR texturing</li><li>Character design &amp; lore</li><li>Game-ready assets</li>
-            </ul>
+            <div class="tiles sk">
+              <div class="tile"><span class="carve">Digital sculpting</span></div>
+              <div class="tile"><span class="carve">Human &amp; creature anatomy</span></div>
+              <div class="tile"><span class="carve">Retopology &amp; UVs</span></div>
+              <div class="tile"><span class="carve">Baking &amp; PBR texturing</span></div>
+              <div class="tile"><span class="carve">Character design &amp; lore</span></div>
+              <div class="tile"><span class="carve">Game-ready assets</span></div>
+            </div>
           </div>
           <div>
             <h3>Background</h3>
-            <ul>
-              <li>High School in IT &amp; Telecommunications</li>
-              <li>English C2 <small>· ESOL International</small></li>
-              <li>Based in Mantua, Italy</li>
-              <li>Freelance since 2020</li>
-            </ul>
+            <div class="tiles bg">
+              <div class="tile"><span class="lb">Studies</span><span class="carve">High School in IT &amp; Telecommunications</span></div>
+              <div class="tile"><span class="lb">English</span><span class="carve">C2 · ESOL International</span></div>
+              <div class="tile"><span class="lb">Based in</span><span class="carve">Mantua, Italy</span></div>
+              <div class="tile"><span class="lb">Freelance</span><span class="carve">since 2020</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -558,6 +587,12 @@ document.querySelectorAll('.card,.sec-head,.about > *,.cols > div,#contact .wrap
 if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
 </script>
 
+<script>
+// toolkit tiles: appear one after another when the section comes into view
+(function(){var g=document.querySelectorAll('.tiles');if(!('IntersectionObserver' in window)){[].forEach.call(g,function(x){x.classList.add('in')});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.2});
+  [].forEach.call(g,function(x){[].forEach.call(x.children,function(t,i){t.style.setProperty('--i',i)});io.observe(x)})})();
+</script>
 <script>
 // hand-written titles: split into letters, then let them "write" in when they come into view
 (function(){
