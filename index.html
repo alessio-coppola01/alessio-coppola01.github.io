@@ -231,7 +231,21 @@ header{background:rgba(7,14,12,.6)}
 @media (max-width:340px){nav{gap:10px}.brand{font-size:19px}nav ul{gap:9px;font-size:17px}}
 /* toolkit: stone tiles cut from the rune tablet, they light up green */
 .tk .cols{gap:22px}
-@media (min-width:861px){.tk .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.tk{max-width:58%}}
+@media (min-width:861px){.tk .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.tk{max-width:50%}}
+/* the bench and the mailbox are in the film: these two sections let it show */
+#toolkit{background:linear-gradient(90deg,rgba(7,14,12,.82),rgba(7,14,12,.55) 45%,rgba(7,14,12,0) 70%)}
+#contact{background:linear-gradient(90deg,rgba(7,14,12,.7),rgba(7,14,12,0) 55%);min-height:100vh;min-height:100svh;display:flex;align-items:center;text-align:left}
+#contact .wrap{width:100%}
+#contact .wrap > *{max-width:520px}
+#contact h2{margin:0}
+#contact .links{justify-content:flex-start}
+#contact h2,#contact p{text-shadow:0 2px 14px rgba(0,0,0,.7)}
+@media (max-width:860px){
+  #toolkit{background:rgba(7,14,12,.62)}
+  #contact{background:linear-gradient(rgba(7,14,12,0) 55%,rgba(7,14,12,.8) 80%);min-height:125vh;min-height:125svh;align-items:flex-end;text-align:center;padding-bottom:40px}
+  #contact .wrap > *{max-width:none}
+  #contact .links{justify-content:center}
+}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 /* skills: a light handwritten list, one per line */
 .skills{list-style:none;display:grid;gap:9px}
@@ -629,7 +643,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script src="film/film.js?v=1" defer></script>
+<script src="film/film.js?v=2" defer></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

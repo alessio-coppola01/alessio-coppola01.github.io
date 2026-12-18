@@ -73,7 +73,6 @@
   var map = [];
   function measure() {
     var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    var foot = document.querySelector('footer'), fh = foot ? foot.offsetHeight : 0;
     var pts = [
       [0, 1],
       [top('work') - innerHeight * .35, 30],
@@ -82,7 +81,7 @@
       [top('about') + height('about') * .45, 205],
       [top('toolkit') - innerHeight * .1, 240],
       [top('contact') - innerHeight * .5, 262],
-      [Math.min(top('contact'), max - fh - 2), 272],
+      [Math.min(top('contact'), max - innerHeight * .3), 272],   // the mailbox, then a last pull back to the night island
       [max, 300]
     ];
     map = [];
