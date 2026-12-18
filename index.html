@@ -171,11 +171,12 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 
-/* ---- the island film, behind the page ---- */
+/* ---- 3D world preview ---- */
 /* a few fireflies wander through the page, behind the content */
-#trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}   /* behind the content, above the film */
-#film{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;display:block;background:#07110f url(film/desktop/0001.webp) center/cover no-repeat}
-@media (max-aspect-ratio:9/10){#film{background-image:url(film/mobile/0001.webp)}}
+#trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}   /* behind the content, above the 3D world */
+#world{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;display:block}
+.no-world #world{background:#07110f url(img/fallback/island-wide.webp) right center/cover no-repeat}   /* no WebGL: a still of the island */
+@media (max-aspect-ratio:4/5){.no-world #world{background-image:url(img/fallback/island-tall.webp);background-position:center 70%}}
 .hero{border-bottom:0;justify-content:flex-start;text-align:left}
 .hero::after{background:none}
 .hero .wrap{align-items:flex-start}
@@ -223,29 +224,25 @@ header{background:rgba(7,14,12,.6)}
   .hero .wrap{align-items:center;padding-top:9vh}
   .hero::after{background:linear-gradient(rgba(7,14,12,.5),transparent 40%)}
 }
-.tk{display:block}   /* the workbench is in the film now: the lists keep to the left, the bench shows on the right */
+.tk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px;align-items:center}
 .tk .cols{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:860px){.tk .cols{grid-template-columns:1fr}}
+canvas.prop{display:block;width:100%;aspect-ratio:1;opacity:0;transform:translateY(20px);transition:opacity 1s,transform 1s;cursor:grab;touch-action:pan-y}
+canvas.prop.ready{opacity:1;transform:none}
+.mbox{display:block;width:min(240px,60vw);margin:0 auto 10px}
+/* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
+.mbox canvas.prop{width:160%;margin:-30%}
+.tk canvas.desk{width:120%;margin:-10%}
+@media (max-width:860px){.tk canvas.desk{--w:min(120%,408px,100vw);width:var(--w);max-width:none;margin:calc(var(--w)/-12) 0 calc(var(--w)/-12) calc((100% - var(--w))/2)}}
+.no-world canvas.prop,canvas.prop.fb{opacity:1;transform:none;cursor:auto;background:center/contain no-repeat}   /* no WebGL: stills of the props */
+.no-world canvas.desk,canvas.desk.fb{background-image:url(img/fallback/desk.webp)}
+.no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp)}
+@media (max-width:860px){.tk{grid-template-columns:1fr}.tk .desk{max-width:340px;margin:0 auto}.tk .cols{grid-template-columns:1fr}}
 .brand{white-space:nowrap}
 @media (max-width:380px){.brand{font-size:22px}nav ul{gap:12px;font-size:19px}}
 @media (max-width:340px){nav{gap:10px}.brand{font-size:19px}nav ul{gap:9px;font-size:17px}}
 /* toolkit: stone tiles cut from the rune tablet, they light up green */
 .tk .cols{gap:22px}
-@media (min-width:861px){.tk .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.tk{max-width:50%}}
-/* the bench and the mailbox are in the film: these two sections let it show */
-#toolkit{background:linear-gradient(90deg,rgba(7,14,12,.82),rgba(7,14,12,.55) 45%,rgba(7,14,12,0) 70%)}
-#contact{background:linear-gradient(90deg,rgba(7,14,12,.7),rgba(7,14,12,0) 55%);min-height:100vh;min-height:100svh;display:flex;align-items:center;text-align:left}
-#contact .wrap{width:100%}
-#contact .wrap > *{max-width:520px}
-#contact h2{margin:0}
-#contact .links{justify-content:flex-start}
-#contact h2,#contact p{text-shadow:0 2px 14px rgba(0,0,0,.7)}
-@media (max-width:860px){
-  #toolkit{background:rgba(7,14,12,.62)}
-  #contact{background:linear-gradient(rgba(7,14,12,0) 55%,rgba(7,14,12,.8) 80%);min-height:125vh;min-height:125svh;align-items:flex-end;text-align:center;padding-bottom:40px}
-  #contact .wrap > *{max-width:none}
-  #contact .links{justify-content:center}
-}
+@media (min-width:861px){.tk .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.tk{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 /* skills: a light handwritten list, one per line */
 .skills{list-style:none;display:grid;gap:9px}
@@ -300,31 +297,39 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
 <link rel="preload" href="img/loader/tablet-off.webp" as="image" fetchpriority="high">
 </head>
 <body>
-<canvas id="film" aria-hidden="true"></canvas>
+<canvas id="world" aria-hidden="true"></canvas>
 <div id="loader" role="status" aria-label="Loading"><div class="box"><div class="tab"><img src="img/loader/tablet-off.webp" alt="" fetchpriority="high"><span class="rn" style="left:13.3%"><img src="img/loader/runes-lit.webp" alt="" style="left:-0.006%"></span><span class="rn" style="left:31.2%"><img src="img/loader/runes-lit.webp" alt="" style="left:-127.863%"></span><span class="rn" style="left:48.4%"><img src="img/loader/runes-lit.webp" alt="" style="left:-250.720%"></span><span class="rn" style="left:65.3%"><img src="img/loader/runes-lit.webp" alt="" style="left:-371.434%"></span><span class="rn" style="left:82.5%"><img src="img/loader/runes-lit.webp" alt="" style="left:-494.291%"></span></div></div></div>
 <script>
 (function(){
-  var H=document.documentElement;
+  // no WebGL or no module scripts: show still images in place of the 3D
+  var H=document.documentElement,gl=false;try{var tc=document.createElement('canvas'),cx=tc.getContext('webgl2')||tc.getContext('webgl');gl=!!cx&&('noModule' in HTMLScriptElement.prototype);var lx=cx&&cx.getExtension('WEBGL_lose_context');if(lx)lx.loseContext()}catch(e){}
+  if(!gl)H.classList.add('no-world');
   var L=document.getElementById('loader');if(!L)return;document.documentElement.classList.add('loading');
   var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;try{seen=sessionStorage.getItem('seen')}catch(e){}
-  // one rune per real phase of the film loading:
-  // 1 fonts · 2 first frame · 3 the frames each section rests on · 4 one frame in eight (the journey is already smooth) · 5 first covers
-  var got={font:0,first:0,keys:0,coarse:0,covers:0};
-  function runes(){return[got.font,got.first,got.keys,got.coarse,got.covers]}
+  // one rune per real phase, each phase filling only its own rune; the island arrives in pieces, one after the other:
+  // 1 fonts + 3D engine · 2 island shape · 3 island colour + roughness · 4 island relief (normal map) · 5 GPU warm-up, first frame, first covers
+  var got={font:0,engine:0,shape:0,color:0,rough:0,normal:0,gpu:0,frame:0,covers:0};
+  function runes(){return[(got.font+got.engine)/2,got.shape,(got.color*356+got.rough*123)/479,got.normal,got.gpu*.5+got.frame*.3+(got.gpu?got.covers*.2:0)]}
   var shown=0,t0=performance.now(),minT=seen?0:500,done=false;
   function show(){tab.classList.add('in')}if(ti.complete)show();else{ti.onload=show;ti.onerror=show}setTimeout(show,1200);
   function set(k,v){got[k]=Math.max(got[k],v==null?1:v)}
   function all(){for(var k in got)got[k]=1}
+  function island(){'engine shape color rough normal'.split(' ').forEach(function(k){set(k)})}
   var F=document.fonts;(F&&F.load?Promise.all([F.load("400 26px 'Nanum Pen'"),F.load("400 16px 'DM Sans'")]):Promise.resolve()).then(function(){set('font')},function(){set('font')});
-  addEventListener('film-progress',function(e){set(e.detail.k,e.detail.p)});
+  addEventListener('world-engine',function(){set('engine')});
+  addEventListener('world-part',function(e){set('engine');set(e.detail.k,e.detail.p)});
+  addEventListener('world-island',island);
+  addEventListener('world-gpu',function(){island();set('gpu')});
+  addEventListener('world-ready',function(){island();set('gpu');set('frame')});
   // the first project covers: load them now instead of when scrolled to
   addEventListener('DOMContentLoaded',function(){
+    if(document.documentElement.classList.contains('no-world')){island();set('gpu');set('frame')}
     var im=[].slice.call(document.querySelectorAll('.card img')).slice(0,3),n=im.length,left=n;
     function one(){left--;set('covers',n?1-left/n:1)}
     if(!n)set('covers');
     im.forEach(function(i){i.loading='eager';if(i.complete)one();else{i.addEventListener('load',one);i.addEventListener('error',one)}})});
-  setTimeout(all,9000);              // never keep anyone waiting
+  setTimeout(function(){if(!got.engine)H.classList.add('no-world');all()},9000);              // never keep anyone waiting
   function finish(){if(done)return;done=true;try{sessionStorage.setItem('seen','1')}catch(e){}
     setTimeout(function(){L.classList.add('out');document.documentElement.classList.remove('loading');window.__revealed=true;dispatchEvent(new Event('world-reveal'))},reduce?0:420);
     setTimeout(function(){L.remove()},1500)}
@@ -386,6 +391,7 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
     <div class="wrap">
       <div class="sec-head"><h2>Toolkit</h2></div>
       <div class="tk">
+      <canvas class="prop desk" data-model="desk.glb" data-dist="1.75" data-aura="1" aria-label="A stylized sculptor's workbench"></canvas>
       <div class="cols">
           <div>
             <h3>Software</h3>
@@ -428,6 +434,7 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
 
   <section id="contact">
     <div class="wrap">
+      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" aria-label="Write to me"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" aria-hidden="true"></canvas></a>
       <div class="eyebrow">Get in touch</div>
       <h2>Have a character, creature or asset in mind?</h2>
       <p>I'm open to studio positions, collaborations and commissions.<br><span style="color:var(--text)">alessiocoppola001@gmail.com</span></p>
@@ -643,7 +650,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script src="film/film.js?v=2" defer></script>
+<script type="module" src="3d/world.min.js?v=6"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
