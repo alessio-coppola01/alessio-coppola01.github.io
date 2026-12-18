@@ -3,12 +3,12 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Points, SphereGeometry, BufferGeometry,
   Float32BufferAttribute, ShaderMaterial, HemisphereLight, DirectionalLight, BackSide, AdditiveBlending,
-  Vector3, MathUtils, SRGBColorSpace, Box3
+  Vector3, MathUtils, SRGBColorSpace, Box3, FileLoader, Texture
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-// loading stages the loading screen listens to: engine → island (progress) → gpu → ready
+// loading stages the loading screen listens to: engine → island parts (world-part) → island → gpu → ready
 const stage = (n) => dispatchEvent(new Event('world-' + n));
 stage('engine');
 const canvas = document.getElementById('world');
@@ -69,7 +69,17 @@ const world = new Group(); scene.add(world);
 const isle = new Group(); world.add(isle);
 const distant = [];
 let isleIn = -1;                                   // time the island appeared (pop-in)
-loader.load(MODELS + 'island.glb', (g) => {
+// the island arrives in pieces, one after the other, so each rune of the loading screen is one real piece:
+// shape → colour + roughness → relief (normal map); the textures are applied to the shape as they land
+const part = (k, p) => dispatchEvent(new CustomEvent('world-part', { detail: { k, p } }));
+const SIZE = { shape: 820600, color: 356514, rough: 123274, normal: 1270510 };   // bytes, used when the server sends no length
+const prog = (k) => (e) => part(k, Math.min(1, e.loaded / (e.total || SIZE[k])));
+const fileLoader = new FileLoader(); fileLoader.setResponseType('blob');
+const tex = (k) => new Promise((ok, no) => fileLoader.load(MODELS + 'island-' + k + '.webp', (b) =>
+  createImageBitmap(b).then((img) => { const t = new Texture(img); t.flipY = false; t.needsUpdate = true; part(k, 1); ok(t); }, no), prog(k), no));
+const failed = () => dispatchEvent(new Event('world-ready'));
+loader.load(MODELS + 'island-shape.glb', (g) => {
+  part('shape', 1);
   const m = g.scene; m.scale.setScalar(5); m.position.y = .5; isle.add(m);
   [[-19, 8, -24, .3, 1], [15, 6, -26, .24, 2.2], [22, -3, -14, .2, 4], [-24, -5, -10, .22, 5.5]].forEach(([x, y, z, s, r]) => {
     const c = m.clone(); c.position.set(0, 0, 0); const h = new Group(); h.add(c); h.scale.setScalar(s); h.rotation.y = r;
@@ -78,17 +88,24 @@ loader.load(MODELS + 'island.glb', (g) => {
   isle.scale.setScalar(.001);
   // the island rises once the loading screen has opened
   if (window.__revealed) isleIn = 0; else addEventListener('world-reveal', () => { isleIn = 0; }, { once: true });
-  stage('island');
-  // warm the GPU before the reveal: compile every shader and upload every texture now,
-  // so the first frames after the loading screen don't stutter
-  scene.traverse((o) => { const ms = o.material ? [].concat(o.material) : [];
-    ms.forEach((mt) => Object.values(mt).forEach((v) => { if (v && v.isTexture) renderer.initTexture(v); })); });
-  const warm = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera));
-  warm.catch(() => {}).then(() => { stage('gpu');
-    // one real frame drawn with everything in place, then the world is ready
-    requestAnimationFrame(() => requestAnimationFrame(() => stage('ready'))); });
-}, (e) => { if (e.total) dispatchEvent(new CustomEvent('world-progress', { detail: e.loaded / e.total })); },
-() => dispatchEvent(new Event('world-ready')));
+  let mat; m.traverse((o) => { if (o.isMesh) mat = o.material; });
+  (async () => {
+    const color = await tex('color'); color.colorSpace = SRGBColorSpace; mat.map = color;
+    const rough = await tex('rough'); mat.roughnessMap = mat.metalnessMap = rough;
+    const normal = await tex('normal'); mat.normalMap = normal;
+    mat.needsUpdate = true;
+  })().catch(() => {}).then(() => {
+    stage('island');
+    // warm the GPU before the reveal: compile every shader and upload every texture now,
+    // so the first frames after the loading screen don't stutter
+    scene.traverse((o) => { const ms = o.material ? [].concat(o.material) : [];
+      ms.forEach((mt) => Object.values(mt).forEach((v) => { if (v && v.isTexture) renderer.initTexture(v); })); });
+    const warm = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera));
+    warm.catch(() => {}).then(() => { stage('gpu');
+      // one real frame drawn with everything in place, then the world is ready
+      requestAnimationFrame(() => requestAnimationFrame(() => stage('ready'))); });
+  });
+}, prog('shape'), failed);
 /* ---------- glow sprites (soft halos) ---------- */
 const glowMat = new ShaderMaterial({
   transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false,
