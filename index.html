@@ -269,26 +269,30 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
 .brand span.C{color:inherit}
 @keyframes pen{to{clip-path:inset(-40px -40px -40px -40px)}}
 @media (prefers-reduced-motion:reduce){.hw .ch{clip-path:none}.hw.go .ch{animation:none}}
-/* ---- loading: the rune tablet fills one rune at a time ---- */
+/* ---- loading: the carved runes fill with light, one per real loading step ---- */
 #loader{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,#10221b,var(--bg) 75%);transition:opacity .8s ease}
 #loader.out{opacity:0;pointer-events:none}
 #loader .box{position:relative;width:min(520px,86vw);display:flex;flex-direction:column;align-items:center}
 #loader .tab{position:relative;width:100%;aspect-ratio:1046/654;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
 #loader .tab.in{opacity:1;transform:none}
 #loader .tab>img{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
-#loader .rn{position:absolute;top:48.2%;width:14%;aspect-ratio:1;margin:-7% 0 0 -7%;opacity:0;transform:scale(1.35);transition:opacity .35s ease,transform .55s cubic-bezier(.3,1.6,.5,1),filter .9s ease;filter:brightness(.5) saturate(.3)}
-#loader .rn.on{opacity:1;transform:scale(1);filter:brightness(1.08) saturate(1.1) drop-shadow(0 0 10px rgba(143,220,174,.75))}
-#loader .rn img{width:100%;height:100%;display:block}
-#loader.burst .rn{filter:brightness(1.4) drop-shadow(0 0 18px rgba(143,220,174,.95))}
+#loader .rn{position:absolute;top:48.2%;width:14%;aspect-ratio:1;margin:-7% 0 0 -7%}
+#loader .rn img{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the light inside each carved rune rises from the bottom as its loading step completes */
+#loader .rn .lit{--f:0;-webkit-mask-image:linear-gradient(to top,#000 calc(var(--f)*112% - 12%),transparent calc(var(--f)*112%));mask-image:linear-gradient(to top,#000 calc(var(--f)*112% - 12%),transparent calc(var(--f)*112%))}
+#loader .rn.full .lit{animation:rbreathe 2.4s ease-in-out infinite}
+@keyframes rbreathe{50%{opacity:.82}}
+#loader.burst .rn .lit{animation:rflash .7s ease-out forwards}
+@keyframes rflash{30%{transform:scale(1.12);filter:brightness(1.5)}}
 #loader .name{margin-top:14px;font:400 26px 'Nanum Pen','DM Sans',cursive;color:var(--text)}
 #loader .pct{margin-top:2px;font-size:19px;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){#loader .rn,#loader .tab{transition:none}}
+@media (prefers-reduced-motion:reduce){#loader .tab{transition:none}#loader .rn .lit{animation:none!important}}
 </style>
 <link rel="preload" href="img/loader/tablet.webp" as="image" fetchpriority="high">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
-<div id="loader" role="status" aria-live="polite"><div class="box"><div class="tab"><img src="img/loader/tablet.webp" alt="" fetchpriority="high"><span class="rn" style="left:13.3%"><img src="img/loader/rune1.webp" alt=""></span><span class="rn" style="left:31.2%"><img src="img/loader/rune2.webp" alt=""></span><span class="rn" style="left:48.4%"><img src="img/loader/rune3.webp" alt=""></span><span class="rn" style="left:65.3%"><img src="img/loader/rune4.webp" alt=""></span><span class="rn" style="left:82.5%"><img src="img/loader/rune5.webp" alt=""></span></div><div class="name">Alessio Coppola</div><div class="pct">0%</div></div></div>
+<div id="loader" role="status" aria-live="polite"><div class="box"><div class="tab"><img src="img/loader/tablet.webp" alt="" fetchpriority="high"><span class="rn" style="left:13.3%"><img src="img/loader/rune1-off.webp" alt=""><img class="lit" src="img/loader/rune1-lit.webp" alt=""></span><span class="rn" style="left:31.2%"><img src="img/loader/rune2-off.webp" alt=""><img class="lit" src="img/loader/rune2-lit.webp" alt=""></span><span class="rn" style="left:48.4%"><img src="img/loader/rune3-off.webp" alt=""><img class="lit" src="img/loader/rune3-lit.webp" alt=""></span><span class="rn" style="left:65.3%"><img src="img/loader/rune4-off.webp" alt=""><img class="lit" src="img/loader/rune4-lit.webp" alt=""></span><span class="rn" style="left:82.5%"><img src="img/loader/rune5-off.webp" alt=""><img class="lit" src="img/loader/rune5-lit.webp" alt=""></span></div><div class="name">Alessio <span class="C">C</span>oppola</div><div class="pct">0%</div></div></div>
 <script>
 (function(){
   var L=document.getElementById('loader');if(!L)return;document.documentElement.classList.add('loading');
@@ -323,7 +327,7 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
     var target=(n+(st[2]?0:isl*.9))/5;            // the island rune fills while it downloads
     if(n===5&&now-t0<minT)target=.99;
     shown+=(target-shown)*(1-Math.exp(-dt*9));if(target>=1&&shown>.97)shown=1;
-    for(var i=0;i<5;i++)rn[i].classList.toggle('on',shown>=(i+1)*.2-.01);
+    for(var i=0;i<5;i++){var f=Math.max(0,Math.min(1,shown*5-i));rn[i].lastChild.style.setProperty('--f',f);rn[i].classList.toggle('full',f>=1)}
     pct.textContent=Math.round(shown*100)+'%';
     if(shown>=1)setTimeout(finish,seen?100:220);else requestAnimationFrame(tick)})(t0);
 })();
