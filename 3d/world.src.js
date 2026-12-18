@@ -104,7 +104,7 @@ const halo = new Mesh(new PlaneGeometry(20, 20), new ShaderMaterial({
   fragmentShader: `varying vec2 vU; uniform float uI; void main(){ float d = length(vU - .5) * 2.; float a = pow(max(0., 1. - d), 2.2) * uI;
     gl_FragColor = vec4(vec3(.16,.62,.34) * a, 1.); }`
 }));
-halo.renderOrder = -1; scene.add(halo);
+halo.renderOrder = -1; halo.visible = false; scene.add(halo);   // green halo switched off (Alessio preferred the island without it)
 
 /* ---------- lights ---------- */
 scene.add(new HemisphereLight(0x9fd6c4, 0x2a1a2c, 1.25));
