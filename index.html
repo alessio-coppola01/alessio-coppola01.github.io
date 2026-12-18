@@ -239,9 +239,12 @@ canvas.prop.ready{opacity:1;transform:none}
 .tk .cols{gap:22px}
 @media (min-width:861px){.tk .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.tk{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tiles.sk{grid-template-columns:repeat(2,minmax(0,1fr))}
-.tiles.sk .tile{min-height:56px}
-.tiles.sk .carve{font-size:19px}
+/* skills: a light handwritten list, each line marked by a small glowing diamond like the ones on the rune tablet */
+.skills{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 22px}
+.skills li{position:relative;padding-left:18px;font:400 21px/.95 'Nanum Pen','DM Sans',cursive;color:var(--soft);
+  opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease;transition-delay:calc(var(--i,0) * 40ms)}
+.skills.in li{opacity:1;transform:none}
+.skills li::before{content:"";position:absolute;left:2px;top:.36em;width:6px;height:6px;transform:rotate(45deg);background:var(--accent-lt);box-shadow:0 0 7px rgba(58,184,119,.8)}
 .tile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:64px;padding:11px 12px;border-radius:10px;
   isolation:isolate;overflow:hidden;border-radius:var(--rad,10px);border:1px solid rgba(143,220,174,.13);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.35);
@@ -253,15 +256,14 @@ canvas.prop.ready{opacity:1;transform:none}
 .tiles.sw .tile{align-items:center;text-align:center;min-height:92px}
 .tile .lit{display:block;width:84px;height:84px;margin:-20px;filter:brightness(.6) saturate(.65);transition:filter .35s,transform .35s}   /* baked image: browsers' dark modes leave its colours alone */
 .tile .nm{font-size:13px;line-height:1.2;color:var(--soft)}
-.tile .carve{font:400 21px/1.1 'Nanum Pen','DM Sans',cursive;color:var(--text);text-shadow:0 1px 0 rgba(0,0,0,.6)}
 @media (hover:hover) and (pointer:fine){
   .tiles.in .tile:hover{transform:translateY(-3px) rotate(var(--tilt,0deg));transition-delay:0s;border-color:rgba(58,184,119,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 0 24px rgba(58,184,119,.3)}
   .tile:hover .lit{filter:none;transform:scale(1.06)}
   .tiles.sw .tile:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 0 24px color-mix(in srgb,var(--c) 30%,transparent)}
 }
 @media (hover:none),(pointer:coarse){.tile .lit{filter:none}}
-@media (max-width:860px){.tiles.sw{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.tiles.sk{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (prefers-reduced-motion:reduce){.tile{opacity:1;transform:none}}
+@media (max-width:860px){.tiles.sw{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.skills li{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.tile,.skills li{opacity:1;transform:none}}
 /* Samsung Internet's forced dark mode dims colours even on dark sites: compensate when it is likely on */
 html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(1.3)}
 /* titles write themselves in, letter by letter, like a pen */
@@ -399,21 +401,22 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
           </div>
           <div>
             <h3>Skills</h3>
-            <div class="tiles sk">
-              <div class="tile"><span class="carve">Digital sculpting</span></div>
-              <div class="tile"><span class="carve">Human &amp; creature anatomy</span></div>
-              <div class="tile"><span class="carve">Hard-surface modeling</span></div>
-              <div class="tile"><span class="carve">Procedural modeling</span></div>
-              <div class="tile"><span class="carve">Retopology &amp; UVs</span></div>
-              <div class="tile"><span class="carve">Rigging &amp; skinning</span></div>
-              <div class="tile"><span class="carve">Baking &amp; PBR texturing</span></div>
-              <div class="tile"><span class="carve">Texture painting &amp; paintover</span></div>
-              <div class="tile"><span class="carve">Simulation &amp; FX</span></div>
-              <div class="tile"><span class="carve">Real-time lighting &amp; rendering</span></div>
-              <div class="tile"><span class="carve">Environment art</span></div>
-              <div class="tile"><span class="carve">Level design in UE5</span></div>
-              <div class="tile"><span class="carve">Character design &amp; lore</span></div>
-              <div class="tile"><span class="carve">Game-ready assets</span></div>
+            <ul class="skills">
+              <li>Digital sculpting</li>
+              <li>Human &amp; creature anatomy</li>
+              <li>Hard-surface modeling</li>
+              <li>Procedural modeling</li>
+              <li>Retopology &amp; UVs</li>
+              <li>Rigging &amp; skinning</li>
+              <li>Baking &amp; PBR texturing</li>
+              <li>Texture painting &amp; paintover</li>
+              <li>Simulation &amp; FX</li>
+              <li>Real-time lighting &amp; rendering</li>
+              <li>Environment art</li>
+              <li>Level design in UE5</li>
+              <li>Character design &amp; lore</li>
+              <li>Game-ready assets</li>
+            </ul>
             </div>
           </div>
           </div>
@@ -606,8 +609,8 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
 (function(){var m=matchMedia('(prefers-color-scheme: dark)');function upd(){document.documentElement.classList.toggle('sdark',/SamsungBrowser/i.test(navigator.userAgent)&&m.matches)}upd();if(m.addEventListener)m.addEventListener('change',upd)})();
 </script>
 <script>
-// toolkit tiles: appear one after another when the section comes into view
-(function(){var g=document.querySelectorAll('.tiles');if(!('IntersectionObserver' in window)){[].forEach.call(g,function(x){x.classList.add('in')});return}
+// toolkit tiles and skills: appear one after another when the section comes into view
+(function(){var g=document.querySelectorAll('.tiles,.skills');if(!('IntersectionObserver' in window)){[].forEach.call(g,function(x){x.classList.add('in')});return}
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.2});
   var sd=7;function rr(a,b){sd=(sd*16807)%2147483647;return a+(sd-1)/2147483646*(b-a)}
   [].forEach.call(g,function(x){[].forEach.call(x.children,function(t,i){var st=t.style;st.setProperty('--i',i);
@@ -620,7 +623,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
 // hand-written titles: split into letters, then let them "write" in when they come into view
 (function(){
   // capital C in every pen-font label, also in content added later (cards, project window)
-  var PEN='h1,h2,.card h3,.m-body h3,.brand,.eyebrow,.cols h3,.card .cat,.btn-outline,nav ul,.filters button,.m-body .meta,.m-side h4,.layers .ctrl,.m-thumbs .tag,.chips span,.hint';
+  var PEN='h1,h2,.card h3,.m-body h3,.brand,.eyebrow,.cols h3,.card .cat,.btn-outline,nav ul,.filters button,.m-body .meta,.m-side h4,.layers .ctrl,.m-thumbs .tag,.chips span,.hint,.skills li';
   function capC(root){[].slice.call(root.querySelectorAll?root.querySelectorAll(PEN):[]).concat(root.matches&&root.matches(PEN)?[root]:[]).forEach(function(el){
     if(el.classList.contains('hw'))return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,list=[];while(n=w.nextNode())if(n.nodeValue.indexOf('C')>=0&&!(n.parentNode.classList&&n.parentNode.classList.contains('C')))list.push(n);
     list.forEach(function(t){var f=document.createDocumentFragment();t.nodeValue.split(/(C)/).forEach(function(x){if(!x)return;if(x==='C'){var sp=document.createElement('span');sp.className='C';sp.textContent='C';f.appendChild(sp)}else f.appendChild(document.createTextNode(x))});t.parentNode.replaceChild(f,t)})})}
