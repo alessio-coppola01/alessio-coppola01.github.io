@@ -283,7 +283,16 @@ canvas.prop.ready{opacity:1;transform:none}
 .tiles.sw .tile:hover .lit{transform:none}
 .tiles.sw .tile .nm{font:400 21px/1 'Nanum Pen','DM Sans',cursive;color:var(--soft);white-space:nowrap}
 @media (max-width:860px){.tiles.sw{grid-template-columns:1fr}.tiles.sw .tile .nm{font-size:19px}}
-@media (min-width:861px){.tiles.sw{margin-top:46px}}   /* level with the skills, which sit under their title */
+@media (min-width:861px){.tiles.sw{margin-top:46px}}
+/* phones: software in two columns, skills flowing as one handwritten line after another */
+@media (max-width:860px){
+  .tiles.sw{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+  .tiles.sw .tile .nm{white-space:normal;line-height:1.05}
+  .skills{display:block;line-height:1.7}
+  .skills li{display:inline;white-space:normal;font-size:19px}
+  .skills .nb{white-space:nowrap}
+  .skills li:not(:last-child)::after{content:"·";margin:0 7px;color:var(--accent-lt)}
+}   /* level with the skills, which sit under their title */
 /* Samsung Internet's forced dark mode dims colours even on dark sites: compensate when it is likely on */
 html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(1.3)}
 /* titles write themselves in, letter by letter, like a pen */
@@ -426,7 +435,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
               <div class="tile" style="--c:#31A8FF"><img class="lit" src="img/tools/photoshop-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Photoshop</span></div>
               <div class="tile" style="--c:#FF4713"><img class="lit" src="img/tools/houdini-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Houdini</span></div>
               <div class="tile" style="--c:#E87D0D"><img class="lit" src="img/tools/blender-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Blender</span></div>
-              <div class="tile" style="--c:#DCE4FF"><img class="lit" src="img/tools/unreal-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Unreal Engine 5</span></div>
+              <div class="tile" style="--c:#DCE4FF"><img class="lit" src="img/tools/unreal-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Unreal Engine&nbsp;5</span></div>
             </div>
           </div>
           <div>
@@ -434,18 +443,18 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
             <ul class="skills">
               <li>Digital sculpting</li>
               <li>Human &amp; creature anatomy</li>
-              <li>Hard-surface modeling</li>
+              <li><span class="nb">Hard-surface</span> modeling</li>
               <li>Procedural modeling</li>
               <li>Retopology &amp; UVs</li>
               <li>Rigging &amp; skinning</li>
               <li>Baking &amp; PBR texturing</li>
               <li>Texture painting &amp; paintover</li>
               <li>Simulation &amp; FX</li>
-              <li>Real-time lighting &amp; rendering</li>
+              <li><span class="nb">Real-time</span> lighting &amp; rendering</li>
               <li>Environment art</li>
               <li>Level design in UE5</li>
               <li>Character design &amp; lore</li>
-              <li>Game-ready assets</li>
+              <li><span class="nb">Game-ready</span> assets</li>
             </ul>
             </div>
           </div>
