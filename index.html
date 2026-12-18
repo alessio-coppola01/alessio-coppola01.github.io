@@ -175,7 +175,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 /* a few fireflies wander through the page, behind the content */
 #trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}   /* behind the content, above the 3D world */
 #world{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;display:block}
-.no-world #world{display:none}
+.no-world #world{background:#07110f url(img/fallback/island-wide.webp) right center/cover no-repeat}   /* no WebGL: a still of the island */
+@media (max-aspect-ratio:4/5){.no-world #world{background-image:url(img/fallback/island-tall.webp);background-position:center 70%}}
 .hero{border-bottom:0;justify-content:flex-start;text-align:left}
 .hero::after{background:none}
 .hero .wrap{align-items:flex-start}
@@ -232,7 +233,9 @@ canvas.prop.ready{opacity:1;transform:none}
 .mbox canvas.prop{width:160%;margin:-30%}
 .tk canvas.desk{width:120%;margin:-10%}
 @media (max-width:860px){.tk canvas.desk{--w:min(120%,408px,100vw);width:var(--w);max-width:none;margin:calc(var(--w)/-12) 0 calc(var(--w)/-12) calc((100% - var(--w))/2)}}
-.no-world canvas.prop{display:none}
+.no-world canvas.prop,canvas.prop.fb{opacity:1;transform:none;cursor:auto;background:center/contain no-repeat}   /* no WebGL: stills of the props */
+.no-world canvas.desk,canvas.desk.fb{background-image:url(img/fallback/desk.webp)}
+.no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp)}
 @media (max-width:860px){.tk{grid-template-columns:1fr}.tk .desk{max-width:340px;margin:0 auto}.tk .cols{grid-template-columns:1fr}}
 .brand{white-space:nowrap}
 @media (max-width:380px){.brand{font-size:22px}nav ul{gap:12px;font-size:19px}}
@@ -298,6 +301,9 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
 <div id="loader" role="status" aria-label="Loading"><div class="box"><div class="tab"><img src="img/loader/tablet-off.webp" alt="" fetchpriority="high"><span class="rn" style="left:13.3%"><img src="img/loader/runes-lit.webp" alt="" style="left:-0.006%"></span><span class="rn" style="left:31.2%"><img src="img/loader/runes-lit.webp" alt="" style="left:-127.863%"></span><span class="rn" style="left:48.4%"><img src="img/loader/runes-lit.webp" alt="" style="left:-250.720%"></span><span class="rn" style="left:65.3%"><img src="img/loader/runes-lit.webp" alt="" style="left:-371.434%"></span><span class="rn" style="left:82.5%"><img src="img/loader/runes-lit.webp" alt="" style="left:-494.291%"></span></div></div></div>
 <script>
 (function(){
+  // no WebGL or no module scripts: show still images in place of the 3D
+  var H=document.documentElement,gl=false;try{var tc=document.createElement('canvas'),cx=tc.getContext('webgl2')||tc.getContext('webgl');gl=!!cx&&('noModule' in HTMLScriptElement.prototype);var lx=cx&&cx.getExtension('WEBGL_lose_context');if(lx)lx.loseContext()}catch(e){}
+  if(!gl)H.classList.add('no-world');
   var L=document.getElementById('loader');if(!L)return;document.documentElement.classList.add('loading');
   var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;try{seen=sessionStorage.getItem('seen')}catch(e){}
@@ -323,7 +329,7 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
     function one(){left--;set('covers',n?1-left/n:1)}
     if(!n)set('covers');
     im.forEach(function(i){i.loading='eager';if(i.complete)one();else{i.addEventListener('load',one);i.addEventListener('error',one)}})});
-  setTimeout(all,9000);              // never keep anyone waiting
+  setTimeout(function(){if(!got.engine)H.classList.add('no-world');all()},9000);              // never keep anyone waiting
   function finish(){if(done)return;done=true;try{sessionStorage.setItem('seen','1')}catch(e){}
     setTimeout(function(){L.classList.add('out');document.documentElement.classList.remove('loading');window.__revealed=true;dispatchEvent(new Event('world-reveal'))},reduce?0:420);
     setTimeout(function(){L.remove()},1500)}
@@ -644,7 +650,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=5"></script>
+<script type="module" src="3d/world.min.js?v=6"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

@@ -277,7 +277,7 @@ function mountProp(cv) {
     if (cv.dataset.flies && !reduce) { sw = { size, mouth: new Vector3(0, size.y * .11, size.z * .5) };
       const pts = new Points(swGeo, swMat); pts.frustumCulled = false; sc.add(pts); }
     ready = true; cv.classList.add('ready');
-  });
+  }, undefined, () => cv.classList.add('fb'));   // model missing: show the still
   // resize only when the canvas really changes size: phone address bars fire resize events while scrolling,
   // and resetting the canvas each time blanks it for a frame (flicker)
   let fw = 0, fh = 0;
@@ -330,4 +330,4 @@ function mountProp(cv) {
     r.render(sc, cam);
   })(lt);
 }
-document.querySelectorAll('canvas.prop').forEach((c) => { try { mountProp(c); } catch (e) { c.remove(); } });
+document.querySelectorAll('canvas.prop').forEach((c) => { try { mountProp(c); } catch (e) { c.classList.add('fb'); } });
