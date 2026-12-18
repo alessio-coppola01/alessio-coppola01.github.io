@@ -273,6 +273,7 @@ canvas.prop.ready{opacity:1;transform:none}
 @media (max-width:860px){.tiles.sw{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.skills li{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.tile,.skills li{opacity:1;transform:none}}
 /* software: wooden tags cut from the bench's own planks, hung on nails; they swing in and when touched */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* "Software": said by the Toolkit title already, kept for screen readers */
 .tiles.sw{gap:30px 12px;padding-top:22px}
 .tiles.sw .tile{overflow:visible;border:0;border-radius:0;box-shadow:none;padding:22px 6px 10px;gap:0;min-height:92px;
   filter:drop-shadow(0 6px 7px rgba(0,0,0,.45));transform-origin:50% -16px;transform:rotate(calc(var(--tilt,0deg) * 2.5));transition:opacity .4s ease;transition-delay:calc(var(--i,0) * 70ms)}
@@ -419,7 +420,7 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
       <canvas class="prop desk" data-model="desk.glb" data-dist="1.75" data-aura="1" aria-label="A stylized sculptor's workbench"></canvas>
       <div class="cols">
           <div>
-            <h3>Software</h3>
+            <h3 class="sr">Software</h3>
             <div class="tiles sw">
               <div class="tile" style="--c:#F0962E"><img class="lit" src="img/tools/zbrush-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">ZBrush</span></div>
               <div class="tile" style="--c:#37A5CC"><img class="lit" src="img/tools/maya-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Maya</span></div>
