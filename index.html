@@ -232,10 +232,13 @@ canvas.prop.ready{opacity:1;transform:none}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tiles.sk,.tiles.bg{grid-template-columns:1fr}
 .tile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:64px;padding:11px 12px;border-radius:10px;
-  background:linear-gradient(rgba(7,14,12,.62),rgba(7,14,12,.8)),url(img/stone.webp) center/cover;border:1px solid rgba(143,220,174,.13);
+  isolation:isolate;overflow:hidden;border-radius:var(--rad,10px);border:1px solid rgba(143,220,174,.13);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.35);
   opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;transition-delay:calc(var(--i,0) * 60ms)}
-.tiles.in .tile{opacity:1;transform:none}
+.tiles.in .tile{opacity:1;transform:rotate(var(--tilt,0deg))}
+/* every stone is cut differently: texture turned and shifted, its own tone */
+.tile::before{content:"";position:absolute;inset:-40%;z-index:-2;background:url(img/stone.webp) var(--bx,50%) var(--by,50%)/var(--bs,140%) no-repeat;transform:rotate(var(--rot,0deg));filter:brightness(var(--br,1)) saturate(var(--sa,1)) hue-rotate(var(--hu,0deg))}
+.tile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--ga,180deg),rgba(7,14,12,.55),rgba(7,14,12,.82))}
 .tiles.sw .tile{align-items:center;text-align:center;min-height:92px}
 .tile .eng{display:block;width:44px;height:44px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 -1px 1px rgba(0,0,0,.85)) drop-shadow(0 0 6px color-mix(in srgb,var(--c) 35%,transparent));transition:filter .35s}
 .tile .logo{display:block;width:100%;height:100%;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;
@@ -244,7 +247,7 @@ canvas.prop.ready{opacity:1;transform:none}
 .tile .carve{font:400 21px/1.1 'Nanum Pen','DM Sans',cursive;color:var(--text);text-shadow:0 1px 0 rgba(0,0,0,.6)}
 .tile .lb{font-size:12px;color:var(--muted)}
 @media (hover:hover) and (pointer:fine){
-  .tiles.in .tile:hover{transform:translateY(-3px);transition-delay:0s;border-color:rgba(58,184,119,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 0 24px rgba(58,184,119,.3)}
+  .tiles.in .tile:hover{transform:translateY(-3px) rotate(var(--tilt,0deg));transition-delay:0s;border-color:rgba(58,184,119,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 0 24px rgba(58,184,119,.3)}
   .tile:hover .eng{filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 22px color-mix(in srgb,var(--c) 60%,transparent))}
   .tile:hover .logo{background:linear-gradient(color-mix(in srgb,var(--c) 85%,#fff),var(--c))}
   .tiles.sw .tile:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 0 24px color-mix(in srgb,var(--c) 30%,transparent)}
@@ -374,7 +377,7 @@ canvas.prop.ready{opacity:1;transform:none}
     <div class="wrap">
       <div class="sec-head"><h2>Toolkit</h2></div>
       <div class="tk">
-      <canvas class="prop desk" data-model="desk.glb" data-dist="1.35" aria-label="A stylized sculptor's workbench"></canvas>
+      <canvas class="prop desk" data-model="desk.glb" data-dist="1.35" data-aura="1" aria-label="A stylized sculptor's workbench"></canvas>
       <div class="cols">
           <div>
             <h3>Software</h3>
@@ -597,7 +600,12 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
 // toolkit tiles: appear one after another when the section comes into view
 (function(){var g=document.querySelectorAll('.tiles');if(!('IntersectionObserver' in window)){[].forEach.call(g,function(x){x.classList.add('in')});return}
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.2});
-  [].forEach.call(g,function(x){[].forEach.call(x.children,function(t,i){t.style.setProperty('--i',i)});io.observe(x)})})();
+  var sd=7;function rr(a,b){sd=(sd*16807)%2147483647;return a+(sd-1)/2147483646*(b-a)}
+  [].forEach.call(g,function(x){[].forEach.call(x.children,function(t,i){var st=t.style;st.setProperty('--i',i);
+    st.setProperty('--bx',rr(0,100).toFixed(0)+'%');st.setProperty('--by',rr(0,100).toFixed(0)+'%');st.setProperty('--bs',rr(125,175).toFixed(0)+'%');
+    st.setProperty('--rot',(rr(0,1)<.5?0:180)+'deg');st.setProperty('--br',rr(.75,1.25).toFixed(2));st.setProperty('--sa',rr(.6,1.2).toFixed(2));st.setProperty('--hu',rr(-14,14).toFixed(0)+'deg');
+    st.setProperty('--ga',rr(150,210).toFixed(0)+'deg');st.setProperty('--tilt',rr(-1.3,1.3).toFixed(2)+'deg');
+    st.setProperty('--rad',[0,0,0,0].map(function(){return rr(5,16).toFixed(0)+'px'}).join(' '))});io.observe(x)})})();
 </script>
 <script>
 // hand-written titles: split into letters, then let them "write" in when they come into view

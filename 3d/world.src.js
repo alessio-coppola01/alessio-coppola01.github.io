@@ -247,10 +247,46 @@ function mountProp(cv) {
   const cam = new PerspectiveCamera(30, 1, .01, 50);
   const holder = new Group(); sc.add(holder);
   let ready = false, on = false, hover = 0, hv = 0, wig = 0, dragX = 0, drag = null, rot = 0;
+  // energy outline around the statue on the desk, flowing through the colours of the software in the toolkit
+  let aura = null;
+  const auraMat = new ShaderMaterial({
+    side: BackSide, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uI: { value: .8 }, uW: { value: .032 }, uS: { value: 1 } },
+    vertexShader: `varying vec3 vP; varying vec3 vN; varying vec3 vV; uniform float uW;
+      void main(){ vP = position; vec3 p = position + normal * uW;
+        vec4 mv = modelViewMatrix * vec4(p, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vP; varying vec3 vN; varying vec3 vV; uniform float uT; uniform float uI; uniform float uS;
+      vec3 pal(float i){ i = mod(i, 8.);
+        if (i < 1.) return vec3(.94,.59,.18);  // ZBrush
+        if (i < 2.) return vec3(.22,.65,.80);  // Maya
+        if (i < 3.) return vec3(.18,.85,.63);  // Painter
+        if (i < 4.) return vec3(1.,.28,.07);   // Houdini
+        if (i < 5.) return vec3(.19,.66,1.);   // Photoshop
+        if (i < 6.) return vec3(.56,.88,.42);  // Stager
+        if (i < 7.) return vec3(.91,.49,.05);  // Blender
+        return vec3(.86,.89,1.); }             // Unreal
+      void main(){
+        // only the statue: a box above the table top, around the bust
+        float inX = smoothstep(-.04, .02, vP.x) * (1. - smoothstep(.62, .68, vP.x));
+        float inZ = smoothstep(-.46, -.40, vP.z) * (1. - smoothstep(.14, .2, vP.z));
+        float inY = smoothstep(.2, .32, vP.y);
+        float m = inX * inZ * inY; if (m < .01) discard;
+        float ang = atan(vP.z + .13, vP.x - .31);
+        float f = vP.y * 5. + ang * .8 - uT * .6;
+        float k = fract(f); vec3 col = mix(pal(floor(f)), pal(floor(f) + 1.), smoothstep(.3, .7, k));
+        float flow = .55 + .45 * sin(vP.y * 40. - uT * 5. + ang * 3.);
+        float rim = pow(1. - abs(dot(vN, vV)), 1.5 * uS);
+        vec3 c = col * m * flow * (.35 / uS + rim) * uI / uS;
+        float a = clamp(max(c.r, max(c.g, c.b)), .001, 1.);   // transparent canvas: alpha follows brightness, no dark fringe
+        gl_FragColor = vec4(c / a, a); }`
+  });
+  const haloMat = auraMat.clone(); haloMat.uniforms.uW.value = .075; haloMat.uniforms.uS.value = 2.2;
   loader.load(MODELS + cv.dataset.model, (g) => {
     const m = g.scene; m.updateMatrixWorld(true);
     const box = new Box3().setFromObject(m), size = box.getSize(new Vector3()), c = box.getCenter(new Vector3());
     m.position.sub(c); holder.add(m);
+    if (cv.dataset.aura) m.traverse((o) => { if (o.isMesh && !aura) { aura = new Mesh(o.geometry, auraMat); o.add(aura); o.add(new Mesh(o.geometry, haloMat)); } });
     const d = size.length() * (+cv.dataset.dist || 1.55);
     cam.position.set(0, size.y * .22, d); cam.lookAt(0, 0, 0);
     ready = true; cv.classList.add('ready');
@@ -276,6 +312,7 @@ function mountProp(cv) {
     holder.rotation.y = rot + Math.sin(tt * .5) * .08;
     holder.rotation.z = Math.sin(tt * 18) * .04 * wig;
     holder.position.y = Math.sin(tt * 1.1) * .03 + hv * .04;
+    if (aura) { const I = .8 + hv * .7 + Math.sin(tt * 2.3) * .08; auraMat.uniforms.uT.value = haloMat.uniforms.uT.value = tt; auraMat.uniforms.uI.value = I; haloMat.uniforms.uI.value = I; }
     r.render(sc, cam);
   })(lt);
 }
