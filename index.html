@@ -232,8 +232,12 @@ canvas.prop.ready{opacity:1;transform:none}
 @media (max-width:380px){.brand{font-size:22px}nav ul{gap:12px;font-size:19px}}
 /* toolkit: stone tiles cut from the rune tablet, they light up green */
 .tk .cols{gap:22px}
+@media (min-width:861px){.tk .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr)}.tk{grid-template-columns:minmax(0,.8fr) minmax(0,1.9fr)}}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tiles.sk,.tiles.bg{grid-template-columns:1fr}
+.tiles.bg{grid-template-columns:1fr}
+.tiles.sk{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles.sk .tile{min-height:56px}
+.tiles.sk .carve{font-size:19px}
 .tile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:64px;padding:11px 12px;border-radius:10px;
   isolation:isolate;overflow:hidden;border-radius:var(--rad,10px);border:1px solid rgba(143,220,174,.13);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.35);
@@ -371,7 +375,7 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
         <div class="eyebrow">About me</div>
         <h2>Hi, I'm Alessio.</h2>
         <p class="bio">I've loved video games since I was a kid, and I've always wanted to be on the other side of the screen, creating them. I'm a curious person who never stops learning: what I enjoy most is bringing to life something I imagined, and seeing it become part of a game or a film that people can enjoy.</p>
-        <p class="bio">With 3D I create characters, creatures and props, taking care of every step from sculpting to texturing and the final render. My background in computer science and game development helps me understand how my work fits into a real project, and I'm now starting to explore environments too, to tell stories through entire worlds.</p>
+        <p class="bio">With 3D I create characters, creatures and props, taking care of every step from sculpting to texturing and the final render. My background in computer science and game development helps me understand how my work fits into a real project, and I'm now starting to explore environments too, to tell stories through entire worlds. My goal is to build a game of my own: the environments, the systems and everything that happens behind the screen.</p>
       </div>
     </div>
   </section>
@@ -400,8 +404,16 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
             <div class="tiles sk">
               <div class="tile"><span class="carve">Digital sculpting</span></div>
               <div class="tile"><span class="carve">Human &amp; creature anatomy</span></div>
+              <div class="tile"><span class="carve">Hard-surface modeling</span></div>
+              <div class="tile"><span class="carve">Procedural modeling</span></div>
               <div class="tile"><span class="carve">Retopology &amp; UVs</span></div>
+              <div class="tile"><span class="carve">Rigging &amp; skinning</span></div>
               <div class="tile"><span class="carve">Baking &amp; PBR texturing</span></div>
+              <div class="tile"><span class="carve">Texture painting &amp; paintover</span></div>
+              <div class="tile"><span class="carve">Simulation &amp; FX</span></div>
+              <div class="tile"><span class="carve">Real-time lighting &amp; rendering</span></div>
+              <div class="tile"><span class="carve">Environment art</span></div>
+              <div class="tile"><span class="carve">Level design in UE5</span></div>
               <div class="tile"><span class="carve">Character design &amp; lore</span></div>
               <div class="tile"><span class="carve">Game-ready assets</span></div>
             </div>
