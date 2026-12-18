@@ -226,6 +226,8 @@ header{background:rgba(7,14,12,.6)}
 canvas.prop{display:block;width:100%;aspect-ratio:1;opacity:0;transform:translateY(20px);transition:opacity 1s,transform 1s;cursor:grab;touch-action:pan-y}
 canvas.prop.ready{opacity:1;transform:none}
 .mbox{display:block;width:min(240px,60vw);margin:0 auto 10px}
+/* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
+.mbox canvas.prop{width:160%;margin:-30%}
 .no-world canvas.prop{display:none}
 @media (max-width:860px){.tk{grid-template-columns:1fr}.tk .desk{max-width:340px;margin:0 auto}.tk .cols{grid-template-columns:1fr}}
 .brand{white-space:nowrap}
@@ -422,7 +424,7 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
 
   <section id="contact">
     <div class="wrap">
-      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" aria-label="Write to me"><canvas class="prop" data-model="mailbox.glb" data-dist="1.7" aria-hidden="true"></canvas></a>
+      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" aria-label="Write to me"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" aria-hidden="true"></canvas></a>
       <div class="eyebrow">Get in touch</div>
       <h2>Have a character, creature or asset in mind?</h2>
       <p>I'm open to studio positions, collaborations and commissions.<br><span style="color:var(--text)">alessiocoppola001@gmail.com</span></p>
@@ -638,6 +640,6 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=3"></script>
+<script type="module" src="3d/world.min.js?v=4"></script>
 </body>
 </html>

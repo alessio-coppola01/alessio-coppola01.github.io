@@ -3,7 +3,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Points, SphereGeometry, BufferGeometry,
   Float32BufferAttribute, ShaderMaterial, HemisphereLight, DirectionalLight, BackSide, AdditiveBlending,
-  Vector3, MathUtils, SRGBColorSpace, Box3, FileLoader, Texture
+  Vector3, MathUtils, SRGBColorSpace, Box3, FileLoader, Texture, BufferAttribute
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -248,6 +248,25 @@ function mountProp(cv) {
         gl_FragColor = vec4(c / a, a); }`
   });
   const haloMat = auraMat.clone(); haloMat.uniforms.uW.value = .075; haloMat.uniforms.uS.value = 2.2;
+  // fireflies slipping out of the mailbox slot, a few at a time, rising and fading around it
+  let sw = null;
+  const SW = 14, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
+  const swV = [], swLife = new Float32Array(SW), swAge = new Float32Array(SW).fill(1e9), swPh = new Float32Array(SW);
+  for (let i = 0; i < SW; i++) swV.push(new Vector3());
+  const swGeo = new BufferGeometry();
+  swGeo.setAttribute('position', new BufferAttribute(swPos, 3)); swGeo.setAttribute('a', new BufferAttribute(swA, 1));
+  swGeo.setAttribute('size', new BufferAttribute(swS, 1));
+  const swMat = new ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: false, blending: AdditiveBlending, uniforms: { uPix: { value: 1 } },
+    vertexShader: `attribute float a; attribute float size; varying float vA; uniform float uPix;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv;
+        gl_PointSize = size * uPix * 60. / -mv.z; vA = a; }`,
+    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - .5);
+        float g = 1. - smoothstep(0., .5, d); g *= g; float core = 1. - smoothstep(0., .12, d);
+        vec3 c = mix(vec3(.62, 1., .45), vec3(1., 1., .85), core) * (g + core) * vA;
+        float al = clamp(max(c.r, max(c.g, c.b)), .001, 1.);   // transparent canvas: alpha follows brightness
+        gl_FragColor = vec4(c / al, al); }`
+  });
   loader.load(MODELS + cv.dataset.model, (g) => {
     const m = g.scene; m.updateMatrixWorld(true);
     const box = new Box3().setFromObject(m), size = box.getSize(new Vector3()), c = box.getCenter(new Vector3());
@@ -255,13 +274,15 @@ function mountProp(cv) {
     if (cv.dataset.aura) m.traverse((o) => { if (o.isMesh && !aura) { aura = new Mesh(o.geometry, auraMat); o.add(aura); o.add(new Mesh(o.geometry, haloMat)); } });
     const d = size.length() * (+cv.dataset.dist || 1.55);
     cam.position.set(0, size.y * .22, d); cam.lookAt(0, 0, 0);
+    if (cv.dataset.flies && !reduce) { sw = { size, mouth: new Vector3(0, size.y * .11, size.z * .5) };
+      const pts = new Points(swGeo, swMat); pts.frustumCulled = false; sc.add(pts); }
     ready = true; cv.classList.add('ready');
   });
   // resize only when the canvas really changes size: phone address bars fire resize events while scrolling,
   // and resetting the canvas each time blanks it for a frame (flicker)
   let fw = 0, fh = 0;
   function fit() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (w === fw && h === fh)) return; fw = w; fh = h;
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); swMat.uniforms.uPix.value = r.getPixelRatio() * h / 240; cam.aspect = w / h; cam.updateProjectionMatrix(); }
   new IntersectionObserver((es) => { on = es[0].isIntersecting; if (on) fit(); }, { rootMargin: '100px' }).observe(cv);
   addEventListener('resize', fit);
   cv.addEventListener('pointerenter', () => { hover = 1; wig = 1; });
@@ -283,6 +304,29 @@ function mountProp(cv) {
     holder.rotation.z = Math.sin(tt * 18) * .04 * wig;
     holder.position.y = Math.sin(tt * 1.1) * .03 + hv * .04;
     if (aura) { const I = .8 + hv * .7 + Math.sin(tt * 2.3) * .08; auraMat.uniforms.uT.value = haloMat.uniforms.uT.value = tt; auraMat.uniforms.uI.value = I; haloMat.uniforms.uI.value = I; }
+    if (sw) {
+      holder.updateMatrixWorld(true);
+      const free = []; for (let i = 0; i < SW; i++) if (swAge[i] > swLife[i]) free.push(i);
+      // one or two at a time, roughly every second
+      if (free.length && Math.random() < dt * 1.1) {
+        const i = free[0], z = sw.size;
+        const p = new Vector3(R(-.28, .28) * z.x, sw.mouth.y + R(-.02, .02) * z.y, sw.mouth.z).applyMatrix4(holder.matrixWorld);
+        swPos.set([p.x, p.y, p.z], i * 3);
+        swV[i].set(R(-.08, .08) * z.x, R(.18, .3) * z.y, R(.12, .22) * z.z).applyQuaternion(holder.quaternion);
+        swAge[i] = 0; swLife[i] = R(2.4, 3.8); swPh[i] = R(0, 60); swS[i] = R(.8, 1.4);
+      }
+      for (let i = 0; i < SW; i++) {
+        if (swAge[i] > swLife[i]) { swA[i] = 0; continue; }
+        swAge[i] += dt; const t = swAge[i], ph = swPh[i], k = i * 3, z = sw.size;
+        swV[i].z *= Math.exp(-dt * 1.5);                                          // pushed out of the slot, then drifting
+        swPos[k] += (swV[i].x + Math.sin(t * 2.1 + ph) * .12 * z.x) * dt;
+        swPos[k + 1] += swV[i].y * dt;
+        swPos[k + 2] += (swV[i].z + Math.cos(t * 1.7 + ph) * .06 * z.z) * dt;
+        const life = swLife[i], blink = .6 + .4 * Math.sin(t * 5 + ph);
+        swA[i] = Math.min(1, t / .35) * Math.min(1, (life - t) / 1.1) * blink;
+      }
+      swGeo.attributes.position.needsUpdate = swGeo.attributes.a.needsUpdate = swGeo.attributes.size.needsUpdate = true;
+    }
     r.render(sc, cam);
   })(lt);
 }
