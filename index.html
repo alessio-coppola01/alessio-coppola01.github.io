@@ -187,7 +187,7 @@ h2{font-size:clamp(44px,5.6vw,66px);line-height:1}
 .m-body h3{font-size:46px}
 .brand{font-size:26px}
 /* labels, menu and buttons in the same pen hand (long text stays in DM Sans) */
-.eyebrow,.cols h3,.card .cat,.btn-outline,nav ul,.filters button,.m-body .meta,.m-side h4,.layers .ctrl,#loader .pct{font-family:'Nanum Pen','DM Sans',cursive;text-transform:none;letter-spacing:.3px;font-weight:400}
+.eyebrow,.cols h3,.card .cat,.btn-outline,nav ul,.filters button,.m-body .meta,.m-side h4,.layers .ctrl{font-family:'Nanum Pen','DM Sans',cursive;text-transform:none;letter-spacing:.3px;font-weight:400}
 .eyebrow{font-size:26px;margin-bottom:10px}
 .cols h3,.card .cat,.m-body .meta,.m-side h4{font-size:22px}
 .btn-outline,.filters button{font-size:22px;line-height:1}
@@ -283,19 +283,17 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
 #loader .rn img{position:absolute;top:.262%;width:594.301%;height:99.938%;max-width:none;display:block}
 #loader .rn.full{animation:rbreathe 2.4s ease-in-out infinite}
 @keyframes rbreathe{50%{opacity:.82}}
-#loader .name{margin-top:14px;font:400 26px 'Nanum Pen','DM Sans',cursive;color:var(--text)}
-#loader .pct{margin-top:2px;font-size:19px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){#loader .tab{transition:none}#loader .rn{animation:none!important}}
 </style>
 <link rel="preload" href="img/loader/tablet-off.webp" as="image" fetchpriority="high">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
-<div id="loader" role="status" aria-live="polite"><div class="box"><div class="tab"><img src="img/loader/tablet-off.webp" alt="" fetchpriority="high"><span class="rn" style="left:13.3%"><img src="img/loader/runes-lit.webp" alt="" style="left:-0.006%"></span><span class="rn" style="left:31.2%"><img src="img/loader/runes-lit.webp" alt="" style="left:-127.863%"></span><span class="rn" style="left:48.4%"><img src="img/loader/runes-lit.webp" alt="" style="left:-250.720%"></span><span class="rn" style="left:65.3%"><img src="img/loader/runes-lit.webp" alt="" style="left:-371.434%"></span><span class="rn" style="left:82.5%"><img src="img/loader/runes-lit.webp" alt="" style="left:-494.291%"></span></div><div class="name">Alessio <span class="C">C</span>oppola</div><div class="pct">0%</div></div></div>
+<div id="loader" role="status" aria-label="Loading"><div class="box"><div class="tab"><img src="img/loader/tablet-off.webp" alt="" fetchpriority="high"><span class="rn" style="left:13.3%"><img src="img/loader/runes-lit.webp" alt="" style="left:-0.006%"></span><span class="rn" style="left:31.2%"><img src="img/loader/runes-lit.webp" alt="" style="left:-127.863%"></span><span class="rn" style="left:48.4%"><img src="img/loader/runes-lit.webp" alt="" style="left:-250.720%"></span><span class="rn" style="left:65.3%"><img src="img/loader/runes-lit.webp" alt="" style="left:-371.434%"></span><span class="rn" style="left:82.5%"><img src="img/loader/runes-lit.webp" alt="" style="left:-494.291%"></span></div></div></div>
 <script>
 (function(){
   var L=document.getElementById('loader');if(!L)return;document.documentElement.classList.add('loading');
-  var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn'),pct=L.querySelector('.pct');
+  var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;try{seen=sessionStorage.getItem('seen')}catch(e){}
   // one rune per real phase, each phase filling only its own rune; the island arrives in pieces, one after the other:
   // 1 fonts + 3D engine · 2 island shape · 3 island colour + roughness · 4 island relief (normal map) · 5 GPU warm-up, first frame, first covers
@@ -328,7 +326,6 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
     if(target>.999)target=1;if(target>=1&&now-t0<minT)target=.99;
     shown+=(target-shown)*(1-Math.exp(-dt*9));if(target>=1&&shown>.97)shown=1;
     for(var i=0;i<5;i++){var f=Math.max(0,Math.min(1,shown*5-i));rn[i].style.setProperty('--f',f);rn[i].classList.toggle('full',f>=1)}
-    pct.textContent=Math.round(shown*100)+'%';
     if(shown>=1)setTimeout(finish,seen?100:220);else requestAnimationFrame(tick)})(t0);
 })();
 </script>
