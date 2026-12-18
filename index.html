@@ -243,25 +243,19 @@ canvas.prop.ready{opacity:1;transform:none}
 .tile::before{content:"";position:absolute;inset:-40%;z-index:-2;background:url(img/stone.webp) var(--bx,50%) var(--by,50%)/var(--bs,140%) no-repeat;transform:rotate(var(--rot,0deg));filter:brightness(var(--br,1)) saturate(var(--sa,1)) hue-rotate(var(--hu,0deg))}
 .tile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--ga,180deg),rgba(7,14,12,.55),rgba(7,14,12,.82))}
 .tiles.sw .tile{align-items:center;text-align:center;min-height:92px}
-.tile .eng{display:block;width:44px;height:44px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 -1px 1px rgba(0,0,0,.85)) drop-shadow(0 0 6px color-mix(in srgb,var(--c) 35%,transparent));transition:filter .35s}
-.tile .logo{display:block;width:100%;height:100%;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;
-  background:var(--c);opacity:.85;   /* fallback for browsers without color-mix (iOS < 16.2) */
-  background:linear-gradient(color-mix(in srgb,var(--c) 45%,#0b1411),color-mix(in srgb,var(--c) 25%,#050a08));transition:background .35s}
-@supports (color:color-mix(in srgb,red,blue)){.tile .logo{opacity:1}}
+.tile .lit{display:block;width:84px;height:84px;margin:-20px;filter:brightness(.6) saturate(.65);transition:filter .35s,transform .35s}   /* baked image: browsers' dark modes leave its colours alone */
 .tile .nm{font-size:13px;line-height:1.2;color:var(--soft)}
 .tile .carve{font:400 21px/1.1 'Nanum Pen','DM Sans',cursive;color:var(--text);text-shadow:0 1px 0 rgba(0,0,0,.6)}
 .tile .lb{font-size:12px;color:var(--muted)}
 @media (hover:hover) and (pointer:fine){
   .tiles.in .tile:hover{transform:translateY(-3px) rotate(var(--tilt,0deg));transition-delay:0s;border-color:rgba(58,184,119,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 0 24px rgba(58,184,119,.3)}
-  .tile:hover .eng{filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 22px color-mix(in srgb,var(--c) 60%,transparent))}
-  .tile:hover .logo{background:linear-gradient(color-mix(in srgb,var(--c) 85%,#fff),var(--c))}
+  .tile:hover .lit{filter:none;transform:scale(1.06)}
   .tiles.sw .tile:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 0 24px color-mix(in srgb,var(--c) 30%,transparent)}
 }
-@media (hover:none),(pointer:coarse){.tiles.in .eng{filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 0 8px color-mix(in srgb,var(--c) 70%,transparent))}.tiles.in .logo{background:linear-gradient(color-mix(in srgb,var(--c) 75%,#fff),color-mix(in srgb,var(--c) 70%,#000))}}
+@media (hover:none),(pointer:coarse){.tile .lit{filter:none}}
 @media (max-width:860px){.tiles.sw{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.tiles.sk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.tile{opacity:1;transform:none}}
 /* Samsung Internet's forced dark mode dims colours even on dark sites: compensate when it is likely on */
-html.sdark .tile .logo{filter:brightness(1.7) saturate(1.5)}
 html.sdark canvas.prop,html.sdark #world{filter:brightness(1.25) saturate(1.25)}
 html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(1.3)}
 /* titles write themselves in, letter by letter, like a pen */
@@ -391,14 +385,14 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
           <div>
             <h3>Software</h3>
             <div class="tiles sw">
-              <div class="tile" style="--c:#F0962E"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/zbrush.png)"></span></span><span class="nm">ZBrush</span></div>
-              <div class="tile" style="--c:#37A5CC"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/maya.png)"></span></span><span class="nm">Maya</span></div>
-              <div class="tile" style="--c:#2FD9A0"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/painter.png)"></span></span><span class="nm">Substance Painter</span></div>
-              <div class="tile" style="--c:#8EE06A"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/stager.png)"></span></span><span class="nm">Substance 3D Stager</span></div>
-              <div class="tile" style="--c:#31A8FF"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/photoshop.png)"></span></span><span class="nm">Photoshop</span></div>
-              <div class="tile" style="--c:#FF4713"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/houdini.png)"></span></span><span class="nm">Houdini</span></div>
-              <div class="tile" style="--c:#E87D0D"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/blender.png)"></span></span><span class="nm">Blender</span></div>
-              <div class="tile" style="--c:#DCE4FF"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/unreal.png)"></span></span><span class="nm">Unreal Engine 5</span></div>
+              <div class="tile" style="--c:#F0962E"><img class="lit" src="img/tools/zbrush-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">ZBrush</span></div>
+              <div class="tile" style="--c:#37A5CC"><img class="lit" src="img/tools/maya-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Maya</span></div>
+              <div class="tile" style="--c:#2FD9A0"><img class="lit" src="img/tools/painter-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Substance Painter</span></div>
+              <div class="tile" style="--c:#8EE06A"><img class="lit" src="img/tools/stager-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Substance 3D Stager</span></div>
+              <div class="tile" style="--c:#31A8FF"><img class="lit" src="img/tools/photoshop-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Photoshop</span></div>
+              <div class="tile" style="--c:#FF4713"><img class="lit" src="img/tools/houdini-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Houdini</span></div>
+              <div class="tile" style="--c:#E87D0D"><img class="lit" src="img/tools/blender-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Blender</span></div>
+              <div class="tile" style="--c:#DCE4FF"><img class="lit" src="img/tools/unreal-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Unreal Engine 5</span></div>
             </div>
           </div>
           <div>
