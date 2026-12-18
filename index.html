@@ -18,7 +18,7 @@
 <meta property="og:title" content="Alessio Coppola — 3D Artist">
 <meta property="og:description" content="I&#39;m Alessio Coppola, a 3D artist creating characters, creatures and assets for games and animation. Take a look at my work.">
 <meta property="og:url" content="https://alessio-coppola01.github.io/">
-<meta property="og:image" content="https://alessio-coppola01.github.io/og-image.jpg?v=3">
+<meta property="og:image" content="https://alessio-coppola01.github.io/og-image.jpg?v=4">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://alessio-coppola01.github.io/">
@@ -229,6 +229,12 @@ canvas.prop.ready{opacity:1;transform:none}
 @media (max-width:860px){.tk{grid-template-columns:1fr}.tk .desk{max-width:340px;margin:0 auto}.tk .cols{grid-template-columns:1fr}}
 .brand{white-space:nowrap}
 @media (max-width:380px){.brand{font-size:22px}nav ul{gap:12px;font-size:19px}}
+/* titles write themselves in, letter by letter, like a pen */
+.hw .w{white-space:nowrap}
+.hw .ch{display:inline-block;clip-path:inset(-40px 100% -40px -40px)}
+.hw.go .ch{animation:pen .24s cubic-bezier(.4,.1,.3,1) forwards;animation-delay:calc(var(--i) * 55ms)}
+@keyframes pen{to{clip-path:inset(-40px -40px -40px -40px)}}
+@media (prefers-reduced-motion:reduce){.hw .ch{clip-path:none}.hw.go .ch{animation:none}}
 /* ---- loading: the rune tablet fills one rune at a time ---- */
 #loader{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,#10221b,var(--bg) 75%);transition:opacity .8s ease}
 #loader.out{opacity:0;pointer-events:none}
@@ -549,6 +555,21 @@ document.querySelectorAll('.card,.sec-head,.about > *,.cols > div,#contact .wrap
 if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
 </script>
 
+<script>
+// hand-written titles: split into letters, then let them "write" in when they come into view
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var els=[].slice.call(document.querySelectorAll('h1,h2'));
+  els.forEach(function(el){var t=el.textContent,i=0;el.setAttribute('aria-label',t);el.classList.add('hw');el.textContent='';
+    t.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){el.appendChild(document.createTextNode(' '));return}
+      var ws=document.createElement('span');ws.className='w';ws.setAttribute('aria-hidden','true');
+      for(var k=0;k<w.length;k++){var c=document.createElement('span');c.className='ch';c.textContent=w[k];c.style.setProperty('--i',i++);ws.appendChild(c)}
+      el.appendChild(ws)})});
+  function go(el){el.classList.add('go')}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go(e.target);io.unobserve(e.target)}})},{threshold:.6});
+  els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
+})();
+</script>
 <script type="module" src="3d/world.min.js"></script>
 </body>
 </html>
