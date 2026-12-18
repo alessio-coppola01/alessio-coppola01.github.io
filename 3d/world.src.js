@@ -1,15 +1,12 @@
 // Stylized floating-island world, rendered behind the portfolio.
-// Everything is built in code from simple solids, toon-shaded (cel look).
+// Alessio's island model floats in a night sky with fireflies; small props (desk, mailbox) live in the sections.
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Points,
-  IcosahedronGeometry, CylinderGeometry, ConeGeometry, OctahedronGeometry, SphereGeometry, BufferGeometry,
-  BufferAttribute, Float32BufferAttribute, MeshToonMaterial, MeshBasicMaterial, ShaderMaterial,
-  DataTexture, RedFormat, NearestFilter, HemisphereLight, DirectionalLight, BackSide, AdditiveBlending,
-  Vector3, MathUtils, SRGBColorSpace, Box3, PlaneGeometry
+  WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Points, SphereGeometry, BufferGeometry,
+  Float32BufferAttribute, ShaderMaterial, HemisphereLight, DirectionalLight, BackSide, AdditiveBlending,
+  Vector3, MathUtils, SRGBColorSpace, Box3
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // loading stages the loading screen listens to: engine → island (progress) → gpu → ready
 const stage = (n) => dispatchEvent(new Event('world-' + n));
@@ -33,43 +30,6 @@ const camera = new PerspectiveCamera(40, 1, 0.1, 200);
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const R = (a, b) => a + rnd() * (b - a);
-const hash = (x, y, z) => { const s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return s - Math.floor(s); };
-function noise(x, y, z) { // smooth value noise
-  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
-  const xf = x - xi, yf = y - yi, zf = z - zi;
-  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
-  const L = (a, b, t) => a + (b - a) * t;
-  const h = (i, j, k) => hash(xi + i, yi + j, zi + k);
-  return L(L(L(h(0,0,0), h(1,0,0), u), L(h(0,1,0), h(1,1,0), u), v),
-           L(L(h(0,0,1), h(1,0,1), u), L(h(0,1,1), h(1,1,1), u), v), w) * 2 - 1;
-}
-const steps = new DataTexture(new Uint8Array([70, 140, 205, 255]), 4, 1, RedFormat);
-steps.minFilter = steps.magFilter = NearestFilter; steps.needsUpdate = true;
-const toon = (opts) => new MeshToonMaterial({ gradientMap: steps, ...opts });
-
-// flat-shaded geometry with a colour per vertex picked by a function
-function paint(geo, colorAt, displace, smooth) {
-  if (smooth) { geo.deleteAttribute('normal'); geo.deleteAttribute('uv'); geo = mergeVertices(geo); return paintSmooth(geo, colorAt, displace); }
-  geo = geo.index ? geo.toNonIndexed() : geo;
-  const p = geo.attributes.position, c = new Float32Array(p.count * 3), v = new Vector3(), col = new Color();
-  if (displace) for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); displace(v); p.setXYZ(i, v.x, v.y, v.z); }
-  // colour per face, so every facet reads as one painted plane
-  for (let i = 0; i < p.count; i += 3) {
-    v.set(0, 0, 0);
-    for (let k = 0; k < 3; k++) v.x += p.getX(i + k) / 3, v.y += p.getY(i + k) / 3, v.z += p.getZ(i + k) / 3;
-    colorAt(v, col);
-    for (let k = 0; k < 3; k++) col.toArray(c, (i + k) * 3);
-  }
-  geo.setAttribute('color', new BufferAttribute(c, 3));
-  geo.computeVertexNormals();
-  return geo;
-}
-function paintSmooth(geo, colorAt, displace) {
-  const p = geo.attributes.position, c = new Float32Array(p.count * 3), v = new Vector3(), col = new Color();
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (displace) { displace(v); p.setXYZ(i, v.x, v.y, v.z); } colorAt(v, col); col.toArray(c, i * 3); }
-  geo.setAttribute('color', new BufferAttribute(c, 3)); geo.computeVertexNormals(); return geo;
-}
-const mix = (a, b, t, out) => out.copy(a).lerp(b, MathUtils.clamp(t, 0, 1));
 const C = (h) => new Color(h);
 
 /* ---------- sky ---------- */
@@ -96,15 +56,6 @@ const sky = new Mesh(new SphereGeometry(90, 32, 16), new ShaderMaterial({
 }));
 scene.add(sky);
 
-/* green halo around the island */
-const halo = new Mesh(new PlaneGeometry(20, 20), new ShaderMaterial({
-  transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false,
-  uniforms: { uI: { value: .55 } },
-  vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
-  fragmentShader: `varying vec2 vU; uniform float uI; void main(){ float d = length(vU - .5) * 2.; float a = pow(max(0., 1. - d), 2.2) * uI;
-    gl_FragColor = vec4(vec3(.16,.62,.34) * a, 1.); }`
-}));
-halo.renderOrder = -1; halo.visible = false; scene.add(halo);   // green halo switched off (Alessio preferred the island without it)
 
 /* ---------- lights ---------- */
 scene.add(new HemisphereLight(0x9fd6c4, 0x2a1a2c, 1.25));
@@ -147,14 +98,6 @@ const glowMat = new ShaderMaterial({
       gl_PointSize = size * uPix * 300. / -mv.z; vC = col; vA = .65 + .35 * sin(uTime * 1.7 + ph); }`,
   fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d = length(gl_PointCoord - .5); float a = 1. - smoothstep(0., .5, d); a *= a; gl_FragColor = vec4(vC * a * vA, 1.); }`
 });
-function glowPoints(list) {
-  const pos = [], col = [], size = [], ph = [];
-  list.forEach((g) => { const w = new Vector3(); g.obj.getWorldPosition(w); world.worldToLocal(w); pos.push(w.x, w.y + .1, w.z); const c = C(g.color); col.push(c.r * .5, c.g * .5, c.b * .5); size.push(g.size); ph.push(R(0, 6)); });
-  const geo = new BufferGeometry();
-  geo.setAttribute('position', new Float32BufferAttribute(pos, 3)); geo.setAttribute('col', new Float32BufferAttribute(col, 3));
-  geo.setAttribute('size', new Float32BufferAttribute(size, 1)); geo.setAttribute('ph', new Float32BufferAttribute(ph, 1));
-  return new Points(geo, glowMat);
-}
 
 /* ---------- fireflies ---------- */
 const N = narrow() ? 70 : 150;
@@ -221,8 +164,6 @@ function frame(now) {
   // on wide screens keep the island to the right of the hero text
   const shift = n ? 0 : (1 - ap) * -.31;
   camera.setViewOffset(W, H, shift * W, (n ? -H * (.13 + short * .035) : H * .17) * (1 - ap), W, H);
-  halo.position.set(0, 1.8 + world.position.y, 0); halo.quaternion.copy(camera.quaternion);
-  halo.material.uniforms.uI.value = .26 + ap * .1 + Math.sin(t * .8) * .03;
 
   // life
   world.position.y = Math.sin(t * .6) * .25;

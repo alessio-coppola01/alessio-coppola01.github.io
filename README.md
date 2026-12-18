@@ -1,13 +1,13 @@
 # Alessio Coppola — 3D Artist
 
-Portfolio of characters, creatures, props and muscle simulations.
+Portfolio of characters, creatures, props and muscle simulations, set in a small 3D world built with three.js.
 I'm a 3D Artist who grew up with video games and loves bringing imagined characters and worlds to life.
 
 **🌐 Live site: [alessio-coppola01.github.io](https://alessio-coppola01.github.io)**
 
 ## Toolkit
 
-ZBrush · Maya · Substance 3D Painter · Houdini · Substance 3D Stager · Unreal Engine 5
+ZBrush · Maya · Substance 3D Painter · Substance 3D Stager · Photoshop · Houdini · Blender · Unreal Engine 5
 
 ## Contact
 
