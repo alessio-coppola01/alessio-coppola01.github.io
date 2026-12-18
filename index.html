@@ -237,14 +237,19 @@ canvas.prop.ready{opacity:1;transform:none}
   opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;transition-delay:calc(var(--i,0) * 60ms)}
 .tiles.in .tile{opacity:1;transform:none}
 .tiles.sw .tile{align-items:center;text-align:center;min-height:92px}
-.tile .mono{font:600 36px/1 'Nanum Pen','DM Sans',cursive;color:var(--accent-lt);text-shadow:0 0 12px rgba(58,184,119,.35);transition:text-shadow .3s,color .3s}
+.tile .eng{display:block;width:44px;height:44px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 -1px 1px rgba(0,0,0,.85)) drop-shadow(0 0 6px color-mix(in srgb,var(--c) 35%,transparent));transition:filter .35s}
+.tile .logo{display:block;width:100%;height:100%;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;
+  background:linear-gradient(color-mix(in srgb,var(--c) 45%,#0b1411),color-mix(in srgb,var(--c) 25%,#050a08));transition:background .35s}
 .tile .nm{font-size:13px;line-height:1.2;color:var(--soft)}
 .tile .carve{font:400 21px/1.1 'Nanum Pen','DM Sans',cursive;color:var(--text);text-shadow:0 1px 0 rgba(0,0,0,.6)}
 .tile .lb{font-size:12px;color:var(--muted)}
 @media (hover:hover) and (pointer:fine){
   .tiles.in .tile:hover{transform:translateY(-3px);transition-delay:0s;border-color:rgba(58,184,119,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 0 24px rgba(58,184,119,.3)}
-  .tile:hover .mono{color:#c8f5d8;text-shadow:0 0 18px rgba(58,184,119,.8)}
+  .tile:hover .eng{filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 22px color-mix(in srgb,var(--c) 60%,transparent))}
+  .tile:hover .logo{background:linear-gradient(color-mix(in srgb,var(--c) 85%,#fff),var(--c))}
+  .tiles.sw .tile:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 0 24px color-mix(in srgb,var(--c) 30%,transparent)}
 }
+@media (hover:none){.tiles.in .eng{filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 0 8px color-mix(in srgb,var(--c) 70%,transparent))}.tiles.in .logo{background:linear-gradient(color-mix(in srgb,var(--c) 75%,#fff),color-mix(in srgb,var(--c) 70%,#000))}}
 @media (max-width:860px){.tiles.sw{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.tiles.sk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.tile{opacity:1;transform:none}}
 /* titles write themselves in, letter by letter, like a pen */
@@ -374,13 +379,14 @@ canvas.prop.ready{opacity:1;transform:none}
           <div>
             <h3>Software</h3>
             <div class="tiles sw">
-              <div class="tile"><span class="mono" aria-hidden="true">Zb</span><span class="nm">ZBrush</span></div>
-              <div class="tile"><span class="mono" aria-hidden="true">Ma</span><span class="nm">Maya</span></div>
-              <div class="tile"><span class="mono" aria-hidden="true">Pt</span><span class="nm">Substance Painter</span></div>
-              <div class="tile"><span class="mono" aria-hidden="true">St</span><span class="nm">Substance 3D Stager</span></div>
-              <div class="tile"><span class="mono" aria-hidden="true">Hd</span><span class="nm">Houdini</span></div>
-              <div class="tile"><span class="mono" aria-hidden="true">Bl</span><span class="nm">Blender</span></div>
-              <div class="tile"><span class="mono" aria-hidden="true">UE</span><span class="nm">Unreal Engine 5</span></div>
+              <div class="tile" style="--c:#F0962E"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/zbrush.png)"></span></span><span class="nm">ZBrush</span></div>
+              <div class="tile" style="--c:#37A5CC"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/maya.png)"></span></span><span class="nm">Maya</span></div>
+              <div class="tile" style="--c:#FF4F9A"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/painter.png)"></span></span><span class="nm">Substance Painter</span></div>
+              <div class="tile" style="--c:#A27BFF"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/stager.png)"></span></span><span class="nm">Substance 3D Stager</span></div>
+              <div class="tile" style="--c:#31A8FF"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/photoshop.png)"></span></span><span class="nm">Photoshop</span></div>
+              <div class="tile" style="--c:#FF4713"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/houdini.png)"></span></span><span class="nm">Houdini</span></div>
+              <div class="tile" style="--c:#E87D0D"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/blender.png)"></span></span><span class="nm">Blender</span></div>
+              <div class="tile" style="--c:#DCE4FF"><span class="eng" aria-hidden="true"><span class="logo" style="--m:url(img/tools/unreal.png)"></span></span><span class="nm">Unreal Engine 5</span></div>
             </div>
           </div>
           <div>
