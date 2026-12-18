@@ -172,8 +172,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 
 /* ---- 3D world preview ---- */
-/* a few fireflies wander over the page */
-#trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:40;pointer-events:none}
+/* a few fireflies wander through the page, behind the content */
+#trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}   /* behind the content, above the 3D world */
 #world{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;display:block}
 .no-world #world{display:none}
 .hero{border-bottom:0;justify-content:flex-start;text-align:left}
