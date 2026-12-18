@@ -254,21 +254,40 @@ canvas.prop.ready{opacity:1;transform:none}
   var L=document.getElementById('loader');if(!L)return;document.documentElement.classList.add('loading');
   var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn'),pct=L.querySelector('.pct'),box=L.querySelector('.box');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;try{seen=sessionStorage.getItem('seen')}catch(e){}
-  var real=0,ready=false,shown=0,t0=performance.now(),minT=seen?350:2200,done=false;
+  // five real steps, one rune each: fonts · 3D engine · island download · GPU warm-up · first frame + first covers
+  var st=[0,0,0,0,0],isl=0,shown=0,t0=performance.now(),minT=seen?0:500,done=false;
   function show(){tab.classList.add('in')}if(ti.complete)show();else{ti.onload=show;ti.onerror=show}setTimeout(show,1200);
-  addEventListener('world-progress',function(e){real=Math.max(real,e.detail)});
-  addEventListener('world-ready',function(){ready=true;real=1});
-  setTimeout(function(){ready=true;real=1},9000);              // never keep anyone waiting
+  function set(i){st[i]=1}
+  function all(){for(var i=0;i<5;i++)st[i]=1}
+  var F=document.fonts;(F&&F.load?Promise.all([F.load("400 26px 'Nanum Pen'"),F.load("400 16px 'DM Sans'")]):Promise.resolve()).then(function(){set(0)},function(){set(0)});
+  addEventListener('world-engine',function(){set(1)});
+  addEventListener('world-progress',function(e){isl=Math.max(isl,e.detail)});
+  addEventListener('world-island',function(){set(1);isl=1;set(2)});
+  addEventListener('world-gpu',function(){set(1);set(2);set(3)});
+  var covers=false,wready=false;function five(){if(covers&&wready){st[1]=st[2]=st[3]=1;set(4)}}
+  addEventListener('world-ready',function(){wready=true;five()});
+  // the first project covers: load them now instead of when scrolled to
+  addEventListener('DOMContentLoaded',function(){
+    if(document.documentElement.classList.contains('no-world')){st[1]=st[2]=st[3]=1;wready=true}
+    var im=[].slice.call(document.querySelectorAll('.card img')).slice(0,3),left=im.length;
+    function one(){if(--left<=0){covers=true;five()}}
+    if(!left){covers=true;five()}
+    im.forEach(function(i){i.loading='eager';if(i.complete)one();else{i.addEventListener('load',one);i.addEventListener('error',one)}})});
+  setTimeout(all,9000);              // never keep anyone waiting
   var s=11;function r(){s=(s*16807)%2147483647;return(s-1)/2147483646}
   function finish(){if(done)return;done=true;try{sessionStorage.setItem('seen','1')}catch(e){}
     if(!reduce){for(var i=0;i<22;i++){var d=document.createElement('i');d.className='spark';box.appendChild(d)}
       L.classList.add('burst');requestAnimationFrame(function(){requestAnimationFrame(function(){box.querySelectorAll('.spark').forEach(function(d,i){var a=i/22*6.283+r()*.4,m=120+r()*220;d.style.transform='translate('+Math.cos(a)*m+'px,'+Math.sin(a)*m*.7+'px) scale('+(0.6+r())+')';d.style.opacity=0})})})}
-    setTimeout(function(){L.classList.add('out');document.documentElement.classList.remove('loading');window.__revealed=true;dispatchEvent(new Event('world-reveal'))},reduce?0:520);
+    setTimeout(function(){L.classList.add('out');document.documentElement.classList.remove('loading');window.__revealed=true;dispatchEvent(new Event('world-reveal'))},reduce?0:420);
     setTimeout(function(){L.remove()},1500)}
-  (function tick(now){if(done)return;var el=now-t0,timeP=Math.min(1,el/minT),target=ready?Math.min(1,timeP):Math.min(.97,Math.max(real*.97,Math.min(.35,el/4000)));shown+=(target-shown)*.12;if(target===1&&shown>.985)shown=1;
-    for(var i=0;i<5;i++)rn[i].classList.toggle('on',shown>=(i+1)*.2-.001);
+  var lt=t0;(function tick(now){if(done)return;var dt=Math.min(.1,(now-lt)/1000);lt=now;
+    var n=0;for(var i=0;i<5;i++)n+=st[i];
+    var target=(n+(st[2]?0:isl*.9))/5;            // the island rune fills while it downloads
+    if(n===5&&now-t0<minT)target=.99;
+    shown+=(target-shown)*(1-Math.exp(-dt*9));if(target>=1&&shown>.97)shown=1;
+    for(var i=0;i<5;i++)rn[i].classList.toggle('on',shown>=(i+1)*.2-.01);
     pct.textContent=Math.round(shown*100)+'%';
-    if(shown>=1)setTimeout(finish,450);else requestAnimationFrame(tick)})(t0);
+    if(shown>=1)setTimeout(finish,seen?100:220);else requestAnimationFrame(tick)})(t0);
 })();
 </script>
 <a class="skip" href="#work">Skip to projects</a>

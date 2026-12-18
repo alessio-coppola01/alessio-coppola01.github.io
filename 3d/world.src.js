@@ -11,6 +11,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
+// loading stages the loading screen listens to: engine → island (progress) → gpu → ready
+const stage = (n) => dispatchEvent(new Event('world-' + n));
+stage('engine');
 const canvas = document.getElementById('world');
 const narrow = () => innerWidth < 760;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -123,7 +126,15 @@ loader.load(MODELS + 'island.glb', (g) => {
   isle.scale.setScalar(.001);
   // the island rises once the loading screen has opened
   if (window.__revealed) isleIn = 0; else addEventListener('world-reveal', () => { isleIn = 0; }, { once: true });
-  dispatchEvent(new Event('world-ready'));
+  stage('island');
+  // warm the GPU before the reveal: compile every shader and upload every texture now,
+  // so the first frames after the loading screen don't stutter
+  scene.traverse((o) => { const ms = o.material ? [].concat(o.material) : [];
+    ms.forEach((mt) => Object.values(mt).forEach((v) => { if (v && v.isTexture) renderer.initTexture(v); })); });
+  const warm = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera));
+  warm.catch(() => {}).then(() => { stage('gpu');
+    // one real frame drawn with everything in place, then the world is ready
+    requestAnimationFrame(() => requestAnimationFrame(() => stage('ready'))); });
 }, (e) => { if (e.total) dispatchEvent(new CustomEvent('world-progress', { detail: e.loaded / e.total })); },
 () => dispatchEvent(new Event('world-ready')));
 /* ---------- glow sprites (soft halos) ---------- */
