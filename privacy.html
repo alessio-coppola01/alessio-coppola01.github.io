@@ -26,6 +26,7 @@ header{border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
 header a{color:var(--text);text-decoration:none;font:400 26px 'Nanum Pen','DM Sans',cursive}
 header a.back{color:var(--muted);font-size:22px}
+@media (max-width:360px){header a{font-size:22px}header a.back{font-size:18px}}
 main{padding:56px 0 80px}
 h1{font:400 clamp(44px,7vw,60px)/1 'Nanum Pen','DM Sans',cursive}
 .lang{margin-top:14px;font-size:14px;color:var(--muted)}
@@ -37,10 +38,12 @@ ul{padding-left:20px;margin-top:6px}
 li{margin-top:4px}
 .small{font-size:14px;color:var(--muted);margin-top:28px}
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px}
+/* Nanum Pen draws capital C like a small c: lift it to capital height */
+.C{font-size:1.3em;line-height:0}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="./">Alessio Coppola</a><a class="back" href="./">Back to portfolio</a></div></header>
+<header><div class="wrap"><a href="./">Alessio <span class="C">C</span>oppola</a><a class="back" href="./">Back to portfolio</a></div></header>
 <main class="wrap">
   <h1>Privacy and credits</h1>
   <p class="lang">English below · <a href="#it">Versione italiana</a></p>
@@ -61,7 +64,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
   <h3>Your rights</h3>
   <p>Under the GDPR you can ask to access, correct or delete your data, or object to its use, by writing to the email above. You can also lodge a complaint with the Italian Data Protection Authority (<a href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a>).</p>
 
-  <h2>Credits</h2>
+  <h2><span class="C">C</span>redits</h2>
   <ul>
     <li>All 3D artwork, renders and videos: Alessio Coppola. Please don't reuse them without permission.</li>
     <li>Social icons: <a href="https://fontawesome.com" rel="noopener">Font Awesome Free</a> by Fonticons, Inc., licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.</li>
