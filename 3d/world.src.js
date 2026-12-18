@@ -291,7 +291,11 @@ function mountProp(cv) {
     cam.position.set(0, size.y * .22, d); cam.lookAt(0, 0, 0);
     ready = true; cv.classList.add('ready');
   });
-  function fit() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  // resize only when the canvas really changes size: phone address bars fire resize events while scrolling,
+  // and resetting the canvas each time blanks it for a frame (flicker)
+  let fw = 0, fh = 0;
+  function fit() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (w === fw && h === fh)) return; fw = w; fh = h;
+    r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   new IntersectionObserver((es) => { on = es[0].isIntersecting; if (on) fit(); }, { rootMargin: '100px' }).observe(cv);
   addEventListener('resize', fit);
   cv.addEventListener('pointerenter', () => { hover = 1; wig = 1; });
@@ -306,7 +310,7 @@ function mountProp(cv) {
     if (!on || !ready || document.hidden) return;
     if (!reduce) tt += dt;
     const rc = cv.getBoundingClientRect();
-    const sp = MathUtils.clamp(1 - (rc.top + rc.height / 2) / innerHeight, 0, 1);   // 0 entering → 1 leaving
+    const sp = MathUtils.clamp(1 - (rc.top + rc.height / 2) / vh, 0, 1);   // vh: steady height, not the one bars change   // 0 entering → 1 leaving
     hv += (hover - hv) * Math.min(1, dt * 4); wig = Math.max(0, wig - dt * 1.2);
     rot += ((-.7 + sp * 1.4 + dragX) - rot) * Math.min(1, dt * 5);
     holder.rotation.y = rot + Math.sin(tt * .5) * .08;
