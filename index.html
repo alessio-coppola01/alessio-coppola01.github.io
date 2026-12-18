@@ -298,6 +298,7 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
 /* ---- loading: the carved runes fill with light, one per real loading phase ---- */
 #loader{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,#10221b,var(--bg) 75%);transition:opacity .8s ease}
 #loader.out{opacity:0;pointer-events:none}
+html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 #loader .box{position:relative;width:min(520px,86vw);display:flex;flex-direction:column;align-items:center}
 #loader .tab{position:relative;width:100%;aspect-ratio:1046/654;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
 #loader .tab.in{opacity:1;transform:none}
@@ -321,6 +322,12 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
   var H=document.documentElement,gl=false;try{var tc=document.createElement('canvas'),cx=tc.getContext('webgl2')||tc.getContext('webgl');gl=!!cx&&('noModule' in HTMLScriptElement.prototype);var lx=cx&&cx.getExtension('WEBGL_lose_context');if(lx)lx.loseContext()}catch(e){}
   if(!gl)H.classList.add('no-world');
   var L=document.getElementById('loader');if(!L)return;document.documentElement.classList.add('loading');
+  // no scrolling while loading: the page opens at its top (or at the #section in the link) once the loader fades
+  try{history.scrollRestoration='manual'}catch(e){}
+  function hold(e){if(H.classList.contains('loading'))e.preventDefault()}
+  ['wheel','touchmove'].forEach(function(t){addEventListener(t,hold,{passive:false})});
+  addEventListener('keydown',function(e){if(H.classList.contains('loading')&&/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key))e.preventDefault()});
+  function home(){var t=location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();else scrollTo(0,0)}
   var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;try{seen=sessionStorage.getItem('seen')}catch(e){}
   // one rune per real phase, each phase filling only its own rune; the island arrives in pieces, one after the other:
@@ -347,7 +354,7 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
     im.forEach(function(i){i.loading='eager';if(i.complete)one();else{i.addEventListener('load',one);i.addEventListener('error',one)}})});
   setTimeout(function(){if(!got.engine)H.classList.add('no-world');all()},9000);              // never keep anyone waiting
   function finish(){if(done)return;done=true;try{sessionStorage.setItem('seen','1')}catch(e){}
-    setTimeout(function(){L.classList.add('out');document.documentElement.classList.remove('loading');window.__revealed=true;dispatchEvent(new Event('world-reveal'))},reduce?0:420);
+    setTimeout(function(){home();L.classList.add('out');document.documentElement.classList.remove('loading');window.__revealed=true;dispatchEvent(new Event('world-reveal'))},reduce?0:420);
     setTimeout(function(){L.remove()},1500)}
   var lt=t0;(function tick(now){if(done)return;var dt=Math.min(.1,(now-lt)/1000);lt=now;
     var r=runes(),target=0;for(var i=0;i<5;i++)target+=Math.min(1,r[i])/5;
