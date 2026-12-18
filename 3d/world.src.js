@@ -211,14 +211,16 @@ function frame(now) {
 
   // camera: starts wide on the island, swings round and down as you scroll
   const ang = -.25 + ap * .75 + deep * 1.3 + cmx * .12;
-  const dist = (n ? 23 : 20) - ap * (n ? 10 : 10);
+  // phones with a short visible area (Safari bars) get the island a little further away, below the button
+  const short = n ? MathUtils.clamp((2.05 - H / W) * 7, 0, 5) : 0;
+  const dist = (n ? 23 + short : 20) - ap * (n ? 10 + short : 10);
   const ht = 2.8 + ap * .6 - deep * 3 - cmy * .6;
   camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist);
   look.set(0, 1.2 + ap * 1.4 - deep * 1.5, 0);
   camera.lookAt(look);
   // on wide screens keep the island to the right of the hero text
   const shift = n ? 0 : (1 - ap) * -.31;
-  camera.setViewOffset(W, H, shift * W, (n ? -H * .13 : H * .17) * (1 - ap), W, H);
+  camera.setViewOffset(W, H, shift * W, (n ? -H * (.13 + short * .035) : H * .17) * (1 - ap), W, H);
   halo.position.set(0, 1.8 + world.position.y, 0); halo.quaternion.copy(camera.quaternion);
   halo.material.uniforms.uI.value = .26 + ap * .1 + Math.sin(t * .8) * .03;
 
