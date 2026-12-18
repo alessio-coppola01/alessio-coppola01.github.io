@@ -232,9 +232,8 @@ canvas.prop.ready{opacity:1;transform:none}
 @media (max-width:380px){.brand{font-size:22px}nav ul{gap:12px;font-size:19px}}
 /* toolkit: stone tiles cut from the rune tablet, they light up green */
 .tk .cols{gap:22px}
-@media (min-width:861px){.tk .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr)}.tk{grid-template-columns:minmax(0,.8fr) minmax(0,1.9fr)}}
+@media (min-width:861px){.tk .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.tk{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tiles.bg{grid-template-columns:1fr}
 .tiles.sk{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tiles.sk .tile{min-height:56px}
 .tiles.sk .carve{font-size:19px}
@@ -250,7 +249,6 @@ canvas.prop.ready{opacity:1;transform:none}
 .tile .lit{display:block;width:84px;height:84px;margin:-20px;filter:brightness(.6) saturate(.65);transition:filter .35s,transform .35s}   /* baked image: browsers' dark modes leave its colours alone */
 .tile .nm{font-size:13px;line-height:1.2;color:var(--soft)}
 .tile .carve{font:400 21px/1.1 'Nanum Pen','DM Sans',cursive;color:var(--text);text-shadow:0 1px 0 rgba(0,0,0,.6)}
-.tile .lb{font-size:12px;color:var(--muted)}
 @media (hover:hover) and (pointer:fine){
   .tiles.in .tile:hover{transform:translateY(-3px) rotate(var(--tilt,0deg));transition-delay:0s;border-color:rgba(58,184,119,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 14px rgba(0,0,0,.35),0 0 24px rgba(58,184,119,.3)}
   .tile:hover .lit{filter:none;transform:scale(1.06)}
@@ -418,14 +416,6 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
               <div class="tile"><span class="carve">Game-ready assets</span></div>
             </div>
           </div>
-          <div>
-            <h3>Background</h3>
-            <div class="tiles bg">
-              <div class="tile"><span class="lb">Studies</span><span class="carve">High School in IT &amp; Telecommunications</span></div>
-              <div class="tile"><span class="lb">English</span><span class="carve">C2 · ESOL International</span></div>
-              <div class="tile"><span class="lb">Based in</span><span class="carve">Mantua, Italy</span></div>
-              <div class="tile"><span class="lb">Freelance</span><span class="carve">since 2020</span></div>
-            </div>
           </div>
         </div>
       </div>
