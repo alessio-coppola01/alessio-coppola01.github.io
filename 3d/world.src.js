@@ -87,9 +87,10 @@ const sky = new Mesh(new SphereGeometry(90, 32, 16), new ShaderMaterial({
       float g = pow(max(0., dot(normalize(vP), normalize(vec3(-.35,.05,-1.)))), 6.);
       col += vec3(.55,.38,.18) * g * .28;
       // a few soft stars
-      vec3 q = floor(vP * 140.);
+      vec3 g3 = vP * 140., q = floor(g3);
       float s = fract(sin(dot(q, vec3(12.9,78.2,37.7))) * 43758.5);
-      col += step(.9965, s) * smoothstep(.05,.4,h) * (.5 + .5*sin(uTime*1.5 + s*60.)) * .6;
+      float dot_ = 1. - smoothstep(.08, .3, length(fract(g3) - .5));   // round soft point, not a square cell
+      col += step(.9965, s) * dot_ * smoothstep(.05,.4,h) * (.5 + .5*sin(uTime*1.5 + s*60.)) * .7;
       gl_FragColor = vec4(col,1.);
     }`
 }));
@@ -144,7 +145,7 @@ const glowMat = new ShaderMaterial({
   vertexShader: `attribute float size; attribute vec3 col; attribute float ph; varying vec3 vC; varying float vA; uniform float uTime; uniform float uPix;
     void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); gl_Position = projectionMatrix * mv;
       gl_PointSize = size * uPix * 300. / -mv.z; vC = col; vA = .65 + .35 * sin(uTime * 1.7 + ph); }`,
-  fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5,.0,d); a *= a; gl_FragColor = vec4(vC * a * vA, 1.); }`
+  fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d = length(gl_PointCoord - .5); float a = 1. - smoothstep(0., .5, d); a *= a; gl_FragColor = vec4(vC * a * vA, 1.); }`
 });
 function glowPoints(list) {
   const pos = [], col = [], size = [], ph = [];
@@ -173,8 +174,13 @@ const flies = new Points(fly, flyMat); world.add(flies);
 
 /* ---------- layout, scroll and pointer ---------- */
 let W = 0, H = 0, vh = innerHeight;
+// size to the canvas itself (100lvh): on phones the address bar hiding fires resize events
+// but the canvas keeps its size, so nothing jumps or stretches while scrolling
 function resize() {
-  W = innerWidth; H = innerHeight; vh = H;
+  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+  if (w === W && h === H) return;
+  if (w !== W) vh = innerHeight;                   // scroll pacing changes only on rotation/real resizes
+  W = w; H = h;
   const pr = Math.min(devicePixelRatio || 1, narrow() ? 1.5 : 1.75);
   renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
   glowMat.uniforms.uPix.value = flyMat.uniforms.uPix.value = pr * H / 900;
