@@ -269,7 +269,7 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
 .brand span.C{color:inherit}
 @keyframes pen{to{clip-path:inset(-40px -40px -40px -40px)}}
 @media (prefers-reduced-motion:reduce){.hw .ch{clip-path:none}.hw.go .ch{animation:none}}
-/* ---- loading: the carved runes fill with light, one per real loading step ---- */
+/* ---- loading: the carved runes fill with light, each one an equal fifth of the real loading work ---- */
 #loader{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,#10221b,var(--bg) 75%);transition:opacity .8s ease}
 #loader.out{opacity:0;pointer-events:none}
 #loader .box{position:relative;width:min(520px,86vw);display:flex;flex-direction:column;align-items:center}
@@ -298,24 +298,26 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
   var L=document.getElementById('loader');if(!L)return;document.documentElement.classList.add('loading');
   var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn'),pct=L.querySelector('.pct');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;try{seen=sessionStorage.getItem('seen')}catch(e){}
-  // five real steps, one rune each: fonts · 3D engine · island download · GPU warm-up · first frame + first covers
-  var st=[0,0,0,0,0],isl=0,shown=0,t0=performance.now(),minT=seen?0:500,done=false;
+  // one bar for all the real work, weighted by its real cost (bytes, or time for the GPU), so each rune is an equal fifth of it:
+  // fonts ~90 KB · 3D engine ~170 KB · island ~2.5 MB (live) · first covers ~50 KB · GPU warm-up · first frame
+  var W={font:.03,engine:.05,island:.80,covers:.02,gpu:.07,frame:.03},got={font:0,engine:0,island:0,covers:0,gpu:0,frame:0};
+  var shown=0,t0=performance.now(),minT=seen?0:500,done=false;
   function show(){tab.classList.add('in')}if(ti.complete)show();else{ti.onload=show;ti.onerror=show}setTimeout(show,1200);
-  function set(i){st[i]=1}
-  function all(){for(var i=0;i<5;i++)st[i]=1}
-  var F=document.fonts;(F&&F.load?Promise.all([F.load("400 26px 'Nanum Pen'"),F.load("400 16px 'DM Sans'")]):Promise.resolve()).then(function(){set(0)},function(){set(0)});
-  addEventListener('world-engine',function(){set(1)});
-  addEventListener('world-progress',function(e){isl=Math.max(isl,e.detail)});
-  addEventListener('world-island',function(){set(1);isl=1;set(2)});
-  addEventListener('world-gpu',function(){set(1);set(2);set(3)});
-  var covers=false,wready=false;function five(){if(covers&&wready){st[1]=st[2]=st[3]=1;set(4)}}
-  addEventListener('world-ready',function(){wready=true;five()});
+  function set(k,v){got[k]=Math.max(got[k],v==null?1:v)}
+  function all(){for(var k in got)got[k]=1}
+  function world(){set('engine');set('island')}
+  var F=document.fonts;(F&&F.load?Promise.all([F.load("400 26px 'Nanum Pen'"),F.load("400 16px 'DM Sans'")]):Promise.resolve()).then(function(){set('font')},function(){set('font')});
+  addEventListener('world-engine',function(){set('engine')});
+  addEventListener('world-progress',function(e){set('engine');set('island',e.detail*.98)});
+  addEventListener('world-island',world);
+  addEventListener('world-gpu',function(){world();set('gpu')});
+  addEventListener('world-ready',function(){world();set('gpu');set('frame')});
   // the first project covers: load them now instead of when scrolled to
   addEventListener('DOMContentLoaded',function(){
-    if(document.documentElement.classList.contains('no-world')){st[1]=st[2]=st[3]=1;wready=true}
-    var im=[].slice.call(document.querySelectorAll('.card img')).slice(0,3),left=im.length;
-    function one(){if(--left<=0){covers=true;five()}}
-    if(!left){covers=true;five()}
+    if(document.documentElement.classList.contains('no-world')){world();set('gpu');set('frame')}
+    var im=[].slice.call(document.querySelectorAll('.card img')).slice(0,3),n=im.length,left=n;
+    function one(){left--;set('covers',n?1-left/n:1)}
+    if(!n)set('covers');
     im.forEach(function(i){i.loading='eager';if(i.complete)one();else{i.addEventListener('load',one);i.addEventListener('error',one)}})});
   setTimeout(all,9000);              // never keep anyone waiting
   function finish(){if(done)return;done=true;try{sessionStorage.setItem('seen','1')}catch(e){}
@@ -323,9 +325,8 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
     setTimeout(function(){L.classList.add('out');document.documentElement.classList.remove('loading');window.__revealed=true;dispatchEvent(new Event('world-reveal'))},reduce?0:420);
     setTimeout(function(){L.remove()},1500)}
   var lt=t0;(function tick(now){if(done)return;var dt=Math.min(.1,(now-lt)/1000);lt=now;
-    var n=0;for(var i=0;i<5;i++)n+=st[i];
-    var target=(n+(st[2]?0:isl*.9))/5;            // the island rune fills while it downloads
-    if(n===5&&now-t0<minT)target=.99;
+    var target=0;for(var k in W)target+=W[k]*got[k];
+    if(target>.999)target=1;if(target>=1&&now-t0<minT)target=.99;
     shown+=(target-shown)*(1-Math.exp(-dt*9));if(target>=1&&shown>.97)shown=1;
     for(var i=0;i<5;i++){var f=Math.max(0,Math.min(1,shown*5-i));rn[i].lastChild.style.setProperty('--f',f);rn[i].classList.toggle('full',f>=1)}
     pct.textContent=Math.round(shown*100)+'%';
