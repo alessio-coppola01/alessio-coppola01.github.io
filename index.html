@@ -172,6 +172,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 
 /* ---- 3D world preview ---- */
+/* a few of the mailbox's fireflies roam the page, drifting down towards it as you scroll */
+#trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:40;pointer-events:none}
 #world{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;display:block}
 .no-world #world{display:none}
 .hero{border-bottom:0;justify-content:flex-start;text-align:left}
@@ -638,5 +640,46 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
 })();
 </script>
 <script type="module" src="3d/world.min.js?v=4"></script>
+<canvas id="trail" aria-hidden="true"></canvas>
+<script>
+// a few of the mailbox's fireflies roam the edges of the page; scrolling down they drift lower and lower,
+// a trail to the Contact section, where they slip back into the mailbox slot.
+(function(){
+  var cv=document.getElementById('trail'),mb=document.querySelector('.mbox');
+  if(!cv||!mb||!cv.getContext||matchMedia('(prefers-reduced-motion: reduce)').matches){if(cv)cv.remove();return}
+  var x=cv.getContext('2d'),W=0,H=0,dpr=1,F=[],t=0,lt=0,md=document.querySelector('.modal');
+  function busy(){return md&&md.classList.contains('open')}
+  function size(){var w=innerWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<120&&W)return;W=w;H=h;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr}
+  // lanes along the edges, away from the text column
+  var L=[[.05,-.1],[.95,.06],[.07,.2],[.93,.32]];
+  for(var i=0;i<L.length;i++)F.push({lx:L[i][0],ly:L[i][1],x:0,y:0,a:0,s:'off',ph:i*1.7+Math.random()*3,wait:.4+i*.9});
+  function slot(){var c=mb.querySelector('canvas'),r=(c&&c.offsetParent?c:mb).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.43,vis:r.top<H*.9&&r.bottom>H*.1}}
+  function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-(lt||now))/1000);lt=now;
+    if(document.documentElement.classList.contains('loading')||document.hidden||busy()){x.clearRect(0,0,cv.width,cv.height);return}
+    t+=dt;size();
+    var doc=document.documentElement,p=Math.min(1,Math.max(0,scrollY/Math.max(1,doc.scrollHeight-H))),S=slot();
+    x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+    F.forEach(function(f,i){
+      var wx=Math.sin(t*.7+f.ph)*18+Math.sin(t*1.9+f.ph*2)*7,wy=Math.cos(t*.6+f.ph)*22+Math.sin(t*1.4+f.ph)*8;
+      if(f.s==='off'){                                   // waiting to come up from below, where the mailbox is
+        if(S.vis)return;f.wait-=dt;if(f.wait>0)return;
+        f.s='roam';f.x=f.lx*W;f.y=H+30;f.a=0}
+      if(f.s==='roam'){
+        var ty=H*(.28+.55*p+f.ly*(1-p*.6)),tx=f.lx*W;  // lower and lower as you scroll, a trail to Contact
+        f.x+=(tx+wx-f.x)*Math.min(1,dt*.9);f.y+=(ty+wy-f.y)*Math.min(1,dt*.9);f.a=Math.min(1,f.a+dt*.8);
+        if(S.vis)f.s='home'}
+      if(f.s==='home'){                                  // back into the slot
+        var k=Math.min(1,dt*(1.2+i*.25));f.x+=(S.x+wx*.3-f.x)*k;f.y+=(S.y-f.y)*k;
+        if(Math.hypot(S.x-f.x,S.y-f.y)<10){f.a-=dt*3;if(f.a<=0){f.a=0;f.s='off';f.wait=.6+i*1.1}}
+        if(!S.vis&&f.a>0)f.s='roam'}
+      if(f.a<=0)return;
+      var b=(.65+.35*Math.sin(t*3.1+f.ph*3))*f.a,R=12;
+      var g=x.createRadialGradient(f.x,f.y,0,f.x,f.y,R);
+      g.addColorStop(0,'rgba(255,255,220,'+b+')');g.addColorStop(.18,'rgba(190,255,140,'+b*.85+')');g.addColorStop(1,'rgba(120,230,110,0)');
+      x.fillStyle=g;x.beginPath();x.arc(f.x,f.y,R,0,6.283);x.fill()});
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
