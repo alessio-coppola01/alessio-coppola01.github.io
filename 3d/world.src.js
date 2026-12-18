@@ -250,7 +250,7 @@ function mountProp(cv) {
   const haloMat = auraMat.clone(); haloMat.uniforms.uW.value = .075; haloMat.uniforms.uS.value = 2.2;
   // fireflies slipping out of the mailbox slot, a few at a time, rising and fading around it
   let sw = null;
-  const SW = 14, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
+  const SW = 28, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
   const swV = [], swLife = new Float32Array(SW), swAge = new Float32Array(SW).fill(1e9), swPh = new Float32Array(SW);
   for (let i = 0; i < SW; i++) swV.push(new Vector3());
   const swGeo = new BufferGeometry();
@@ -307,8 +307,8 @@ function mountProp(cv) {
     if (sw) {
       holder.updateMatrixWorld(true);
       const free = []; for (let i = 0; i < SW; i++) if (swAge[i] > swLife[i]) free.push(i);
-      // one or two at a time, roughly every second
-      if (free.length && Math.random() < dt * 1.1) {
+      // a steady trickle, two or three a second
+      if (free.length && Math.random() < dt * 2.6) {
         const i = free[0], z = sw.size;
         const p = new Vector3(R(-.28, .28) * z.x, sw.mouth.y + R(-.02, .02) * z.y, sw.mouth.z).applyMatrix4(holder.matrixWorld);
         swPos.set([p.x, p.y, p.z], i * 3);
