@@ -272,42 +272,18 @@ canvas.prop.ready{opacity:1;transform:none}
 @media (hover:none),(pointer:coarse){.tile .lit{filter:none}}
 @media (max-width:860px){.tiles.sw{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.skills li{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.tile,.skills li{opacity:1;transform:none}}
-/* software: wooden tags cut from the bench's own planks, hung on nails; they swing in and when touched */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* "Software": said by the Toolkit title already, kept for screen readers */
-.tiles.sw{gap:30px 12px;padding-top:22px}
-.tiles.sw .tile{overflow:visible;border:0;border-radius:0;box-shadow:none;padding:22px 6px 10px;gap:0;min-height:92px;
-  filter:drop-shadow(0 6px 7px rgba(0,0,0,.45));transform-origin:50% -16px;transform:rotate(calc(var(--tilt,0deg) * 2.5));transition:opacity .4s ease;transition-delay:calc(var(--i,0) * 70ms)}
-.tiles.sw.in .tile{transform:rotate(calc(var(--tilt,0deg) * 2.5));animation:swing 2.6s cubic-bezier(.3,.6,.4,1) both;animation-delay:calc(var(--i,0) * 70ms)}
-.tiles.sw.in .tile.nudge{animation:nudge 1.3s ease-out both}
-.tiles.sw .tile::before{inset:0;z-index:-1;transform:none;filter:none;
-  background:radial-gradient(circle at 50% 12px,#140c06 0 3.5px,rgba(60,32,12,.95) 4.5px,transparent 6px),
-    linear-gradient(rgba(255,226,180,.06),rgba(20,9,2,.42)),url(img/wood.webp) var(--bx,50%) var(--by,50%)/320% auto;
-  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%,0 16px)}
-.tiles.sw .tile::after{inset:auto;left:50%;top:-20px;width:10px;height:32px;margin-left:-5px;z-index:1;
-  background:radial-gradient(circle at 50% 4px,#a3a8ae 0 2px,#3a3d42 3px,transparent 4px),linear-gradient(#dccaa2,#b39762) 50% 6px/1.5px 26px no-repeat}
-.tiles.sw .tile .lit{width:58px;height:58px;margin:-12px -12px -10px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
-.tiles.sw .tile .nm{font:400 19px/1 'Nanum Pen','DM Sans',cursive;color:#1f0f05;text-shadow:0 1px 0 rgba(255,222,170,.22);font-size:21px}
-.tiles.sw.in .tile:hover{transform:rotate(calc(var(--tilt,0deg) * 2.5));box-shadow:none;border-color:transparent}
+/* software: a handwritten list like the skills, each name with its small icon */
+.tiles.sw{grid-template-columns:1fr;gap:9px}
+.tiles.sw .tile{flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:10px;min-height:0;padding:0;
+  border:0;border-radius:0;box-shadow:none;overflow:visible;isolation:auto;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease;transition-delay:calc(var(--i,0) * 40ms)}
+.tiles.sw.in .tile,.tiles.sw.in .tile:hover{transform:none;box-shadow:none;border-color:transparent}
+.tiles.sw .tile::before,.tiles.sw .tile::after{display:none}
+.tiles.sw .tile .lit{width:40px;height:40px;margin:-9px;flex:none;filter:none}
 .tiles.sw .tile:hover .lit{transform:none}
-@keyframes swing{0%{transform:rotate(10deg)}22%{transform:rotate(-6deg)}46%{transform:rotate(3.5deg)}70%{transform:rotate(-1.5deg)}100%{transform:rotate(calc(var(--tilt,0deg) * 2.5))}}
-@keyframes nudge{0%{transform:rotate(calc(var(--tilt,0deg) * 2.5))}20%{transform:rotate(calc(var(--tilt,0deg) * 2.5 + 7deg))}45%{transform:rotate(calc(var(--tilt,0deg) * 2.5 - 4deg))}70%{transform:rotate(calc(var(--tilt,0deg) * 2.5 + 1.8deg))}100%{transform:rotate(calc(var(--tilt,0deg) * 2.5))}}
-.tiles.sw .tile::before{box-shadow:none}
-.rig{display:flex;flex-direction:column;min-width:0}
-@media (min-width:861px){.tk{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.tk .cols{grid-template-columns:1fr}.cols h3{margin-top:0}}
-.rig canvas.desk{width:min(100%,460px);margin:-24px auto -36px}
-@media (max-width:860px){.rig canvas.desk{--w:min(100%,380px);width:var(--w);margin:-16px auto -28px}}
-/* the tags hang from two wooden rods, each held by two iron hooks */
-.tiles.sw{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px;padding-top:14px;width:100%;max-width:560px;margin:0 auto}
-.rod{grid-column:1/-1;position:relative;height:13px;margin:0 -10px 20px;border-radius:7px 5px 6px 8px;transform:rotate(-.5deg);
-  background:linear-gradient(rgba(255,214,160,.28),rgba(0,0,0,0) 45%,rgba(10,4,0,.55)),url(img/wood.webp) 0 40%/200px auto;box-shadow:0 5px 7px rgba(0,0,0,.45)}
-.rod + .tile ~ .rod{margin-top:26px}
-.rod::before,.rod::after{content:"";position:absolute;top:-13px;width:13px;height:22px;border:2.5px solid #50545b;border-top:0;border-radius:0 0 9px 9px;box-shadow:0 2px 3px rgba(0,0,0,.4)}
-.rod::before{left:14px}.rod::after{right:14px}
-.tiles.sw .tile{transform-origin:50% -26px;min-height:96px}
-.tiles.sw .tile::after{top:-26px;height:38px;width:4px;margin-left:-2px;background:linear-gradient(#dccaa2,#b39762) center/1.5px 100% no-repeat}
-@media (max-width:860px){.tiles.sw{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 7px}.tiles.sw .tile{min-height:84px;padding:20px 3px 8px}
-  .tiles.sw .tile .lit{width:48px;height:48px;margin:-10px -10px -8px}.tiles.sw .tile .nm{font-size:15px}}
-@media (prefers-reduced-motion:reduce){.tiles.sw .tile,.tiles.sw.in .tile,.tiles.sw.in .tile.nudge{animation:none;opacity:1}}
+.tiles.sw .tile .nm{font:400 21px/1 'Nanum Pen','DM Sans',cursive;color:var(--soft);white-space:nowrap}
+@media (max-width:860px){.tiles.sw{grid-template-columns:1fr}.tiles.sw .tile .nm{font-size:19px}}
+@media (min-width:861px){.tiles.sw{margin-top:46px}}   /* level with the skills, which sit under their title */
 /* Samsung Internet's forced dark mode dims colours even on dark sites: compensate when it is likely on */
 html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(1.3)}
 /* titles write themselves in, letter by letter, like a pen */
@@ -431,25 +407,21 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
     <div class="wrap">
       <div class="sec-head"><h2>Toolkit</h2></div>
       <div class="tk">
-      <div class="rig">
+      <canvas class="prop desk" data-model="desk.glb" data-dist="1.75" data-aura="1" aria-label="A stylized sculptor's workbench"></canvas>
+      <div class="cols">
           <div>
             <h3 class="sr">Software</h3>
             <div class="tiles sw">
-              <div class="rod" aria-hidden="true"></div>
               <div class="tile" style="--c:#F0962E"><img class="lit" src="img/tools/zbrush-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">ZBrush</span></div>
               <div class="tile" style="--c:#37A5CC"><img class="lit" src="img/tools/maya-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Maya</span></div>
               <div class="tile" style="--c:#2FD9A0"><img class="lit" src="img/tools/painter-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Substance Painter</span></div>
               <div class="tile" style="--c:#8EE06A"><img class="lit" src="img/tools/stager-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Substance 3D Stager</span></div>
-              <div class="rod" aria-hidden="true"></div>
               <div class="tile" style="--c:#31A8FF"><img class="lit" src="img/tools/photoshop-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Photoshop</span></div>
               <div class="tile" style="--c:#FF4713"><img class="lit" src="img/tools/houdini-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Houdini</span></div>
               <div class="tile" style="--c:#E87D0D"><img class="lit" src="img/tools/blender-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Blender</span></div>
               <div class="tile" style="--c:#DCE4FF"><img class="lit" src="img/tools/unreal-lit.webp" alt="" width="84" height="84" aria-hidden="true"><span class="nm">Unreal Engine 5</span></div>
             </div>
           </div>
-      <canvas class="prop desk" data-model="desk.glb" data-dist="1.75" data-aura="1" aria-label="A stylized sculptor's workbench"></canvas>
-      </div>
-      <div class="cols">
           <div>
             <h3>Skills</h3>
             <ul class="skills">
@@ -669,8 +641,6 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     st.setProperty('--rot',(rr(0,1)<.5?0:180)+'deg');st.setProperty('--br',rr(.75,1.25).toFixed(2));st.setProperty('--sa',rr(.6,1.2).toFixed(2));st.setProperty('--hu',rr(-14,14).toFixed(0)+'deg');
     st.setProperty('--ga',rr(150,210).toFixed(0)+'deg');st.setProperty('--tilt',rr(-1.3,1.3).toFixed(2)+'deg');
     st.setProperty('--rad',[0,0,0,0].map(function(){return rr(5,16).toFixed(0)+'px'}).join(' '))});io.observe(x)})})();
-// a wooden tag swings when the pointer passes over it or it is tapped
-[].forEach.call(document.querySelectorAll('.tiles.sw .tile'),function(t){function go(){t.classList.remove('nudge');void t.offsetWidth;t.classList.add('nudge')}t.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')go()});t.addEventListener('click',go)});
 </script>
 <script>
 // hand-written titles: split into letters, then let them "write" in when they come into view
