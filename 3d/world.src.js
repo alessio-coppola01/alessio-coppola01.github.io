@@ -75,8 +75,14 @@ const part = (k, p) => dispatchEvent(new CustomEvent('world-part', { detail: { k
 const SIZE = { shape: 820600, color: 356514, rough: 123274, normal: 1270510 };   // bytes, used when the server sends no length
 const prog = (k) => (e) => part(k, Math.min(1, e.loaded / (e.total || SIZE[k])));
 const fileLoader = new FileLoader(); fileLoader.setResponseType('blob');
-const tex = (k) => new Promise((ok, no) => fileLoader.load(MODELS + 'island-' + k + '.webp', (b) =>
-  createImageBitmap(b).then((img) => { const t = new Texture(img); t.flipY = false; t.needsUpdate = true; part(k, 1); ok(t); }, no), prog(k), no));
+// decode through an <img>, the same way three's TextureLoader does: it works in every browser and
+// leaves data textures (roughness, normals) untouched
+const tex = (k) => new Promise((ok) => fileLoader.load(MODELS + 'island-' + k + '.webp', (b) => {
+  const img = new Image(), url = URL.createObjectURL(b);
+  img.onload = () => { URL.revokeObjectURL(url); const t = new Texture(img); t.flipY = false; t.needsUpdate = true; part(k, 1); ok(t); };
+  img.onerror = () => { URL.revokeObjectURL(url); part(k, 1); ok(null); };
+  img.src = url;
+}, prog(k), () => { part(k, 1); ok(null); }));
 const failed = () => dispatchEvent(new Event('world-ready'));
 loader.load(MODELS + 'island-shape.glb', (g) => {
   part('shape', 1);
@@ -89,10 +95,12 @@ loader.load(MODELS + 'island-shape.glb', (g) => {
   // the island rises once the loading screen has opened
   if (window.__revealed) isleIn = 0; else addEventListener('world-reveal', () => { isleIn = 0; }, { once: true });
   let mat; m.traverse((o) => { if (o.isMesh) mat = o.material; });
+  // until its textures land the shape must not look like bare metal: plain, matte, earthy
+  mat.color.set(0x6b6a52); mat.metalness = 0;
   (async () => {
-    const color = await tex('color'); color.colorSpace = SRGBColorSpace; mat.map = color;
-    const rough = await tex('rough'); mat.roughnessMap = mat.metalnessMap = rough;
-    const normal = await tex('normal'); mat.normalMap = normal;
+    const color = await tex('color'); if (color) { color.colorSpace = SRGBColorSpace; mat.map = color; mat.color.set(0xffffff); }
+    const rough = await tex('rough'); if (rough) { mat.roughnessMap = mat.metalnessMap = rough; mat.metalness = 1; }
+    const normal = await tex('normal'); if (normal) mat.normalMap = normal;
     mat.needsUpdate = true;
   })().catch(() => {}).then(() => {
     stage('island');
