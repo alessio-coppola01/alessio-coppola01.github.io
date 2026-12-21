@@ -174,26 +174,29 @@ function frame(now) {
 
   const hero = MathUtils.clamp(cs / vh, 0, 1.4);   // 0 → 1 while leaving the hero
   const ap = MathUtils.smoothstep(cs / vh, 0, 1.8);  // approach: 0 at top → 1 close to the island
-  const deep = cs / Math.max(1, document.documentElement.scrollHeight - vh); // whole page 0 → 1
+  const max = Math.max(1, document.documentElement.scrollHeight - vh), deep = cs / max; // whole page 0 → 1
+  const end = MathUtils.smoothstep(cs, max - vh * 1.1, max - vh * .1);   // the last screen: the island comes back whole
   const n = narrow();
 
   // camera: starts wide on the island, swings round and down as you scroll
-  const ang = -.25 + ap * .75 + deep * 1.3 + cmx * .12;
+  const ang = (-.25 + ap * .75 + deep * .5) * (1 - end) - .1 * end + cmx * .12;
   // phones with a short visible area (Safari bars) get the island a little further away, below the button
   const short = n ? MathUtils.clamp((2.05 - H / W) * 7, 0, 5) : 0;
-  const dist = (n ? 23 + short : 20) - ap * (n ? 10 + short : 10);
-  const ht = 2.8 + ap * .6 - deep * 3 - cmy * .6;
+  const near = n ? 13 : 10, far = n ? 21.5 + short : 17.5;
+  const dist = MathUtils.lerp(far - ap * (far - near), n ? 20 : 17.5, end);
+  const ht = 2.8 + ap * .6 - deep * 3 * (1 - end) - cmy * .6;
   camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist);
-  look.set(0, 1.2 + ap * 1.4 - deep * 1.5, 0);
+  look.set(0, 1.2 + (ap * 1.4 - deep * 1.5) * (1 - end), 0);
   camera.lookAt(look);
-  // on wide screens keep the island to the right of the hero text
-  const shift = n ? 0 : (1 - ap) * -.31;
-  camera.setViewOffset(W, H, shift * W, (n ? -H * (.13 + short * .035) : H * .17) * (1 - ap), W, H);
+  // on wide screens keep the island to the right of the text, at both ends of the page
+  const open = Math.max(1 - ap, end), shift = n ? 0 : open * -.25;
+  camera.setViewOffset(W, H, shift * W, n ? -H * (.085 + short * .012) * (1 - ap) - H * .01 * end : H * .05 * open, W, H);
 
   // life
   world.position.y = Math.sin(t * .6) * .25;
   world.rotation.y = t * .03;
   if (isleIn >= 0 && isleIn < 1) { isleIn = Math.min(1, isleIn + dt / 1.4); const e = 1 - Math.pow(1 - isleIn, 3); isle.scale.setScalar(.6 + .4 * e); isle.position.y = (1 - e) * -3; }
+  if (distant[3]) distant[3].scale.setScalar(Math.max(.001, .22 * (1 - end)));   // this one would drift behind the contact text
   distant.forEach((g) => { g.position.y = g.userData.y + Math.sin(t * .4 + g.userData.bob) * .5; });
   glowMat.uniforms.uTime.value = flyMat.uniforms.uTime.value = sky.material.uniforms.uTime.value = t;
 
