@@ -342,7 +342,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   addEventListener('keydown',function(e){if(H.classList.contains('loading')&&/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key))e.preventDefault()});
   function home(){var t=location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();else scrollTo(0,0)}
   var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn');
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;try{seen=sessionStorage.getItem('seen')}catch(e){}
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;   // nothing is stored on the device, so every visit gets the same short loader
   // one rune per real phase, each phase filling only its own rune; the island arrives in pieces, one after the other:
   // 1 fonts + 3D engine · 2 island shape · 3 island colour + roughness · 4 island relief (normal map) · 5 GPU warm-up, first frame, first covers
   var got={font:0,engine:0,shape:0,color:0,rough:0,normal:0,gpu:0,frame:0,covers:0};
@@ -366,7 +366,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
     if(!n)set('covers');
     im.forEach(function(i){i.loading='eager';if(i.complete)one();else{i.addEventListener('load',one);i.addEventListener('error',one)}})});
   setTimeout(function(){if(!got.engine)H.classList.add('no-world');all()},9000);              // never keep anyone waiting
-  function finish(){if(done)return;done=true;try{sessionStorage.setItem('seen','1')}catch(e){}
+  function finish(){if(done)return;done=true;
     setTimeout(function(){home();L.classList.add('out');document.documentElement.classList.remove('loading');window.__revealed=true;dispatchEvent(new Event('world-reveal'))},reduce?0:420);
     setTimeout(function(){L.remove()},1500)}
   var lt=t0;(function tick(now){if(done)return;var dt=Math.min(.1,(now-lt)/1000);lt=now;
