@@ -181,16 +181,16 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .hero::after{background:none}
 .hero .wrap{align-items:flex-start}
 .hero h1{font-size:clamp(64px,10vw,136px);max-width:none}
-/* hand-written titles: Nanum Pen Script (OFL) */
-@font-face{font-family:'Nanum Pen';src:url('fonts/nanum-pen-latin.woff2') format('woff2');font-display:swap}
-h1,h2,.card h3,.m-body h3,.brand{font-family:'Nanum Pen','DM Sans',cursive;font-weight:400;letter-spacing:.2px}
+/* hand-written titles: AC Pen, subset of Nanum Pen Script (OFL) */
+@font-face{font-family:'AC Pen';src:url('fonts/ac-pen.woff2') format('woff2');font-display:swap}
+h1,h2,.card h3,.m-body h3,.brand{font-family:'AC Pen','DM Sans',cursive;font-weight:400;letter-spacing:.2px}
 h1{line-height:.9}
 h2{font-size:clamp(44px,5.6vw,66px);line-height:1}
 .card h3{font-size:29px;line-height:1}
 .m-body h3{font-size:46px}
 .brand{font-size:26px}
 /* labels, menu and buttons in the same pen hand (long text stays in DM Sans) */
-.eyebrow,.cols h3,.card .cat,.btn-outline,nav ul,.filters button,.m-body .meta,.m-side h4,.layers .ctrl{font-family:'Nanum Pen','DM Sans',cursive;text-transform:none;letter-spacing:.3px;font-weight:400}
+.eyebrow,.cols h3,.card .cat,.btn-outline,nav ul,.filters button,.m-body .meta,.m-side h4,.layers .ctrl{font-family:'AC Pen','DM Sans',cursive;text-transform:none;letter-spacing:.3px;font-weight:400}
 .eyebrow{font-size:26px;margin-bottom:10px}
 .cols h3,.card .cat,.m-body .meta,.m-side h4{font-size:22px}
 .btn-outline,.filters button{font-size:22px;line-height:1}
@@ -211,7 +211,7 @@ nav ul{font-size:22px}
 .card{transition:transform .15s,box-shadow .35s,border-color .35s}
 .filters button.on{box-shadow:0 0 18px rgba(58,184,119,.35)}
 @media (prefers-reduced-motion:reduce){.btn-outline{animation:none}}
-.m-thumbs .tag,.chips span,.hint{font-family:'Nanum Pen','DM Sans',cursive;text-transform:none;letter-spacing:.3px;font-weight:400}
+.m-thumbs .tag,.chips span,.hint{font-family:'AC Pen','DM Sans',cursive;text-transform:none;letter-spacing:.3px;font-weight:400}
 .m-thumbs .tag{font-size:19px}.chips span{font-size:19px}.hint{font-size:19px}
 .eyebrow{color:var(--accent-lt);text-shadow:0 0 16px rgba(58,184,119,.35)}
 section{background:rgba(7,14,12,.8)}
@@ -250,7 +250,7 @@ canvas.prop.ready{opacity:1;transform:none}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 /* skills: a light handwritten list, one per line */
 .skills{list-style:none;display:grid;gap:9px}
-.skills li{font:400 21px/1 'Nanum Pen','DM Sans',cursive;color:var(--soft);white-space:nowrap;
+.skills li{font:400 21px/1 'AC Pen','DM Sans',cursive;color:var(--soft);white-space:nowrap;
   opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease;transition-delay:calc(var(--i,0) * 40ms)}
 .skills.in li{opacity:1;transform:none}
 .tile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:64px;padding:11px 12px;border-radius:10px;
@@ -281,13 +281,13 @@ canvas.prop.ready{opacity:1;transform:none}
 .tiles.sw .tile::before,.tiles.sw .tile::after{display:none}
 .tiles.sw .tile .lit{width:40px;height:40px;margin:-9px;flex:none;filter:none}
 .tiles.sw .tile:hover .lit{transform:none}
-.tiles.sw .tile .nm{font:400 21px/1 'Nanum Pen','DM Sans',cursive;color:var(--soft);white-space:nowrap}
+.tiles.sw .tile .nm{font:400 21px/1 'AC Pen','DM Sans',cursive;color:var(--soft);white-space:nowrap}
 @media (max-width:860px){.tiles.sw{grid-template-columns:1fr}.tiles.sw .tile .nm{font-size:19px}}
 @media (min-width:861px){.tiles.sw{margin-top:46px}}
 /* skills: four plain cards, one per stage of the work */
 .skillset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sk{padding:14px 16px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(7,14,12,.55)}
-.sk h4{font:400 22px/1 'Nanum Pen','DM Sans',cursive;color:var(--accent-lt);margin-bottom:12px}
+.sk h4{font:400 22px/1 'AC Pen','DM Sans',cursive;color:var(--accent-lt);margin-bottom:12px}
 .sk .skills{gap:8px}
 .sk .skills li{white-space:normal;font-size:19px;line-height:1.1}
 @media (max-width:860px){.skillset{grid-template-columns:1fr;gap:10px}.sk{padding:12px 14px 14px}.sk h4{font-size:20px;margin-bottom:8px}
@@ -303,7 +303,7 @@ html.sdark .eyebrow,html.sdark .cols h3,html.sdark .card .cat{filter:brightness(
 .hw .w{white-space:nowrap}
 .hw .ch{display:inline-block;clip-path:inset(-40px 100% -40px -40px)}
 .hw.go .ch{animation:pen .24s cubic-bezier(.4,.1,.3,1) forwards;animation-delay:calc(var(--i) * 55ms)}
-/* Nanum Pen draws capital C like a small c: lift it to capital height */
+/* AC Pen draws capital C like a small c: lift it to capital height */
 .C{font-size:1.3em;line-height:0}
 .brand span.C{color:inherit}
 @keyframes pen{to{clip-path:inset(-40px -40px -40px -40px)}}
@@ -352,7 +352,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   function set(k,v){got[k]=Math.max(got[k],v==null?1:v)}
   function all(){for(var k in got)got[k]=1}
   function island(){'engine shape color rough normal'.split(' ').forEach(function(k){set(k)})}
-  var F=document.fonts;(F&&F.load?Promise.all([F.load("400 26px 'Nanum Pen'"),F.load("400 16px 'DM Sans'")]):Promise.resolve()).then(function(){set('font')},function(){set('font')});
+  var F=document.fonts;(F&&F.load?Promise.all([F.load("400 26px 'AC Pen'"),F.load("400 16px 'DM Sans'")]):Promise.resolve()).then(function(){set('font')},function(){set('font')});
   addEventListener('world-engine',function(){set('engine')});
   addEventListener('world-part',function(e){set('engine');set(e.detail.k,e.detail.p)});
   addEventListener('world-island',island);
