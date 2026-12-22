@@ -226,7 +226,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   /* the text stays compact, so the tree keeps about two thirds of the screen also in the small windows of Instagram and the like */
   .last{--sky:min(94svh,1120px);--in:calc(100vw - 2*var(--pad));background:linear-gradient(rgba(7,14,12,.95),rgba(7,14,12,0) 26svh,rgba(7,14,12,0) calc(var(--sky) - 90px),rgba(7,14,12,.93) calc(var(--sky) + 6px))}   /* one background for text and footer: no line between them */
   #contact{min-height:0;padding-top:var(--sky);padding-bottom:0;scroll-margin-top:calc(236px - var(--sky));background:none}
-  #contact p{margin-top:clamp(12px,1.9svh,22px);font-size:clamp(15px,calc(var(--in)/28.8),18px)}
+  #contact p{margin-top:clamp(12px,1.9svh,22px);text-wrap:balance;font-size:clamp(15px,calc(var(--in)/28.8),18px)}
   .mail{margin-top:clamp(8px,1.8svh,24px);gap:4px 14px}
   .mail a{font-size:clamp(16px,calc((var(--in) - 92px)/14.3),27px)}
   .mail button{padding:0 14px}
@@ -242,7 +242,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 }
 @media (max-width:860px){
   .about{grid-template-columns:1fr;gap:36px}
-  .about img{max-width:320px}
+  .about img{max-width:360px;margin:0 auto}   /* centred; on narrow phones as wide as the works */
   .m-inner{display:block}
   .m-gal{position:relative;height:auto}
   .m-stage{flex:none;aspect-ratio:var(--ar);max-height:72svh;width:100%}
