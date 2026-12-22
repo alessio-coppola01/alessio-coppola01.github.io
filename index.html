@@ -6,7 +6,7 @@
 <title>Alessio Coppola — 3D Generalist</title>
 <meta name="description" content="Portfolio of Alessio Coppola, 3D Generalist: characters, creatures and game-ready assets.">
 <meta name="theme-color" content="#070e0c">
-<meta name="color-scheme" content="only dark">
+<meta name="color-scheme" content="dark">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -30,13 +30,15 @@
 :root{
   /* palette: night green, three creams, one green + its light tint */
   --bg:#070e0c;--bg2:#0d1a16;--line:#1e2f29;
-  --text:#ece7dd;--soft:#cfcac0;--muted:#8f9a90;
+  --text:#ece7dd;--soft:#cfcac0;--muted:#a9b2a9;--panel:#26322d;--panel-hi:#3a4641;
   --accent:#3ab877;--accent-lt:#8fdcae;
   --pen:'Hand Pen','DM Sans',cursive;
   --pad:clamp(20px,4.5vw,64px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-/* the site is dark by design: telling browsers so keeps forced dark modes (Samsung Internet) from re-tinting it */
+/* the site is dark by design and looks the same whether the phone is in light or dark mode. Some browsers (Samsung Internet)
+   recolour dark pages anyway and cannot be told not to: they darken light backgrounds and dim mid greens and greys. So here
+   light areas are drawn as a dark negative and flipped with a filter, glows are filters, small text is light, panels are solid dark */
 @media (prefers-color-scheme:dark){:root{color-scheme:only dark}}
 html{color-scheme:dark;scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 body{font:400 17px/1.6 'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
@@ -44,7 +46,7 @@ a{color:inherit;text-decoration:none}
 img,video{display:block;max-width:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wrap{max-width:1320px;margin:0 auto;padding:0 var(--pad)}
-.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:#000;padding:8px 14px;border-radius:6px;z-index:100}
+.skip{position:absolute;left:-999px;top:8px;background:var(--panel);color:var(--text);padding:8px 14px;border-radius:6px;z-index:100}
 .skip:focus{left:8px}
 /* keyboard focus: one clear ring everywhere */
 :focus-visible{outline:2px solid var(--accent-lt);outline-offset:4px;border-radius:4px}
@@ -77,19 +79,23 @@ nav ul a{display:block;padding:0 12px;line-height:44px}
 .hero .wrap{width:100%;padding-bottom:clamp(36px,8vh,84px)}
 h1{font-size:clamp(104px,min(16.5vw,31vh),290px);line-height:.74;max-width:4.6em;margin-left:-.03em}
 h1 .w{display:table}
-/* the name is lit like the loader runes: pale core, green edge, colours sampled from the rune art */
-h1{color:#f8fce4;text-shadow:0 0 .014em #a3cea6,0 0 .04em #418955,0 0 .09em #367949,0 0 .2em rgba(47,107,66,.6)}
+/* the name is lit like the loader runes: soft green core, darker green edge, colours from the rune art, kept low so it does not dazzle */
+h1{color:#b3cfa9;--lit:drop-shadow(0 0 .012em #6fa67a) drop-shadow(0 0 .03em #2f6b42) drop-shadow(0 0 .08em rgba(40,92,57,.38))}
+h1:not(.hw){filter:var(--lit)}
 h1 .ch{position:relative}
+h1 .ch::before{content:attr(data-c);position:absolute;left:0;top:0;z-index:-1;filter:var(--lit)}
 /* now and then a charge runs through it, letter by letter (opacity only, so it stays cheap) */
-h1 .ch::after{content:attr(data-c);position:absolute;left:0;top:0;opacity:0;pointer-events:none;color:#fffff0;text-shadow:0 0 .02em #c5f0c8,0 0 .07em #5cc383,0 0 .16em #3a9a60,0 0 .3em rgba(58,154,96,.7)}
-h1.go .ch::after{animation:charge 8s linear infinite;animation-delay:calc(var(--i) * 75ms + .1s)}
+h1 .zap{position:absolute;left:0;top:0;opacity:0;pointer-events:none}
+h1 .zap::before{content:attr(data-c);display:block;color:#eaf6dc;filter:drop-shadow(0 0 .015em #a3d6ab) drop-shadow(0 0 .05em #418955) drop-shadow(0 0 .11em rgba(54,121,73,.6))}
+h1.go .zap{animation:charge 8s linear infinite;animation-delay:calc(var(--i) * 75ms + .1s)}
 @keyframes charge{0%{opacity:0}3%{opacity:1}13%,100%{opacity:0}}
 .role{font-size:clamp(38px,3.4vw,52px);line-height:1;margin-top:clamp(30px,5vh,52px)}
 .hero .btn{margin-top:clamp(20px,3.4vh,34px)}
 .btn,.role{white-space:nowrap}
-.btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;border-radius:12px;background:var(--text);color:var(--bg);font-size:25px;line-height:1;transition:background .2s}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;border-radius:12px;background:#131822;color:#f8f1f3;filter:invert(1);font-size:25px;line-height:1;transition:background .2s} /* negative of cream on night green */
 .btn svg{height:15px;width:auto}
-.btn:active{background:var(--accent-lt)}
+.btn:active{background:#702351} /* negative of the light green */
+.btn:focus-visible{outline-color:#702351}
 /* the first scroll walks towards the island before the works arrive */
 .approach{height:80vh;height:80svh;pointer-events:none}
 
@@ -149,7 +155,7 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 #contact p{margin-top:22px;font-size:18px;color:var(--soft)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:26px}
 .mail a{font-size:clamp(17px,5.2vw,27px);line-height:44px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
-.mail button{min-height:44px;padding:0 16px;border-radius:10px;background:rgba(236,231,221,.12);font-size:15px}
+.mail button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--panel);font-size:15px}
 .links{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:22px}
 .links a{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--soft);font-size:16px}
 .links a[hidden]{display:none}
@@ -176,7 +182,8 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 .m-arrow[disabled]{visibility:hidden}
 .m-thumbs{display:flex;gap:8px;padding:14px 16px;justify-content:center}
 .m-thumbs button{width:84px;height:60px;border-radius:4px;overflow:hidden;position:relative;opacity:.5;transition:opacity .2s}
-.m-thumbs button.on{opacity:1;box-shadow:0 0 0 2px var(--text)}
+.m-thumbs button.on{opacity:1}
+.m-thumbs button.on::after{content:'';position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 0 0 2px #131822;filter:invert(1)}
 .m-thumbs img{width:100%;height:100%;object-fit:cover}
 .m-thumbs .tag{position:absolute;inset:auto 0 0;padding:2px 0 3px;font-size:13px;line-height:1.2;background:rgba(0,0,0,.72)}
 .m-body{display:flex;flex-direction:column;padding:96px clamp(24px,2.8vw,44px) 32px}
@@ -190,14 +197,14 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 .m-next a{display:flex;align-items:center;gap:16px;padding:12px 0;font:400 27px/1.05 var(--pen)}
 .m-next img{width:92px;height:68px;object-fit:cover;border-radius:4px;flex:none}
 .m-next small{display:block;font:400 15px/1.4 'DM Sans',system-ui,sans-serif;color:var(--muted)}
-.m-close{position:fixed;top:14px;right:18px;width:48px;height:48px;border-radius:12px;background:rgba(236,231,221,.12);font-size:28px;line-height:1;z-index:210}
+.m-close{position:fixed;top:14px;right:18px;width:48px;height:48px;border-radius:12px;background:var(--panel);font-size:28px;line-height:1;z-index:210}
 
 @media (hover:hover) and (pointer:fine){
   nav ul a:hover,.links a:hover,footer a:hover{color:var(--text)}
-  .btn:hover{background:var(--accent-lt)}
+  .btn:hover{background:#702351}
   .work:hover h3,.m-next a:hover,.mail a:hover{color:var(--accent-lt)}
-  .mail button:hover,.m-close:hover{background:rgba(236,231,221,.22)}
-  .m-arrow:hover{background:var(--text);color:var(--bg)}
+  .mail button:hover,.m-close:hover{background:var(--panel-hi)}
+  .m-arrow:hover{background:var(--panel-hi)}
   .m-thumbs button:hover{opacity:1}
 }
 
@@ -244,8 +251,6 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 .hw.go .ch{animation:pen .24s cubic-bezier(.4,.1,.3,1) forwards;animation-delay:calc(var(--i) * 55ms)}
 @keyframes pen{to{clip-path:inset(-.6em -.3em -.6em -.3em)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.hw .ch{clip-path:none}.hw.go .ch{animation:none}canvas.prop{transform:none}}
-/* Samsung Internet's forced dark mode dims colours even on dark sites: compensate when it is likely on */
-html.sdark .sk h3{filter:brightness(1.3)}
 /* ---- loading: the carved runes fill with light, one per real loading phase ---- */
 #loader{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,#10221b,var(--bg) 75%);transition:opacity .8s ease}
 #loader.out{opacity:0;pointer-events:none}
@@ -548,8 +553,6 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
 </script>
 
 <script>
-// Samsung Internet in dark mode re-tints pages; there is no switch to stop it, so brighten the coloured parts back
-(function(){var m=matchMedia('(prefers-color-scheme: dark)');function upd(){document.documentElement.classList.toggle('sdark',/SamsungBrowser/i.test(navigator.userAgent)&&m.matches)}upd();if(m.addEventListener)m.addEventListener('change',upd)})();
 </script>
 <script>
 // hand-written titles: split into letters, then let them "write" in when they come into view
@@ -568,7 +571,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){var t=el.textContent,i=0;el.setAttribute('aria-label',t);el.classList.add('hw');el.textContent='';
     t.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){el.appendChild(document.createTextNode(' '));return}
       var ws=document.createElement('span');ws.className='w';ws.setAttribute('aria-hidden','true');
-      for(var k=0;k<w.length;k++){var c=document.createElement('span');c.className=w[k]==='C'?'ch C':'ch';c.textContent=w[k];c.setAttribute('data-c',w[k]);c.style.setProperty('--i',i++);ws.appendChild(c)}
+      for(var k=0;k<w.length;k++){var c=document.createElement('span');c.className=w[k]==='C'?'ch C':'ch';c.textContent=w[k];c.style.setProperty('--i',i++);if(el.tagName==='H1'){c.setAttribute('data-c',w[k]);var z=document.createElement('span');z.className='zap';z.setAttribute('data-c',w[k]);c.appendChild(z)}ws.appendChild(c)}
       el.appendChild(ws)})});
   function go(el){el.classList.add('go')}
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go(e.target);io.unobserve(e.target)}})},{threshold:.6});
