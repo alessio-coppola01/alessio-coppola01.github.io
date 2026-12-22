@@ -290,10 +290,12 @@ const SWARM = 84, swarm = { k: [], v: [], a: [], b: [], hue: [] }, trail = new B
   trail.setAttribute('size', new Float32BufferAttribute(size, 1)); trail.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
 const swarmPts = new Points(trail, glowMat); swarmPts.frustumCulled = false; swarmPts.visible = false; scene.add(swarmPts);
 // at: where the island is on screen and how tall, in pixels
-function stepSwarm(dt, at, n, ox, oy) {
+// far: how much of the way is left, in pixels, at the pace of the island and not of the scroll; txt: where the title is now; bye1: the goodbye, top and bottom
+function stepSwarm(dt, at, n, ox, oy, far, txt, bye1) {
   swarmPts.visible = !!at && at.o > 0 && !reduce; if (!swarmPts.visible) return;
   const D = 14, u = 2 * D * Math.tan(camera.fov * Math.PI / 360) / H, p = trail.attributes.position, c = trail.attributes.col;
-  const e = post.getBoundingClientRect(), x1 = e.left + e.width / 2, y1 = e.top + e.height * .42, txt = head.getBoundingClientRect().top, bye1 = n && said > 0 ? words.getBoundingClientRect() : null;
+  // it ends just below the screen, and comes up to the mailbox only when the mailbox arrives
+  const x1 = pX, low = H * 1.15, there = pTop + pH * .42 + far, soft = Math.max(0, 1 - Math.abs(there - low) / (H * .12)), y1 = Math.min(there, low) - soft * soft * H * .03, box = txt + pTop - hTop;
   const s0 = .05 + .3 * Math.min(1, at.h / (.45 * vh)), wide = n ? W : Math.min(W * .34, H * .5), many = SWARM * MathUtils.clamp((y1 - at.y) / (.9 * H), .4, 1);
   for (let i = 0; i < SWARM; i++) {
     let k = swarm.k[i] += swarm.v[i] * dt; if (k > 1) k = swarm.k[i] = 0;
@@ -302,7 +304,7 @@ function stepSwarm(dt, at, n, ox, oy) {
     const x = at.x + (x1 - at.x) * MathUtils.smoothstep(g, 0, .84) + (Math.sin(g * 8 + 2.6) * .3 + swarm.a[i] * .17 + Math.sin(t * .9 + swarm.b[i]) * .03) * amp;
     const y = at.y + g * (y1 - at.y) + Math.sin(t * 1.3 + swarm.b[i] * 2) * 8 * s;
     let f = i < many ? Math.min(1, k * 7) * Math.min(1, (1 - k) * 12) * (2.6 - 1.6 * Math.min(1, g * 2)) * at.o : 0;
-    if (n) f *= 1 - .62 * MathUtils.smoothstep(y, txt - 30, txt) * (1 - MathUtils.smoothstep(y, e.top - 20, e.top + 10));   // on phones they pass behind the words: dimmer there
+    if (n) f *= 1 - .62 * MathUtils.smoothstep(y, txt - 30, txt) * (1 - MathUtils.smoothstep(y, box - 20, box + 10));   // on phones they pass behind the words: dimmer there
     if (bye1) f *= 1 - .8 * said * MathUtils.smoothstep(y, bye1.top - 26, bye1.top - 2) * (1 - MathUtils.smoothstep(y, bye1.bottom + 2, bye1.bottom + 26));
     p.setXYZ(i, (x + ox - W / 2) * m, (H / 2 - y - oy) * m, -D / s); c.setXYZ(i, swarm.hue[i][0] * f, swarm.hue[i][1] * f, swarm.hue[i][2] * f);
   }
@@ -333,9 +335,9 @@ addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clie
 // where the contact section sits in the page (measured again whenever the page changes height)
 const contact = document.querySelector('.last');           // where the contacts begin, the pause before them included
 const bye = document.querySelector('.bye'), words = bye.querySelector('.wrap'); let said = -1;
-let workTop = 1e9, cTop = 1e9, pause = 1, hTop = 0, mLeft = 0, wTop = 0;            // hTop, mLeft: where title and mailbox stand once the contacts are in place
+let workTop = 1e9, cTop = 1e9, pause = 1, hTop = 0, mLeft = 0, wTop = 0, wH = 0, pTop = 0, pH = 0, pX = 0;            // hTop, mLeft: where title and mailbox stand once the contacts are in place
 const measure = () => { workTop = document.getElementById('work').getBoundingClientRect().top + scrollY; cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
-  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; mLeft = post.getBoundingClientRect().left; wTop = parseFloat(getComputedStyle(words).top) || 0; };
+  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; const m = post.getBoundingClientRect(); mLeft = m.left; pX = m.left + m.width / 2; pH = m.height; pTop = m.top + scrollY - cTop - pause; wTop = parseFloat(getComputedStyle(words).top) || 0; wH = words.offsetHeight; };
 measure(); new ResizeObserver(measure).observe(document.body);
 const away = new Vector3(), mix = MathUtils.lerp; const PACE = .8;                            // screens per second, going away; it comes into place much faster
 // Whoever flicks fast towards the goodbye would miss it: there, and only there, the page brakes. It takes over at the speed it has and lets it
@@ -387,6 +389,7 @@ function frame(now) {
   // it goes at its own pace: a fast flick does not make it vanish, it follows calmly (never more than .9 of a screen behind)
   const real = Math.min(.25, took), most = (raw > pace && pace < 0 ? 4 : 1) * PACE * real;
   pace = reduce || pace === null ? raw : MathUtils.clamp(pace + MathUtils.clamp((raw - pace) * Math.min(1, real * (pace < 0 ? 12 : 6)), -most, most), raw - .9, raw + .9);
+  const title = hTop + (end - sr) * vh;                                                  // where the title of the contacts is on screen now
   const s = pace, back = MathUtils.smoothstep(s, -1.25, 0), leave = Math.pow(MathUtils.clamp(s / end, 0, 1), 1.4);
   const lens = (ang, dist, ht, ly, ox, oy) => { camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist); look.set(0, ly, 0); camera.lookAt(look); camera.setViewOffset(W, H, ox, oy, W, H); camera.updateMatrixWorld(); };
 
@@ -425,14 +428,15 @@ function frame(now) {
     // the sky turns to the view of the contacts, and the island is put where it has to be
     bx = n ? ox : mix(ox, -.25 * W, back); by = n ? oy : mix(oy, H * .05, back);
     lens(mix(ang, -.1 + Math.sin(t * .22) * .07 + cmx * .12, back), mix(dist, 16, back), mix(ht, 2.8 - cmy * .6, back), mix(ly, 1.2, back), bx, by);
-    const d = isleTall / (at.h * u1), f = Math.max(leave * (n ? .8 : .55), n ? .72 * MathUtils.clamp((at.y + at.h / 2 + 10 - head.getBoundingClientRect().top) / 60, 0, 1) : 0), fog = scene.fog;
+    const d = isleTall / (at.h * u1), f = Math.max(leave * (n ? .8 : .55), n ? .72 * MathUtils.clamp((at.y + at.h / 2 + 10 - title) / 60, 0, 1) : 0), fog = scene.fog;
     away.set((at.x + bx - W / 2) * u1 * d, (H / 2 - at.y - by) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
     isle.position.copy(world.worldToLocal(away)).sub(isleMid);
     fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance, thicker if the title has got there first
     flyMat.uniforms.uFar.value.set(at.x / W * 2 - 1, 1 - at.y / H * 2, at.o); flyMat.uniforms.uAsp.value = W / H;
   } else if (leaving) { leaving = false; isle.position.set(0, 0, 0); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
   window.__isle = at;                                                                    // the fireflies of the page look at it too
-  stepSwarm(dt, at, n, bx, by);
+  const wy = wTop + Math.max(0, -sr) * vh;
+  stepSwarm(dt, at, n, bx, by, (end - s) * vh, title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
   // behind the dark sections only a hint of it comes through: there one frame in four is enough, and the phone keeps its strength for the scrolling
   rests4 = sy > workTop + 260 && sy + vh < cTop - .9 * vh ? (rests4 + 1) % 4 : 0;
   if (!rests4) renderer.render(scene, camera);
@@ -461,7 +465,12 @@ function letter(W, H) {
   const g = new BoxGeometry(W, H, W * .012, 1, 14, 1).translate(0, H / 2, 0), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + (p.getY(i) / H) ** 2 * H * .07);
   g.computeVertexNormals();
-  return new Mesh(g, new MeshStandardMaterial({ map: t, roughness: .95, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22 }));
+  // what has gone past the lip of the slot is inside the box, and is not drawn: otherwise it would come out through the door while it falls
+  const mt = new MeshStandardMaterial({ map: t, roughness: .95, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22 }), cut = { value: -1 };
+  mt.onBeforeCompile = (s) => { s.uniforms.uCut = cut;
+    s.vertexShader = 'varying float vCut;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vCut = position.y;');
+    s.fragmentShader = 'varying float vCut; uniform float uCut;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vCut < uCut) discard;\n  #include <clipping_planes_fragment>'); };
+  const e = new Mesh(g, mt); e.userData.cut = cut; return e;
 }
 function mountProp(cv) {
   const r = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
@@ -513,7 +522,7 @@ function mountProp(cv) {
   // fireflies slipping out of the mailbox slot, a few at a time, rising and fading around it
   let sw = null;
   // the letter waits half out of the slot: it peeks out now and then, comes up under the pointer and drops in with a click
-  let env = null, lift = 0, gone = 0, IN = 0;
+  let env = null, lift = 0, gone = 0, IN = 0; const tap = !matchMedia('(hover:hover) and (pointer:fine)').matches;   // with a finger there is no hover before the click: the letter lifts a little first, then it falls
   const SW = 28, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
   const swV = [], swLife = new Float32Array(SW), swAge = new Float32Array(SW).fill(1e9), swPh = new Float32Array(SW);
   for (let i = 0; i < SW; i++) swV.push(new Vector3());
@@ -563,13 +572,13 @@ function mountProp(cv) {
   hit.addEventListener('pointerleave', () => { hover = 0; drag = null; });
   let from = 0;                                    // a drag turns it, only a real click opens the mail
   hit.addEventListener('pointerdown', (e) => { drag = from = e.clientX; wig = 1; });
-  hit.addEventListener('click', (e) => { if (e.detail && Math.abs(e.clientX - from) > 6) e.preventDefault(); else if (env && !reduce) gone = 3.2; });
+  hit.addEventListener('click', (e) => { if (e.detail && Math.abs(e.clientX - from) > 6) e.preventDefault(); else if (env && !reduce && gone < 2) gone = 3.2; });   // a second tap does not start it again
   addEventListener('pointerup', () => { drag = null; });
   hit.addEventListener('pointermove', (e) => { if (drag != null) { dragX += (e.clientX - drag) * .012; drag = e.clientX; } });
   let lt = performance.now(), tt = 0;
   (function loop(now) {
     requestAnimationFrame(loop);
-    const dt = Math.min(.05, (now - lt) / 1000); lt = now;
+    const real = Math.min(.25, (now - lt) / 1000), dt = Math.min(.05, real); lt = now;
     if (!on || !ready || document.hidden) return;
     if (!reduce) tt += dt;
     const rc = cv.getBoundingClientRect();
@@ -582,9 +591,10 @@ function mountProp(cv) {
     if (aura) { const I = .8 + hv * .7 + Math.sin(tt * 2.3) * .08; auraMat.uniforms.uT.value = haloMat.uniforms.uT.value = tt; auraMat.uniforms.uI.value = I; haloMat.uniforms.uI.value = I; }
     if (env) {
       const u = tt % 5.5, peek = u < 1.1 ? Math.abs(Math.sin(u / 1.1 * Math.PI * 2)) * (1 - u / 1.6) * -IN * .13 : 0;
-      gone = Math.max(0, gone - dt);
+      gone = Math.max(0, gone - real);             // true time: the mail opens when the letter is in, on slow phones too
       lift += ((gone ? IN : hv > .02 ? hv * -IN * .16 : peek) - lift) * Math.min(1, dt * (gone ? 11 : 7));
-      env.position.y = env.userData.y + lift; env.visible = lift > IN * .97;
+      if (gone && tap) { const q = 3.2 - gone; lift = q < .2 ? lift + (-IN * .16 - lift) * Math.min(1, dt * 16) : -IN * .16 + IN * 1.16 * Math.min(1, ((q - .2) / .42) ** 2); }
+      env.position.y = env.userData.y + lift; env.userData.cut.value = IN * .05 - env.position.y; env.visible = lift > IN * .97;
     }
     if (sw) {
       holder.updateMatrixWorld(true);

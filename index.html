@@ -67,8 +67,10 @@ h2{font-size:clamp(46px,6vw,84px);line-height:.95;text-wrap:balance}
 
 /* 3D world, behind everything */
 #world{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;display:block}
-#trail{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-#trail canvas{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;opacity:0;will-change:transform,opacity}   /* fireflies: behind the content, above the 3D world */
+#trail{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;transition:opacity 2s}
+html.loading #trail{opacity:0}
+#trail i{position:absolute;left:0;top:0;will-change:transform}
+#trail canvas{display:block;width:30px;height:30px;margin:-15px 0 0 -15px;opacity:0;will-change:transform,opacity;transition:transform .3s linear}   /* fireflies: behind the content, above the 3D world */
 .no-world #world{background:#07110f url(img/fallback/island-wide.webp) right center/cover no-repeat}   /* no WebGL: a still of the island */
 @media (max-aspect-ratio:4/5){.no-world #world{background-image:url(img/fallback/island-tall.webp);background-position:center 70%}}
 
@@ -566,13 +568,14 @@ const copy=async()=>{if(el.textContent!==mail||!getSelection().isCollapsed)retur
 try{await navigator.clipboard.writeText(mail);el.textContent='Address copied';clearTimeout(t);t=setTimeout(()=>el.textContent=mail,1800)}catch(_){getSelection().selectAllChildren(el)}};
 el.onclick=copy;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();copy()}}}
 // the mailbox: on a computer it opens a new Gmail message with the address already in, on phones the mail app.
-// It also copies the address, for those who use neither. On a computer the letter drops in first
-{const a=document.querySelector('.mbox'),say=a.querySelector('.say'),pc=matchMedia('(hover:hover) and (pointer:fine)').matches;let t;
+// It also copies the address, for those who use neither. The letter drops in first, then the mail opens
+{const a=document.querySelector('.mbox'),say=a.querySelector('.say'),pc=matchMedia('(hover:hover) and (pointer:fine)').matches;let t,go=0,wait=0;
 if(pc){a.href='https://mail.google.com/mail/?view=cm&fs=1&to=alessiocoppola001@gmail.com';a.target='_blank';a.rel='noopener';a.querySelector('.note').textContent='Opens Gmail and copies my address'}
-document.addEventListener('click',e=>{if(e.defaultPrevented||!e.target.closest('.mbox'))return;
+document.addEventListener('click',e=>{if(go||e.defaultPrevented||!e.target.closest('.mbox'))return;if(wait){e.preventDefault();return}
 navigator.clipboard?.writeText('alessiocoppola001@gmail.com').then(()=>{say.textContent='Address copied';a.classList.add('sent');clearTimeout(t);t=setTimeout(()=>{say.textContent='Write to me';a.classList.remove('sent')},4000)}).catch(()=>{});
-if(!pc||e.ctrlKey||e.metaKey||e.shiftKey||!document.documentElement.classList.contains('world-on')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-e.preventDefault();setTimeout(()=>{const w=open(a.href,'_blank');if(w)w.opener=null;else location.href=a.href},480)})}
+if(e.ctrlKey||e.metaKey||e.shiftKey||!document.documentElement.classList.contains('world-on')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+// on phones the link is pressed again when the letter is in: under a second, or the phone no longer takes it for a tap
+e.preventDefault();wait=1;setTimeout(()=>{wait=0;if(!pc){go=1;a.click();go=0;return}const w=open(a.href,'_blank');if(w)w.opener=null;else location.href=a.href},pc?480:850)})}
 
 /* project view: each project has its own address (#name), so it can be linked, and the phone's back button closes it */
 const modal=document.getElementById('modal'),track=document.getElementById('m-track'),thumbs=document.getElementById('m-thumbs'),
@@ -655,44 +658,43 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.parentNode.parentNode.className==='bye')io2.observe(el);else if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=25" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=26" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
-// They drift with the scroll a little, as if hanging in the air in front of the page.
+// Their flight is worked out once, as a loop of about a minute, and handed to the browser as an animation: it owes nothing to the scroll,
+// and it stays smooth even while the page is busy with the 3D
 (function(){
   var cv=document.getElementById('trail'),md=document.querySelector('.modal');
-  if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches){if(cv)cv.remove();return}
-  var W=0,H=0,t=0,lt=0,sy=scrollY;
-  function size(){var w=innerWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<120&&W)return;W=w;H=h}
+  if(!cv||!cv.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){if(cv)cv.remove();return}
+  var W=0,H=0,LOOP=60,STEP=.25,small=false,hid=false;
   function rnd(a,b){return a+Math.random()*(b-a)}
-  // each one different: radius, colour (warm gold, lime, mint, pale yellow), speed, blink rate, depth for the scroll drift
-  var K=[{r:13,c:[255,214,120],v:26,bl:1.6,d:.35},{r:9,c:[170,255,120],v:38,bl:3.4,d:.6},{r:11,c:[150,245,210],v:20,bl:1.1,d:.2},{r:7,c:[240,255,170],v:46,bl:4.6,d:.8},{r:10,c:[200,255,140],v:30,bl:2.3,d:.45}];
-  // each is painted once on its own little canvas, then only moved and dimmed: a full-screen one redrawn at every frame weighed as much as the island
-  var F=K.map(function(k){var e=document.createElement('canvas'),x=e.getContext('2d'),c='rgba('+k.c.join()+',';e.width=e.height=60;
-    if(x){var g=x.createRadialGradient(30,30,0,30,30,k.r*2);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.2,c+'.85)');g.addColorStop(1,c+'0)');x.fillStyle=g;x.fillRect(0,0,60,60)}cv.appendChild(e);
-    return{k:k,e:e,x:0,y:0,vx:0,vy:0,tx:0,ty:0,ph:rnd(0,9),a:0,next:0}});
-  function aim(f){f.tx=rnd(.04,.96)*W;f.ty=rnd(.08,.92)*H;f.next=t+rnd(3,8)}
-  var started=false,hid=false;
-  function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-(lt||now))/1000);lt=now;
-    var off=document.documentElement.classList.contains('loading')||document.hidden||(md&&md.classList.contains('open'));
-    if(off!==hid){hid=off;cv.style.visibility=off?'hidden':''}if(off)return;size();
-    if(!started){started=true;F.forEach(function(f){f.x=rnd(.05,.95)*W;f.y=rnd(.1,.9)*H;aim(f)})}
-    t+=dt;var ds=scrollY-sy;sy=scrollY;
-    var is=window.__isle;if(is&&!is.o)is=0;   // the island while it goes away: around it the air is far, and they are specks
-    F.forEach(function(f){var k=f.k;
-      if(t>f.next||Math.hypot(f.tx-f.x,f.ty-f.y)<20)aim(f);
-      // steer gently towards a wandering target, with a little flutter
-      var dx=f.tx-f.x,dy=f.ty-f.y,dl=Math.hypot(dx,dy)||1;
-      f.vx+=(dx/dl*k.v-f.vx)*Math.min(1,dt*.8);f.vy+=(dy/dl*k.v-f.vy)*Math.min(1,dt*.8);
-      f.x+=(f.vx+Math.sin(t*2.3+f.ph)*k.v*.5)*dt;f.y+=(f.vy+Math.cos(t*1.7+f.ph)*k.v*.5)*dt;
-      f.y-=ds*k.d;f.ty-=ds*k.d;                         // drift with the scroll, nearer ones more
-      if(f.y<-40){f.y+=H+80;f.ty=rnd(.5,.9)*H}if(f.y>H+40){f.y-=H+80;f.ty=rnd(.1,.5)*H}
-      f.a=Math.min(1,f.a+dt*.5);
-      var b=(.55+.45*Math.pow(.5+.5*Math.sin(t*k.bl+f.ph),2))*f.a,z=(is?1-is.o*.8*(1-Math.min(1,Math.hypot(f.x-is.x,f.y-is.y)/(H*.5))):1);
-      f.e.style.transform='translate3d('+f.x.toFixed(1)+'px,'+f.y.toFixed(1)+'px,0) scale('+z.toFixed(3)+')';f.e.style.opacity=b.toFixed(3)});
-  }
-  requestAnimationFrame(frame);
+  // each one different: radius, colour (warm gold, lime, mint, pale yellow), speed, blink rate
+  var K=[{r:13,c:[255,214,120],v:26,bl:1.6},{r:9,c:[170,255,120],v:38,bl:3.4},{r:11,c:[150,245,210],v:20,bl:1.1},{r:7,c:[240,255,170],v:46,bl:4.6},{r:10,c:[200,255,140],v:30,bl:2.3}];
+  var F=K.map(function(k){var i=document.createElement('i'),e=document.createElement('canvas'),x=e.getContext('2d'),c='rgba('+k.c.join()+',',b=[];e.width=e.height=60;
+    if(x){var g=x.createRadialGradient(30,30,0,30,30,k.r*2);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.2,c+'.85)');g.addColorStop(1,c+'0)');x.fillStyle=g;x.fillRect(0,0,60,60)}i.appendChild(e);cv.appendChild(i);
+    for(var n=0;n<=24;n++)b.push({opacity:(.55+.45*Math.pow(.5+.5*Math.sin(n/24*6.2832),2)).toFixed(3)});
+    e.animate(b,{duration:6283.2/k.bl,iterations:Infinity,delay:-rnd(0,9000)});
+    return{k:k,i:i,e:e,p:[],a:null}});
+  // it steers gently towards one point after another, with a little flutter; the end of the loop melts into its beginning
+  function path(k){var x=rnd(.05,.95)*W,y=rnd(.1,.9)*H,vx=0,vy=0,tx=x,ty=y,next=0,ph=rnd(0,9),d=.05,all=[],p=[],n=LOOP/STEP,m=8/STEP;
+    for(var q=0,t=0;all.length<=n+m;q++,t+=d){if(q%Math.round(STEP/d)===0)all.push([x,y]);
+      if(t>=next||Math.hypot(tx-x,ty-y)<20){tx=rnd(.04,.96)*W;ty=rnd(.08,.92)*H;next=t+rnd(3,8)}
+      var dx=tx-x,dy=ty-y,l=Math.hypot(dx,dy)||1;vx+=(dx/l*k.v-vx)*d*.8;vy+=(dy/l*k.v-vy)*d*.8;
+      x+=(vx+Math.sin(t*2.3+ph)*k.v*.5)*d;y+=(vy+Math.cos(t*1.7+ph)*k.v*.5)*d}
+    for(var j=0;j<=n;j++){var a=all[j];if(j<m){var u=j/m,b=all[n+j];u=u*u*(3-2*u);a=[b[0]+(a[0]-b[0])*u,b[1]+(a[1]-b[1])*u]}p.push(a)}
+    p[n]=p[0];return p}
+  function size(){var w=innerWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<120)return;W=w;H=h;
+    F.forEach(function(f){f.p=path(f.k);if(f.a)f.a.cancel();
+      f.a=f.i.animate(f.p.map(function(q){return{transform:'translate3d('+q[0].toFixed(1)+'px,'+q[1].toFixed(1)+'px,0)'}}),{duration:LOOP*1000,iterations:Infinity});if(hid)f.a.pause()})}
+  size();addEventListener('resize',size);
+  // four times a second is enough for the rest: still when nobody sees them, and specks around the island while it goes away, because there the air is far
+  setInterval(function(){
+    var off=document.hidden||!!(md&&md.classList.contains('open'));
+    if(off!==hid){hid=off;cv.style.visibility=off?'hidden':'';F.forEach(function(f){off?f.a.pause():f.a.play()})}
+    var is=window.__isle;if(is&&!is.o)is=0;if(off||!is&&!small)return;small=!!is;
+    F.forEach(function(f){var q=f.p[Math.floor((f.a.currentTime||0)/1000/STEP)%(f.p.length-1)],z=is?1-is.o*.8*(1-Math.min(1,Math.hypot(q[0]-is.x,q[1]-is.y)/(H*.5))):1;f.e.style.transform=z===1?'':'scale('+z.toFixed(3)+')'})
+  },250);
 })();
 </script>
 </body>
