@@ -92,9 +92,9 @@ h1 .w{display:table}
 h1{color:#fff}
 h1:not(.hw){filter:var(--rune) var(--lit)}
 h1 .ch{position:relative;color:transparent}   /* the letter you see is the tinted copy below */
-h1 .ch::before{content:attr(data-c);position:absolute;left:0;top:0;z-index:-1;color:#fff;filter:var(--rune) var(--lit)}
+h1 .ch::before{content:attr(data-c);position:absolute;left:.3em;top:.6em;z-index:-1;color:#fff;filter:var(--rune) var(--lit)}
 /* now and then a charge runs through it, letter by letter (opacity only, so it stays cheap) */
-h1 .zap{position:absolute;left:0;top:0;opacity:0;pointer-events:none}
+h1 .zap{position:absolute;left:.3em;top:.6em;opacity:0;pointer-events:none}
 h1 .zap::before{content:attr(data-c);display:block;color:#eaf6dc;filter:drop-shadow(0 0 .015em #a3d6ab) drop-shadow(0 0 .05em #418955) drop-shadow(0 0 .11em rgba(54,121,73,.6))}
 h1.go .zap{animation:charge 8s linear infinite;animation-delay:calc(var(--i) * 75ms + .1s)}
 h1.far .zap{display:none}   /* out of sight, at rest */
@@ -303,10 +303,11 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 /* titles write themselves in, letter by letter, like a pen */
 .hw .w{white-space:nowrap}
 /* before it is written a letter is clipped to nothing: 100% alone would leave .3em of its glow in sight */
-.hw .ch{display:inline-block;clip-path:inset(-.6em calc(100% + .3em) -.6em -.3em)}
+/* the room around each letter is inside its box, taken back by the margin: Safari draws nothing outside the box it clips */
+.hw .ch{display:inline-block;padding:.6em .3em;margin:-.6em -.3em;clip-path:inset(0 100% 0 0)}
 .hw.go .ch{animation:pen .24s cubic-bezier(.4,.1,.3,1) forwards;animation-delay:calc(var(--i) * 55ms)}
 .bye .hw.go .ch{animation-delay:calc(var(--i) * 20ms)}   /* there is a journey going on: quick to write, long to read */
-@keyframes pen{to{clip-path:inset(-.6em -.3em -.6em -.3em)}}
+@keyframes pen{to{clip-path:inset(0)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.hw .ch{clip-path:none}.hw.go .ch{animation:none}canvas.prop{transform:none}}
 /* ---- loading: the carved runes fill with light, one per real loading phase ---- */
 #loader{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,#10221b,var(--bg) 75%);transition:opacity .8s ease}
@@ -694,7 +695,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     draw(b,w,h,1.25,[[ring(w,h,4,-2.5),300],[line([[x-1,y],[x+1,y+11],[x,y+23]],4,1.5,.06,.02),90],[head(x,y+24,Math.PI/2,11,3,1.4,.75),110]],'left:0;top:0;width:'+w+'px;height:'+h+'px')}
   // measured in the size of the letters, so they follow them on every screen
   function titles(){[].forEach.call(document.querySelectorAll('#work h2,#about h2,#toolkit h2'),function(el,k){
-    var g=document.createRange(),f=parseFloat(getComputedStyle(el).fontSize)/50;g.selectNodeContents(el);var w=g.getBoundingClientRect().width/f;seed=101+k*13;
+    var f=parseFloat(getComputedStyle(el).fontSize)/50,W=el.querySelectorAll('.w'),w=(W[W.length-1].getBoundingClientRect().right-W[0].getBoundingClientRect().left)/f;seed=101+k*13;
     draw(el,w,20,1.3,[[line([[0,7],[w*.33,4],[w*.68,5],[w,2]],3,2.6,.02,.04),200],[line([[w*.99,7],[w*.6,9],[w*.22,12],[w*.12,14]],2,1.8,.02,.05),190]],'left:0;top:calc(100% + .06em);width:'+(w/50).toFixed(3)+'em;height:.4em');
     el.style.setProperty('--from',el.textContent.length*55+120+'ms');if(!still)el.classList.add('wait')})}
   function hint(){var el=document.querySelector('.hint');if(!el)return;seed=55;var w=52,h=30;
