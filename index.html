@@ -30,8 +30,9 @@
 :root{
   /* palette: night green, three creams, one green + its light tint */
   --bg:#070e0c;--bg2:#0d1a16;--line:#1e2f29;
-  --text:#ece7dd;--soft:#cfcac0;--muted:#a9b2a9;--panel:#26322d;--panel-hi:#3a4641;
+  --text:#ece7dd;--soft:#cfcac0;--muted:#a9b2a9;--panel:#26322d;--rune:#b3cfa9;--panel-hi:#3a4641;
   --accent:#3ab877;--accent-lt:#8fdcae;
+  --lit:drop-shadow(0 0 .012em #6fa67a) drop-shadow(0 0 .03em #2f6b42) drop-shadow(0 0 .08em rgba(40,92,57,.38));
   --pen:'Hand Pen','DM Sans',cursive;
   --pad:clamp(20px,4.5vw,64px);
 }
@@ -69,7 +70,7 @@ header{position:sticky;top:0;z-index:50}
 header::before{content:"";position:absolute;inset:0 0 -26px;background:linear-gradient(var(--bg) 66%,rgba(7,14,12,0));pointer-events:none;opacity:0;transition:opacity .3s}
 header.on::before{opacity:1}
 nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
-.brand{font-size:27px;line-height:44px;white-space:nowrap;opacity:0;transition:opacity .3s}   /* the hero already says the name */
+.brand{color:var(--rune);filter:var(--lit);font-size:27px;line-height:44px;white-space:nowrap;opacity:0;transition:opacity .3s}   /* the hero already says the name */
 header.on .brand,.brand:focus-visible{opacity:1}
 nav ul{display:flex;list-style:none;font-size:23px;color:var(--soft);margin-right:-12px}
 nav ul a{display:block;padding:0 12px;line-height:44px}
@@ -80,7 +81,7 @@ nav ul a{display:block;padding:0 12px;line-height:44px}
 h1{font-size:clamp(104px,min(16.5vw,31vh),290px);line-height:.74;max-width:4.6em;margin-left:-.03em}
 h1 .w{display:table}
 /* the name is lit like the loader runes: soft green core, darker green edge, colours from the rune art, kept low so it does not dazzle */
-h1{color:#b3cfa9;--lit:drop-shadow(0 0 .012em #6fa67a) drop-shadow(0 0 .03em #2f6b42) drop-shadow(0 0 .08em rgba(40,92,57,.38))}
+h1{color:var(--rune)}
 h1:not(.hw){filter:var(--lit)}
 h1 .ch{position:relative}
 h1 .ch::before{content:attr(data-c);position:absolute;left:0;top:0;z-index:-1;filter:var(--lit)}
@@ -333,7 +334,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   </nav>
 </header>
 
-<main id="top">
+<main>
   <div class="hero">
     <div class="wrap">
       <div>
