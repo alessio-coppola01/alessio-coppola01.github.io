@@ -360,12 +360,16 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   var H=document.documentElement,gl=false;try{var tc=document.createElement('canvas'),cx=tc.getContext('webgl2')||tc.getContext('webgl');gl=!!cx&&('noModule' in HTMLScriptElement.prototype);var lx=cx&&cx.getExtension('WEBGL_lose_context');if(lx)lx.loseContext()}catch(e){}
   if(!gl)H.classList.add('no-world');
   var L=document.getElementById('loader');if(!L)return;document.documentElement.classList.add('loading');
-  // no scrolling while loading: the page opens at its top (or at the #section in the link) once the loader fades
+  // no scrolling while loading: the page opens at its top (or at the #section in the link) once the loader fades.
+  // The menu leaves no #section in the address, and whoever reloads starts again from the top
   try{history.scrollRestoration='manual'}catch(e){}
   function hold(e){if(H.classList.contains('loading'))e.preventDefault()}
   ['wheel','touchmove'].forEach(function(t){addEventListener(t,hold,{passive:false})});
   addEventListener('keydown',function(e){if(H.classList.contains('loading')&&/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key))e.preventDefault()});
-  function home(){var t=location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();else scrollTo(0,0)}
+  function menu(){return/^#(top|work|about|toolkit|contact)$/.test(location.hash)}   // the works have an address of their own, and keep it
+  function bare(){if(menu())try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}}
+  function home(){var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],t=location.hash&&!(menu()&&n&&n.type==='reload')&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();else scrollTo(0,0);bare()}
+  addEventListener('hashchange',bare);
   var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;   // nothing is stored on the device, so every visit gets the same short loader
   // the page opens when everything in it is ready, not before: nothing pops in while you look around. One rune per real phase:
