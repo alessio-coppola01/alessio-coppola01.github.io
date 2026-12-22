@@ -49,7 +49,7 @@
    light areas are drawn as a dark negative and flipped with a filter, all text is near white (softer text through opacity, green text
    through a tint filter), glows are filters, panels are solid dark */
 @media (prefers-color-scheme:dark){:root{color-scheme:only dark}}
-html{color-scheme:dark;scroll-behavior:smooth;scrollbar-gutter:stable;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scrollbar-gutter:stable;-webkit-tap-highlight-color:transparent}
 body{font:400 17px/1.6 'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 img,video{display:block;max-width:100%}
@@ -173,9 +173,9 @@ canvas.prop{display:block;width:100%;aspect-ratio:1;opacity:0;transform:translat
 canvas.prop.ready{opacity:1;transform:none}
 .bench{overflow:visible}
 canvas.desk{width:112%;margin:-9% -6% -4%}
-.no-world canvas.prop,canvas.prop.fb{opacity:1;transform:none;cursor:auto;background:center/contain no-repeat}   /* no WebGL: stills of the props */
-.no-world canvas.desk,canvas.desk.fb{background-image:url(img/fallback/desk.webp)}
-.no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp?v=2)}
+.no-world canvas.prop:not(.ready),canvas.prop.fb{opacity:1;transform:none;cursor:auto;background:center/contain no-repeat}   /* no WebGL: stills of the props */
+.no-world canvas.desk:not(.ready),canvas.desk.fb{background-image:url(img/fallback/desk.webp)}
+.no-world .mbox canvas.prop:not(.ready),.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp?v=2)}
 
 /* between the skills and the contacts: a goodbye, while the island of the 3D world goes away (world.src.js) */
 .bye{height:calc(var(--s)*215);padding-top:calc(var(--s)*42)}
@@ -340,13 +340,23 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 // Inside other apps (Instagram on iPhone) the window itself changes height every time their bar slides away or back: the page jumped, the island shrank and grew.
 // So on touch screens the heights are taken once, and again only when the phone turns. The 3D goes on a little below the edge, so that nothing is ever uncovered there
 (function(){
+  // the place on the page: which piece is on screen, and how far into it. Put back when the page changes shape: phone turned, stills in place of the 3D
+  var Q=['.hero','#work','#about','#toolkit','.bye','#contact'],T=[],Y=0,hand=0;
+  function tops(){return Q.map(function(q){var e=document.querySelector(q);return e?e.getBoundingClientRect().top+scrollY:0}).concat(document.documentElement.scrollHeight)}
+  function place(H){var m=Y+H*.4,k=0;for(var i=1;i<Q.length;i++)if(T[i]<=m)k=i;return Y<8||!T.length?null:{k:k,f:(m-T[k])/(T[k+1]-T[k]||1)}}
+  function back(p){if(!p)return;var h0=hand;function go(){if(hand!==h0)return;var N=tops();scrollTo({top:N[p.k]+p.f*(N[p.k+1]-N[p.k])-innerHeight*.4,behavior:'instant'})}requestAnimationFrame(go);setTimeout(go,420)}
+  window.__stay=function(f){T=tops();Y=scrollY;var p=place(innerHeight);f();back(p)};
   if(!matchMedia('(pointer:coarse)').matches)return;
   var R=document.documentElement,w,h,L,below,app=/^Apple/.test(navigator.vendor)&&!/Safari\//.test(navigator.userAgent);
   function more(px){window.__below=below=px;R.style.setProperty('--below',px+'px')}
   function take(){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;width:0';R.appendChild(d);
     ['v','s','l'].forEach(function(k){R.style.removeProperty('--'+k);d.style.height='calc(var(--'+k+')*100)';d['_'+k]=L=d.getBoundingClientRect().height});
     ['v','s','l'].forEach(function(k){R.style.setProperty('--'+k,(d['_'+k]/100).toFixed(4)+'px')});R.removeChild(d);w=innerWidth;h=innerHeight;more(app?64:0)}
-  take();addEventListener('resize',function(){if(innerWidth!==w||Math.abs(innerHeight-h)>120||R.classList.contains('loading'))take();else if(innerHeight>L+below)more(Math.ceil(innerHeight-L))})
+  take();
+  addEventListener('scroll',function(){if(Math.abs(innerWidth-w)<60)Y=scrollY},{passive:true});addEventListener('touchstart',function(){hand++},{passive:true});
+  addEventListener('DOMContentLoaded',function(){if(window.ResizeObserver)new ResizeObserver(function(){T=tops()}).observe(document.body)});
+  var late;function turn(){var L0=R.classList.contains('loading');if(Math.abs(innerWidth-w)>59&&!L0)back(place(h));if(innerWidth!==w||Math.abs(innerHeight-h)>120||L0)take();else if(innerHeight>L+below)more(Math.ceil(innerHeight-L))}
+  addEventListener('resize',function(){turn();clearTimeout(late);late=setTimeout(turn,300)});   // looked at again: while it turns the phone gives widths that do not last
 })();
 </script>
 <link rel="preload" href="img/loader/tablet-off.webp" as="image" fetchpriority="high">
@@ -361,14 +371,15 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   if(!gl)H.classList.add('no-world');
   var L=document.getElementById('loader');if(!L)return;document.documentElement.classList.add('loading');
   // no scrolling while loading: the page opens at its top (or at the #section in the link) once the loader fades.
-  // The menu leaves no #section in the address, and whoever reloads starts again from the top
-  try{history.scrollRestoration='manual'}catch(e){}
+  // The menu leaves no #section in the address, and whoever reloads starts again from the top. Whoever comes back from another site finds the place they left
+  var pn=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],old=performance.navigation?performance.navigation.type:0,how=old===1?'reload':old===2?'back_forward':pn?pn.type:'navigate';   // Safari calls a return a plain visit in the new entry, and tells the truth in the old one
+  function mine(v){try{history.scrollRestoration=v}catch(e){}}
+  mine(how==='reload'?'manual':'auto');
   function hold(e){if(H.classList.contains('loading'))e.preventDefault()}
   ['wheel','touchmove'].forEach(function(t){addEventListener(t,hold,{passive:false})});
   addEventListener('keydown',function(e){if(H.classList.contains('loading')&&/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key))e.preventDefault()});
-  function menu(){return/^#(top|work|about|toolkit|contact)$/.test(location.hash)}   // the works have an address of their own, and keep it
-  function bare(){if(menu())try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}}
-  function home(){var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],t=location.hash&&!(menu()&&n&&n.type==='reload')&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();else scrollTo(0,0);bare()}
+  function bare(all){if(all===true||/^#(top|work|about|toolkit|contact)$/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}   // a work has an address of its own, to be shared
+  function home(){var t=how!=='reload'&&location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();else if(how!=='back_forward')scrollTo({top:0,behavior:'instant'});bare(how==='reload');mine('auto')}
   addEventListener('hashchange',bare);
   var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;   // nothing is stored on the device, so every visit gets the same short loader
@@ -725,7 +736,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     el.insertAdjacentHTML('beforeend','<svg class="mat" aria-hidden="true" viewBox="0 0 '+n(w)+' '+n(h)+'" style="'+css+'">'+s+'</svg>')}
   function seen(el,share,delay){if(still)return;el.classList.add('wait');new IntersectionObserver(function(es,io){if(!es[es.length-1].isIntersecting)return;io.disconnect();setTimeout(function(){el.classList.add('go')},delay)},{threshold:share}).observe(el)}
 
-  function button(){var b=document.querySelector('.hero .btn'),w=b.offsetWidth,h=b.offsetHeight,x=w-43,y=h/2-12;seed=77;
+  function button(b,w,h){var x=w-43,y=h/2-12;seed=77;
     draw(b,w,h,1.25,[[ring(w,h,4,-2.5),300],[line([[x-1,y],[x+1,y+11],[x,y+23]],4,1.5,.06,.02),90],[head(x,y+24,Math.PI/2,11,3,1.4,.75),110]],'left:0;top:0;width:'+w+'px;height:'+h+'px')}
   // measured in the size of the letters, so they follow them on every screen
   function titles(){[].forEach.call(document.querySelectorAll('#work h2,#about h2,#toolkit h2'),function(el,k){
@@ -736,7 +747,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     draw(el,w,h,1.25,[[line([[2,h],[w*.42,h*1.02],[w*.68,h*.62],[w*.7,h*.04]],4,2,.07,.03),150],[head(w*.7,h*.02,-Math.PI/2,12,3,1.6,.6),130]],'left:calc(100% + 5px);top:-16px;width:52px;height:30px');seen(el,1,500)}
   // the arrow of the mailbox leaves from the note and ends beside the letter
   var box=document.querySelector('.mbox'),was=0;
-  function arrow(){var w=box.offsetWidth,say=box.querySelector('.say');if(!w||w===was)return;was=w;
+  function arrow(){var w=box.offsetWidth,say=box.querySelector('.say'),k=w+' '+say.offsetHeight;if(!w||k===was)return;was=k;
     var x=say.offsetLeft+say.offsetWidth*.66,y=say.offsetTop-6,Y=Math.min(w*.5,y-36),X=w*(Y<w*.42?.875:.835)+5,W=x+say.offsetWidth*.42;seed=29;
     var P=[[x,y],[W,y-(y-Y)*.38],[W-(W-X)*.22,Y+(y-Y)*.1],[X,Y]];
     draw(box,w,w,1.3,[[line(P,5,Math.min(3.6,w*.013),.07,.03),190],[head(X,Y,Math.PI+.12,Math.max(17,w*.085),4,Math.min(2.8,w*.01),.56),140]],'width:'+w+'px;height:'+w+'px')}
@@ -756,13 +767,22 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     ['#work','#about','#toolkit','.last'].forEach(function(q){io.observe(document.querySelector(q))})}
   function notes(){var p=document.querySelector('.pf'),m=document.querySelector('.mail');keep(p,portrait);seen(p,.55,250);keep(m,address);seen(m,1,1500);
     menu()}
-  function start(){button();titles();hint();arrow();seen(box,.6,700);notes();new ResizeObserver(arrow).observe(box);
+  // phones set to large text make every word bigger: what has one line only (name, menu, address, titles of the skills) is brought back inside the screen
+  function fits(){function cut(L,over){L.forEach(function(e){e.style.fontSize=''});var z=L.map(function(e){return parseFloat(getComputedStyle(e).fontSize)}),k;
+      for(var i=0;i<5&&(k=over())>1.001;i++)L.forEach(function(e,j){z[j]/=k*1.004;e.style.fontSize=z[j].toFixed(2)+'px'})}
+    function wide(e){var r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width}
+    var d=document,h=d.querySelector('h1'),W=[].slice.call(h.querySelectorAll('.w')),N=d.querySelector('nav'),b=N.querySelector('.brand'),u=N.querySelector('ul'),a=d.getElementById('addr'),s=[].slice.call(d.querySelectorAll('.sk h3'));
+    cut([h],function(){return Math.max.apply(0,W.length?W.map(function(e){return e.offsetWidth}):[wide(h)])/(innerWidth-20)});cut([b,u],function(){var c=getComputedStyle(N),v=parseFloat;return(wide(b)+[].reduce.call(u.children,function(x,e){return x+e.offsetWidth},0))/(N.clientWidth-v(c.paddingLeft)-v(c.paddingRight)-v(c.columnGap)-v(getComputedStyle(u).marginRight))});
+    cut([a],function(){return wide(a)/d.querySelector('#contact .in').clientWidth});cut(s,function(){return Math.max.apply(0,s.map(function(e){return e.scrollWidth/e.clientWidth}))})}
+  var wide0=innerWidth;addEventListener('resize',function(){if(innerWidth!==wide0){wide0=innerWidth;fits()}});
+  if(window.ResizeObserver)new ResizeObserver(function(){fits();arrow()}).observe(document.querySelector('.role'));   // the size of the text changed while the page is open
+  function start(){fits();keep(document.querySelector('.hero .btn'),button);titles();hint();arrow();seen(box,.6,700);notes();new ResizeObserver(arrow).observe(box);
     if(still)return;var b=document.querySelector('.hero .btn');b.classList.add('wait');function ready(){setTimeout(function(){b.classList.add('go')},1100)}
     if(window.__revealed)ready();else addEventListener('world-reveal',ready,{once:true})}
   document.fonts&&document.fonts.load?Promise.all([document.fonts.load('25px "Hand Pen"'),document.fonts.load('16px "DM Sans"')]).then(start,start):start();
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=37" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=38" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

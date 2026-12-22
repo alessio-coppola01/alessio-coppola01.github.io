@@ -229,6 +229,12 @@ const pieces = { color: tex('color', SRGBColorSpace), rough: tex('rough'), norma
 // no island at all, even after three tries: its still picture takes the place of the canvas
 let gone = false;
 const failed = () => { gone = true; document.documentElement.classList.add('no-world'); canvas.replaceWith(canvas.cloneNode(false)); dispatchEvent(new Event('world-ready')); };
+// The phone can take the graphics memory away while another app is in front, and not give it back: after two seconds of looking at nothing the still pictures take over
+const watchOver = (cv, out) => { let id = 0;
+  cv.addEventListener('webglcontextlost', () => { let n = 0; clearInterval(id); id = setInterval(() => { if (document.hidden) n = 0; else if (++n > 4) { clearInterval(id); out(); } }, 400); });
+  cv.addEventListener('webglcontextrestored', () => clearInterval(id)); };
+const still = (cv) => { if (!cv.isConnected) return; const c = cv.cloneNode(false); c.classList.remove('ready'); c.classList.add('fb'); c.removeAttribute('style'); cv.replaceWith(c); };
+watchOver(canvas, () => { if (!gone) (window.__stay || ((f) => f()))(() => { failed(); document.querySelectorAll('canvas.prop').forEach(still); }); });
 fetched(loader, 'island-shape.glb', 'shape').then((g) => {
   part('shape', 1);
   const m = g.scene; m.scale.setScalar(5); m.position.y = .5; m.updateMatrixWorld(true);
@@ -393,12 +399,13 @@ addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clie
 // where the contact section sits in the page (measured again whenever the page changes height)
 const contact = document.querySelector('.last');           // where the contacts begin, the pause before them included
 const bye = document.querySelector('.bye'), words = bye.querySelector('.wrap'); let said = -1;
-const bench = document.querySelector('#toolkit canvas.prop'); let bTop = 1e9, bEnd = 0;                 // from where to where the workbench is on the page
+let bTop = 1e9, bEnd = 0;                 // from where to where the workbench is on the page
 let workTop = 1e9, cTop = 1e9, pause = 1, hTop = 0, tEnd = 0, wTop = 0, wH = 0, pTop = 0, pH = 0, pX = 0;            // hTop, pTop: where title and mailbox stand once the contacts are in place
 let pageH = 1e9, view = innerHeight, late = 0;            // late: with the bars of the browser away the screen is taller, and the page ends a little before its last piece is in place
 addEventListener('resize', () => { view = innerHeight; });
 const measure = () => { pageH = document.documentElement.scrollHeight; workTop = document.getElementById('work').getBoundingClientRect().top + scrollY; cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
   hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; tEnd = lines.getBoundingClientRect().bottom + scrollY - cTop - pause; const m = post.getBoundingClientRect(); pX = m.left + m.width / 2; pH = m.height; pTop = m.top + scrollY - cTop - pause; wTop = parseFloat(getComputedStyle(words).top) || 0; wH = words.offsetHeight;
+  const bench = document.querySelector('#toolkit canvas.prop');
   if (bench) { const b = bench.getBoundingClientRect(); bTop = b.top + scrollY; bEnd = Math.min(b.bottom + scrollY - 60, cTop - 1.02 * vh); } };
 measure(); new ResizeObserver(measure).observe(document.body);
 const away = new Vector3(), mix = MathUtils.lerp; const PACE = .8;                            // screens per second, going away; it comes into place much faster
@@ -554,6 +561,7 @@ function mountProp(cv) {
   const rm = new DirectionalLight(0x7fd8ff, 1.2); rm.position.set(4, 2, -4); sc.add(rm);
   const cam = new PerspectiveCamera(30, 1, .01, 50);
   const holder = new Group(); sc.add(holder);
+  watchOver(cv, () => still(cv));
   const hit = cv.closest('.mbox') || cv;           // the mailbox's canvas is larger than the mailbox: only the box itself reacts
   let turn = 0;                                    // beside the text it looks towards it
   let ready = false, on = false, hover = 0, hv = 0, wig = 0, dragX = 0, drag = null, rot = 0;
