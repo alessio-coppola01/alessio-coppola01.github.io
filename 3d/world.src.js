@@ -368,20 +368,20 @@ function pulse(took, where) {
   trial = { was: step, mid }; go(to); calm = proof ? .08 : .25;
 }
 
-let W = 0, H = 0, vh = innerHeight;
+let W = 0, H = 0, F = 0, vh = innerHeight;          // H: the height the picture is framed for; F: all of the canvas, which can go on a little below it (see the top of the page)
 // size to the canvas itself (100lvh): on phones the address bar hiding fires resize events
 // but the canvas keeps its size, so nothing jumps or stretches while scrolling
 let rests4 = 0, fresh = false;                                    // frames skipped while the island is hidden: see the end of frame()
 function resize() {
-  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-  if (w === W && h === H) return;
+  const w = canvas.clientWidth || innerWidth, f = canvas.clientHeight || innerHeight, h = f - (window.__below || 0);
+  if (w === W && h === H && f === F) return;
   if (w !== W) vh = innerHeight;                   // scroll pacing changes only on rotation/real resizes
-  W = w; H = h; dots();
+  W = w; H = h; F = f; dots();
   camera.aspect = W / H; camera.fov = W < H ? 58 : 40; camera.updateProjectionMatrix();
 }
 function dots() {
   const pr = Math.min(devicePixelRatio || 1, narrow() ? 1.5 : 1.75, eco.dots);
-  renderer.setPixelRatio(pr); renderer.setSize(W, H, false); rests4 = 3; fresh = true;
+  renderer.setPixelRatio(pr); renderer.setSize(W, F, false); rests4 = 3; fresh = true;
   glowMat.uniforms.uPix.value = flyMat.uniforms.uPix.value = pr * H / 900;
 }
 resize(); addEventListener('resize', resize);
@@ -395,7 +395,9 @@ const contact = document.querySelector('.last');           // where the contacts
 const bye = document.querySelector('.bye'), words = bye.querySelector('.wrap'); let said = -1;
 const bench = document.querySelector('#toolkit canvas.prop'); let bTop = 1e9, bEnd = 0;                 // from where to where the workbench is on the page
 let workTop = 1e9, cTop = 1e9, pause = 1, hTop = 0, tEnd = 0, wTop = 0, wH = 0, pTop = 0, pH = 0, pX = 0;            // hTop, pTop: where title and mailbox stand once the contacts are in place
-const measure = () => { workTop = document.getElementById('work').getBoundingClientRect().top + scrollY; cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
+let pageH = 1e9, view = innerHeight, late = 0;            // late: with the bars of the browser away the screen is taller, and the page ends a little before its last piece is in place
+addEventListener('resize', () => { view = innerHeight; });
+const measure = () => { pageH = document.documentElement.scrollHeight; workTop = document.getElementById('work').getBoundingClientRect().top + scrollY; cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
   hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; tEnd = lines.getBoundingClientRect().bottom + scrollY - cTop - pause; const m = post.getBoundingClientRect(); pX = m.left + m.width / 2; pH = m.height; pTop = m.top + scrollY - cTop - pause; wTop = parseFloat(getComputedStyle(words).top) || 0; wH = words.offsetHeight;
   if (bench) { const b = bench.getBoundingClientRect(); bTop = b.top + scrollY; bEnd = Math.min(b.bottom + scrollY - 60, cTop - 1.02 * vh); } };
 measure(); new ResizeObserver(measure).observe(document.body);
@@ -456,7 +458,7 @@ function frame(now) {
   pace = reduce || pace === null ? raw : MathUtils.clamp(pace + MathUtils.clamp((raw - pace) * Math.min(1, real * (pace < 0 ? 12 : 6)), -most, most), raw - .9, raw + .9);
   const title = hTop + (end - sr) * vh;                                                  // where the title of the contacts is on screen now
   const s = pace, back = MathUtils.smoothstep(s, -1.25, 0), leave = Math.pow(MathUtils.clamp(s / end, 0, 1), 1.25);   // leave: how far the camera has backed away, 0 → 1
-  const lens = (ang, dist, ht, ly, ox, oy) => { camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist); look.set(0, ly, 0); camera.lookAt(look); camera.setViewOffset(W, H, ox, oy, W, H); camera.updateMatrixWorld(); };
+  const lens = (ang, dist, ht, ly, ox, oy) => { camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist); look.set(0, ly, 0); camera.lookAt(look); camera.setViewOffset(W, H, ox, oy, W, F); camera.updateMatrixWorld(); };
 
   // camera: starts wide on the island, swings round and down as you scroll
   const ang = -.25 + ap * .75 + deep * .5 + cmx * .12;
@@ -474,6 +476,7 @@ function frame(now) {
   if (isleIn >= 0 && isleIn < 1) { isleIn = Math.min(1, isleIn + dt / 1.4); const e = 1 - Math.pow(1 - isleIn, 3); isle.scale.setScalar(.6 + .4 * e); isle.position.y = (1 - e) * -3; }
   glowMat.uniforms.uTime.value = flyMat.uniforms.uTime.value = sky.material.uniforms.uTime.value = t;
 
+  late += (MathUtils.clamp(cTop + pause + view - pageH, 0, .25 * vh) - late) * Math.min(1, dt * 5);
   let at = null, bx = ox, by = oy;
   if (s > -1.25) {
     leaving = true; const u1 = 2 * Math.tan(camera.fov * Math.PI / 360) / H;
@@ -484,7 +487,7 @@ function frame(now) {
     // it does not vanish: it stops far behind the mailbox, small and in the haze. On upright screens it never leaves the axis: it hangs between the words and the ridge of the roof
     const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), ridge = pTop + pH * .13, h1 = n ? Math.max(24, Math.min(pH * .36, ridge - tEnd - 8)) : pH * .36;
     const h = h0 / (1 + (h0 / h1 - 1) * leave), z = (h - h1) / (h0 - h1);
-    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? pX : pX - pH * .45, y1 = (n ? ridge - h1 / 2 : pTop + pH * .27) + Math.min(0, title - hTop);   // where the page goes on a little, it goes with it
+    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? pX : pX - pH * .45, y1 = (n ? ridge - h1 / 2 : pTop + pH * .27) + Math.min(late, title - hTop);   // where the page goes on a little, it goes with it; where it stops a little before, it waits lower
     at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1), x1, y1, h1 };
     // the goodbye comes up with the page and is already being written while it does; it is gone before the title arrives
     const say = MathUtils.smoothstep(s, -.85, -.6) * MathUtils.smoothstep(sr, -.34, -.24) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
@@ -499,7 +502,7 @@ function frame(now) {
     away.set((at.x + bx - W / 2) * u1 * d, (H / 2 - at.y - by) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
     isle.position.copy(world.worldToLocal(away)).sub(isleMid);
     fog.color.copy(night).lerp(haze, leave * back); fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance, thicker if the title has got there first
-    flyMat.uniforms.uFar.value.set(at.x / W * 2 - 1, 1 - at.y / H * 2, at.o); flyMat.uniforms.uAsp.value = W / H;
+    flyMat.uniforms.uFar.value.set(at.x / W * 2 - 1, 1 - at.y / F * 2, at.o); flyMat.uniforms.uAsp.value = W / F;
   } else if (leaving) { leaving = false; isle.position.set(0, 0, 0); scene.fog.color.copy(night); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
   window.__isle = at;                                                                    // the fireflies of the page look at it too
   const wy = wTop + Math.max(0, -sr) * vh;

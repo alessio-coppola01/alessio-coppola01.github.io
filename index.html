@@ -29,6 +29,7 @@
 /* hand-written titles: Hand Pen, subset of Nanum Pen Script (OFL) */
 @font-face{font-family:'Hand Pen';src:url('fonts/hand-pen.woff2') format('woff2');font-display:swap}
 :root{
+  --v:1vh;--s:1vh;--l:1vh;   /* one hundredth of the height of the screen: see the script below */
   /* palette: night green, three creams, one green + its light tint */
   --bg:#070e0c;--bg2:#0d1a16;--line:#1e2f29;
   --text:#ece7dd;--soft:.86;--muted:.7;--panel:#26322d;--panel-hi:#3a4641;
@@ -41,6 +42,7 @@
   --pad:clamp(20px,4.5vw,64px);
   --round:clamp(22px,2vw,28px);   /* corners of the pictures */
 }
+@supports (height:1svh){:root{--s:1svh;--l:1lvh}}
 *{box-sizing:border-box;margin:0;padding:0}
 /* the site is dark by design and looks the same whether the phone is in light or dark mode. Some browsers (Samsung Internet)
    recolour dark pages anyway and cannot be told not to: they darken light backgrounds and dim mid greens and greys. So here
@@ -66,7 +68,7 @@ h2{font-size:clamp(46px,6vw,84px);line-height:.95;text-wrap:balance}
 .C{font-size:1.3em;line-height:0}
 
 /* 3D world, behind everything */
-#world{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;display:block}
+#world{position:fixed;left:0;top:0;width:100vw;height:calc(var(--l)*100 + var(--below,0px));z-index:-1;display:block}
 #trail{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;transition:opacity 2s}
 html.loading #trail{opacity:0}
 #trail canvas{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;opacity:0;will-change:transform,opacity}   /* fireflies: behind the content, above the 3D world */
@@ -84,9 +86,9 @@ nav ul{display:flex;list-style:none;font-size:23px;opacity:var(--soft);margin-ri
 nav ul a{display:block;padding:0 12px;line-height:44px}
 
 /* hero */
-.hero{height:calc(100vh - 68px);height:calc(100svh - 68px);min-height:460px;display:flex;align-items:flex-end}
-.hero .wrap{width:100%;padding-bottom:clamp(36px,8vh,84px)}
-h1{font-size:clamp(104px,min(16.5vw,31vh),290px);line-height:.74;max-width:4.6em;margin-left:-.03em}
+.hero{height:calc(var(--s)*100 - 68px);min-height:460px;display:flex;align-items:flex-end}
+.hero .wrap{width:100%;padding-bottom:clamp(36px,calc(var(--v)*8),84px)}
+h1{font-size:clamp(104px,min(16.5vw,calc(var(--v)*31)),290px);line-height:.74;max-width:4.6em;margin-left:-.03em}
 h1 .w{display:table}
 /* the name is lit like the loader runes: soft green core, darker green edge, colours from the rune art, kept low so it does not dazzle */
 h1{color:#fff}
@@ -99,8 +101,8 @@ h1 .zap::before{content:attr(data-c);display:block;color:#eaf6dc;filter:drop-sha
 h1.go .zap{animation:charge 8s linear infinite;animation-delay:calc(var(--i) * 75ms + .1s)}
 h1.far .zap{display:none}   /* out of sight, at rest */
 @keyframes charge{0%{opacity:0}3%{opacity:1}13%,100%{opacity:0}}
-.role{font-size:clamp(38px,3.4vw,52px);line-height:1;margin-top:clamp(30px,5vh,52px)}
-.hero .btn{margin-top:clamp(20px,3.4vh,34px)}
+.role{font-size:clamp(38px,3.4vw,52px);line-height:1;margin-top:clamp(30px,calc(var(--v)*5),52px)}
+.hero .btn{margin-top:clamp(20px,calc(var(--v)*3.4),34px)}
 .btn,.role{white-space:nowrap}
 .btn{position:relative;display:inline-flex;align-items:center;min-height:52px;padding:0 60px 0 32px;font-size:25px;line-height:1}
 .btn:active{filter:var(--mint)}
@@ -115,7 +117,7 @@ h1.far .zap{display:none}   /* out of sight, at rest */
 .hint{position:absolute;right:56px;top:22px;font:400 22px/1 var(--pen);white-space:nowrap;transition:opacity .3s}
 .hint.wait:not(.go){opacity:0}
 /* the first scroll walks towards the island before the works arrive */
-.approach{height:80vh;height:80svh;pointer-events:none}
+.approach{height:calc(var(--s)*80);pointer-events:none}
 
 /* sections: each tone fades into the next, no hard lines */
 main{overflow-x:clip}
@@ -125,7 +127,7 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 #about,#toolkit{position:relative;z-index:0}
 #about::before{content:"";position:absolute;inset:-60px 0 0;z-index:-1;background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,0.451) 12px,rgba(7,14,12,0.698) 24px,rgba(7,14,12,0.834) 36px,rgba(7,14,12,0.909) 48px,rgba(7,14,12,0.95) 60px,rgba(13,26,22,.95) 260px,rgba(13,26,22,.95) calc(100% - 260px),rgba(7,14,12,0.95) calc(100% - 60px),rgba(7,14,12,0.909) calc(100% - 48px),rgba(7,14,12,0.834) calc(100% - 36px),rgba(7,14,12,0.698) calc(100% - 24px),rgba(7,14,12,0.451) calc(100% - 12px),rgba(7,14,12,0))}
 /* the dark thins out while the skills go by and is gone under the goodbye: one single layer over both sections, so there is no line between them */
-#toolkit::before{content:"";position:absolute;inset:-60px 0 -45svh;z-index:-1;background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,0.451) 12px,rgba(7,14,12,0.698) 24px,rgba(7,14,12,0.834) 36px,rgba(7,14,12,0.909) 48px,rgba(7,14,12,0.95) 60px,rgba(7,14,12,.95) calc(100% - 135svh),rgba(7,14,12,.86) calc(100% - 95svh),rgba(7,14,12,.62) calc(100% - 55svh),rgba(7,14,12,.28) calc(100% - 24svh),rgba(7,14,12,.08) calc(100% - 8svh),rgba(7,14,12,0))}
+#toolkit::before{content:"";position:absolute;inset:-60px 0 calc(var(--s)*-45);z-index:-1;background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,0.451) 12px,rgba(7,14,12,0.698) 24px,rgba(7,14,12,0.834) 36px,rgba(7,14,12,0.909) 48px,rgba(7,14,12,0.95) 60px,rgba(7,14,12,.95) calc(100% - calc(var(--s)*135)),rgba(7,14,12,.86) calc(100% - calc(var(--s)*95)),rgba(7,14,12,.62) calc(100% - calc(var(--s)*55)),rgba(7,14,12,.28) calc(100% - calc(var(--s)*24)),rgba(7,14,12,.08) calc(100% - calc(var(--s)*8)),rgba(7,14,12,0))}
 .no-world #toolkit::before{bottom:0;background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,0.451) 12px,rgba(7,14,12,0.698) 24px,rgba(7,14,12,0.834) 36px,rgba(7,14,12,0.909) 48px,rgba(7,14,12,0.95) 60px,rgba(7,14,12,.95) calc(100% - 70px),rgb(7,14,12) calc(100% - 4px))}
 
 /* works: whole renders, never cropped or written over. Each one takes the width its own proportions ask for (--ar),
@@ -176,20 +178,20 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 .no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp?v=2)}
 
 /* between the skills and the contacts: a goodbye, while the island of the 3D world goes away (world.src.js) */
-.bye{height:215vh;height:215svh;padding-top:42svh}
+.bye{height:calc(var(--s)*215);padding-top:calc(var(--s)*42)}
 html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is slowed down on the goodbye: world.src.js */
-.bye .wrap{position:sticky;top:42svh}
-.bye p{font:400 clamp(23px,min(3.1vw,5.6svh),48px)/1.36 var(--pen);opacity:var(--soft)}
+.bye .wrap{position:sticky;top:calc(var(--s)*42)}
+.bye p{font:400 clamp(23px,min(3.1vw,calc(var(--s)*5.6)),48px)/1.36 var(--pen);opacity:var(--soft)}
 .no-world .bye .wrap{position:static}
-.no-world .bye{height:100svh;background:url(img/fallback/isle.webp) 78% 55%/auto 62svh no-repeat}
+.no-world .bye{height:calc(var(--s)*100);background:url(img/fallback/isle.webp) 78% 55%/auto calc(var(--s)*62) no-repeat}
 /* contact: the text, and the mailbox beside it; on upright phones the mailbox comes after the phrase, with address and links below */
 /* text and mailbox fill a screen of their own; the footer comes after it. On upright phones they share the last screen */
-.last{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
-#contact{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:84px 0 56px}
+.last{position:relative;z-index:1;display:flex;flex-direction:column;min-height:calc(var(--s)*100)}
+#contact{min-height:calc(var(--s)*100);display:flex;align-items:center;padding:84px 0 56px}
 #contact .wrap{width:100%;position:relative}
 #contact .in{max-width:760px}
-#contact h2{font-size:clamp(40px,min(5.2vw,8.4svh),76px)}
-.mbox{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;width:min(30vw,50svh,420px);aspect-ratio:1;min-height:0;border-radius:12px}
+#contact h2{font-size:clamp(40px,min(5.2vw,calc(var(--s)*8.4)),76px)}
+.mbox{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;width:min(30vw,calc(var(--s)*50),420px);aspect-ratio:1;min-height:0;border-radius:12px}
 /* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
 .mbox canvas.prop{width:160%;margin:-30%;pointer-events:none;transform-origin:50% 25%}
 /* a note scribbled beside the mailbox, its arrow pointing at the letter; under it, what happens */
@@ -198,7 +200,7 @@ html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is 
 .mbox.sent .mat{opacity:0}
 .mbox.wait:not(.go) .say{opacity:0}
 .mbox .note{position:absolute;left:50%;top:calc(91% + 10px);transform:translateX(-50%);width:max-content;max-width:calc(100% + 40px);text-align:center;font-size:14px;line-height:1.4;opacity:var(--muted);text-wrap:balance}
-.no-world .last{margin-top:-1px;background:linear-gradient(rgb(7,14,12) 2px,rgba(16,33,28,.97) 60svh)}   /* no WebGL: the still of the island stays out of this screen too */
+.no-world .last{margin-top:-1px;background:linear-gradient(rgb(7,14,12) 2px,rgba(16,33,28,.97) calc(var(--s)*60))}   /* no WebGL: the still of the island stays out of this screen too */
 #contact p{margin-top:22px;font-size:18px;opacity:var(--soft)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:26px}
 /* the address is plain text: a tap copies it, holding or dragging selects it */
@@ -209,7 +211,7 @@ html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is 
 .links svg{height:18px;width:auto}
 .dimmed .links svg,.dimmed .mat{filter:brightness(1.28)}   /* Samsung's dark mode: see world.src.js */
 /* Icons: Font Awesome Free 6.5.2, CC BY 4.0, fontawesome.com */
-footer{padding:clamp(34px,9svh,96px) 0 20px;font-size:15px;background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,.88) 80%)}
+footer{padding:clamp(34px,calc(var(--s)*9),96px) 0 20px;font-size:15px;background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,.88) 80%)}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 24px}
 footer a{display:inline-block;line-height:44px;text-decoration:underline;text-underline-offset:4px}
 
@@ -217,7 +219,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 .modal{position:fixed;inset:0;z-index:200;background:#060b0a;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s}
 .modal.open{visibility:visible;opacity:1;transition:opacity .25s}
 .m-inner{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,29vw,430px)}
-.m-gal{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;background:#000}
+.m-gal{position:sticky;top:0;height:calc(var(--s)*100);display:flex;flex-direction:column;background:#000}
 .m-stage{position:relative;flex:1;min-height:0}
 .m-track{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
 .m-track::-webkit-scrollbar{display:none}
@@ -259,31 +261,31 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 @media (min-width:861px) and (max-width:1080px){#contact .in{max-width:58%}}
 @media (max-width:860px) and (orientation:portrait){
   /* phones: name and role together, then the island, then the button, all on one axis */
-  .hero .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding-top:1.5vh;padding-bottom:26px}
+  .hero .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding-top:calc(var(--v)*1.5);padding-bottom:26px}
   .hero .btn{margin-top:0}
-  h1{font-size:clamp(78px,min(30vw,18.5vh),190px);margin:0 auto}
+  h1{font-size:clamp(78px,min(30vw,calc(var(--v)*18.5)),190px);margin:0 auto}
   h1 .w{margin:0 auto}
-  .role{font-size:clamp(27px,8.4vw,44px);margin-top:clamp(18px,3.2vh,34px)}
+  .role{font-size:clamp(27px,8.4vw,44px);margin-top:clamp(18px,calc(var(--v)*3.2),34px)}
   /* contact: the last screen of the page, text and mailbox in the middle of it. The text stays compact, also in the small windows of Instagram and the like */
   /* after the skills a pause, where the dark slowly opens on the sky: a new section, with no line between the two */
-  .last{--in:calc(100vw - 2*var(--pad));--gap:215svh;min-height:calc(100svh + var(--gap))}
+  .last{--in:calc(100vw - 2*var(--pad));--gap:calc(var(--s)*215);min-height:calc(var(--s)*100 + var(--gap))}
   #contact{flex:1;min-height:0;padding:84px 0 14px}
-  .bye{flex:none;padding-top:62svh;text-align:center}
-  .bye .wrap{top:62svh}
-  .no-world .last{--gap:100svh}
-  .no-world .bye{background-position:50% 19%;background-size:auto 48svh}
+  .bye{flex:none;padding-top:calc(var(--s)*62);text-align:center}
+  .bye .wrap{top:calc(var(--s)*62)}
+  .no-world .last{--gap:calc(var(--s)*100)}
+  .no-world .bye{background-position:50% 19%;background-size:auto calc(var(--s)*48)}
   .bye p{font-size:clamp(23px,calc(var(--in)/13.4),40px);line-height:1.32}
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
-  .mbox{--w:clamp(130px,min(62vw,34svh,100svh - 530px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(1.8svh + var(--w)*.13 + 8px) auto calc(54px - var(--w)*.1 + clamp(8px,2.9svh,34px))}
+  .mbox{--w:clamp(130px,min(62vw,calc(var(--s)*34),calc(var(--s)*100) - 530px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(var(--s)*1.8 + var(--w)*.13 + 8px) auto calc(54px - var(--w)*.1 + clamp(8px,calc(var(--s)*2.9),34px))}
   .mbox .note{max-width:var(--in);font-size:clamp(13px,calc(var(--in)/24),14px)}
-  #contact p{margin-top:clamp(12px,1.9svh,22px);text-wrap:balance;font-size:clamp(15px,calc(var(--in)/28.8),18px)}
-  .mail{margin-top:clamp(8px,1.8svh,24px);gap:4px 14px}
+  #contact p{margin-top:clamp(12px,calc(var(--s)*1.9),22px);text-wrap:balance;font-size:clamp(15px,calc(var(--in)/28.8),18px)}
+  .mail{margin-top:clamp(8px,calc(var(--s)*1.8),24px);gap:4px 14px}
   .mail #addr{font-size:clamp(17px,calc(var(--in)/16.5),27px)}
   
-  .links{margin-top:clamp(2px,1.2svh,18px)}
+  .links{margin-top:clamp(2px,calc(var(--s)*1.2),18px)}
   #contact h2{font-size:min(calc(var(--in)/9.7),60px)}   /* always two lines */
   #contact .in{margin:0 auto;text-align:center}
-  footer{padding:clamp(2px,1.2svh,18px) 0 clamp(8px,1.4svh,18px);font-size:clamp(13px,calc(var(--in)/31.8),15px);background:none}
+  footer{padding:clamp(2px,calc(var(--s)*1.2),18px) 0 clamp(8px,calc(var(--s)*1.4),18px);font-size:clamp(13px,calc(var(--in)/31.8),15px);background:none}
   footer .wrap{gap:0 12px}
   .mail,.links{justify-content:center}
 }
@@ -292,7 +294,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .pf{width:100%;max-width:min(360px,100% - 38px);margin:0 auto}   /* centred; on narrow phones the frame is as wide as the works */
   .m-inner{display:block}
   .m-gal{position:relative;height:auto}
-  .m-stage{flex:none;aspect-ratio:var(--ar);max-height:72svh;width:100%}
+  .m-stage{flex:none;aspect-ratio:var(--ar);max-height:calc(var(--s)*72);width:100%}
   .m-thumbs{justify-content:flex-start;padding:10px var(--pad)}
   .m-body{padding:26px var(--pad) 28px}
   .m-next{padding-top:36px}
@@ -334,6 +336,19 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 @keyframes rbreathe{50%{opacity:.82}}
 @media (prefers-reduced-motion:reduce){#loader .tab{transition:none}#loader .rn{animation:none!important}}
 </style>
+<script>
+// Inside other apps (Instagram on iPhone) the window itself changes height every time their bar slides away or back: the page jumped, the island shrank and grew.
+// So on touch screens the heights are taken once, and again only when the phone turns. The 3D goes on a little below the edge, so that nothing is ever uncovered there
+(function(){
+  if(!matchMedia('(pointer:coarse)').matches)return;
+  var R=document.documentElement,w,h,L,below,app=/^Apple/.test(navigator.vendor)&&!/Safari\//.test(navigator.userAgent);
+  function more(px){window.__below=below=px;R.style.setProperty('--below',px+'px')}
+  function take(){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;width:0';R.appendChild(d);
+    ['v','s','l'].forEach(function(k){R.style.removeProperty('--'+k);d.style.height='calc(var(--'+k+')*100)';d['_'+k]=L=d.getBoundingClientRect().height});
+    ['v','s','l'].forEach(function(k){R.style.setProperty('--'+k,(d['_'+k]/100).toFixed(4)+'px')});R.removeChild(d);w=innerWidth;h=innerHeight;more(app?64:0)}
+  take();addEventListener('resize',function(){if(innerWidth!==w||Math.abs(innerHeight-h)>120||R.classList.contains('loading'))take();else if(innerHeight>L+below)more(Math.ceil(innerHeight-L))})
+})();
+</script>
 <link rel="preload" href="img/loader/tablet-off.webp" as="image" fetchpriority="high">
 </head>
 <body>
@@ -743,7 +758,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   document.fonts&&document.fonts.load?Promise.all([document.fonts.load('25px "Hand Pen"'),document.fonts.load('16px "DM Sans"')]).then(start,start):start();
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=36" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=37" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
