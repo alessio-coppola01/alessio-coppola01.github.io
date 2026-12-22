@@ -74,7 +74,9 @@ let isleIn = -1;                                   // time the island appeared (
 // the island arrives in pieces, one after the other, so each rune of the loading screen is one real piece:
 // shape → colour + roughness → relief (normal map); the textures are applied to the shape as they land
 const part = (k, p) => dispatchEvent(new CustomEvent('world-part', { detail: { k, p } }));
-const SIZE = { shape: 820600, color: 356514, rough: 123274, normal: 1270510, post: 159244, desk: 533444 };   // bytes, used when the server sends no length
+// on phones the island is about 700 pixels wide: the 1K copy of its textures is enough, a fifth less to download and a quarter of the graphics memory
+const PHONE = Math.min(screen.width, screen.height) < 700;
+const SIZE = { shape: 820600, color: PHONE ? 201112 : 356514, rough: PHONE ? 47232 : 123274, normal: PHONE ? 549546 : 1270510, post: 159244, desk: 533444 };   // bytes, used when the server sends no length
 let alive = performance.now();                                  // last time any byte arrived
 const prog = (k) => (e) => { alive = performance.now(); part(k, Math.min(.98, e.loaded / (e.total || SIZE[k]))); };   // the last bit when the piece is really usable
 // phones lose the network for a moment all the time: a file that fails, or a line that goes silent for 7 seconds, is asked for again (three tries)
@@ -143,7 +145,7 @@ async function honest(rd, t, key, bytes) {
 const tex = async (k, space) => {
   let t = null;
   try {
-    const b = await fetched(fileLoader, 'island-' + k + '.webp', k);
+    const b = await fetched(fileLoader, 'island-' + k + (PHONE ? '-1k' : '') + '.webp', k);
     if (await dark) try { t = await numbers(await b.arrayBuffer(), { colorSpace: space || '', wrapS: 1001, wrapT: 1001, channel: 0, anisotropy: 1 }); } catch (e) { /* the usual way */ }
     if (!t) {
       let pic = null;
