@@ -401,3 +401,50 @@ function mountProp(cv) {
   })(lt);
 }
 document.querySelectorAll('canvas.prop').forEach((c) => { try { mountProp(c); } catch (e) { c.classList.add('fb'); } });
+
+/* ---------- pictures in forced dark modes ---------- */
+// Samsung Internet shows every <img> about 30% darker in dark mode, the artworks included, and gives no way to know it. But the same
+// dimming reaches WebGL, so it can be measured: average light of the <img> against the same file decoded as a bitmap (never dimmed).
+// Each picture gets back exactly what was taken. On every other browser one small test finds nothing and it all ends there.
+if (bitmaps) {
+  const gl = renderer.getContext();
+  const light = (src) => {                                      // total light of a picture, read from a small mipmap
+    const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, lv = Math.max(0, Math.floor(Math.log2(Math.max(w, h))) - 3);
+    const mw = Math.max(1, w >> lv), mh = Math.max(1, h >> lv), px = new Uint8Array(mw * mh * 4), tx = gl.createTexture(), fb = gl.createFramebuffer();
+    renderer.state.reset(); gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, lv);
+    gl.readPixels(0, 0, mw, mh, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tx);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); renderer.state.reset();
+    let s = 0; for (let i = 0; i < px.length; i += 4) s += px[i] + px[i + 1] + px[i + 2];
+    return s / (mw * mh);
+  };
+  const known = new Map();                                      // file → light it should have
+  const kept = async (img) => {                                 // share of light left: 1 untouched, .7 dimmed
+    const url = img.currentSrc || img.src;
+    if (!known.has(url)) { const b = await createImageBitmap(await (await fetch(url)).blob(), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }); known.set(url, light(b)); b.close(); }
+    const full = known.get(url); return full < 2 ? 1 : light(img) / full;
+  };
+  let dimmed = false, usual = 1, queue = Promise.resolve();
+  const give = (img) => { queue = queue.then(async () => {
+    if (!dimmed || !img.isConnected || !img.naturalWidth || img.closest('#loader')) return;
+    let k = await kept(img); if (k > .92 || k < .4) return; if (Math.abs(k - usual) < .09) k = usual;
+    img.style.filter = (img.closest('.about') ? 'grayscale(1) ' : '') + `brightness(${(1 / k).toFixed(3)})`; img.dataset.lit = 1;
+  }).catch(() => {}); };
+  const probe = new Image();
+  const check = async () => {
+    try {
+      if (!probe.src) { probe.src = 'alessio.webp'; await probe.decode(); }
+      const was = dimmed; usual = await kept(probe); dimmed = usual < .92;
+      if (dimmed) document.querySelectorAll('img').forEach((i) => { if (i.complete) give(i); });
+      else if (was) document.querySelectorAll('img[data-lit]').forEach((i) => { i.style.filter = ''; delete i.dataset.lit; });
+    } catch (e) { /* leave the pictures as they are */ }
+  };
+  document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') give(e.target); }, true);   // pictures that arrive later
+  addEventListener('world-reveal', () => setTimeout(check, 400), { once: true });
+  if (window.__revealed) check();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(check, 300));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(check, 300); });
+}

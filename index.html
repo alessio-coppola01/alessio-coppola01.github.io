@@ -38,6 +38,7 @@
   --lit:drop-shadow(0 0 .012em #6fa67a) drop-shadow(0 0 .03em #2f6b42) drop-shadow(0 0 .08em rgba(40,92,57,.38));
   --pen:'Hand Pen','DM Sans',cursive;
   --pad:clamp(20px,4.5vw,64px);
+  --round:clamp(22px,2vw,28px);   /* corners of the pictures */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 /* the site is dark by design and looks the same whether the phone is in light or dark mode. Some browsers (Samsung Internet)
@@ -116,7 +117,7 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 #work h2{margin-bottom:clamp(30px,4vw,56px)}
 .works{display:flex;flex-wrap:wrap;gap:clamp(44px,5vw,72px) clamp(20px,2.4vw,34px)}
 .work{flex:var(--ar) 1 calc(var(--ar)*330px);min-width:0;scroll-margin-top:96px}
-.frame{position:relative;display:flex;aspect-ratio:var(--ar);background:#000;border-radius:4px;overflow:hidden}
+.frame{position:relative;display:flex;aspect-ratio:var(--ar);background:#000;border-radius:var(--round);overflow:hidden}
 .pane{position:relative;flex:1;min-width:0}
 .pane img,.pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pane video{opacity:0;transition:opacity .4s}
@@ -127,7 +128,7 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center}
-.about img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:4px;filter:grayscale(1)}
+.about img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--round);filter:grayscale(1)}
 .bio{font-size:clamp(17px,1.35vw,19px);line-height:1.65;opacity:var(--soft);margin-top:30px;max-width:60ch}
 .bio + .bio{margin-top:18px}
 
@@ -138,7 +139,7 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 .soft li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:15px;line-height:1.25}
 .soft img{width:76px;height:76px;margin:-12px}   /* the icon images carry a wide empty margin */
 .skillset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.sk{padding:26px 26px 30px;border-radius:12px;background:var(--bg2)}
+.sk{padding:26px 26px 30px;border-radius:20px;background:var(--bg2)}
 .sk h3{font-size:32px;line-height:1;color:#fff;filter:var(--mint)}
 .sk ul{list-style:none;margin-top:16px;display:grid;gap:9px;font-size:16px;line-height:1.35;opacity:var(--soft)}
 canvas.prop{display:block;width:100%;aspect-ratio:1;opacity:0;transform:translateY(20px);transition:opacity 1s,transform 1s;cursor:grab;touch-action:pan-y}
@@ -185,9 +186,9 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 .m-arrow.prev{left:16px}.m-arrow.next{right:16px}
 .m-arrow[disabled]{visibility:hidden}
 .m-thumbs{display:flex;gap:8px;padding:14px 16px;justify-content:center}
-.m-thumbs button{width:84px;height:60px;border-radius:4px;overflow:hidden;position:relative;opacity:.5;transition:opacity .2s}
+.m-thumbs button{width:84px;height:60px;border-radius:14px;overflow:hidden;position:relative;opacity:.5;transition:opacity .2s}
 .m-thumbs button.on{opacity:1}
-.m-thumbs button.on::after{content:'';position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 0 0 2px #131822;filter:invert(1)}
+.m-thumbs button.on::after{content:'';position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 2px #131822;filter:invert(1)}
 .m-thumbs img{width:100%;height:100%;object-fit:cover}
 .m-thumbs .tag{position:absolute;inset:auto 0 0;padding:2px 0 3px;font-size:13px;line-height:1.2;background:rgba(0,0,0,.72)}
 .m-body{display:flex;flex-direction:column;padding:96px clamp(24px,2.8vw,44px) 32px}
@@ -199,7 +200,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 .m-tools b{display:block;font-weight:500;opacity:var(--muted)}
 .m-next{margin-top:auto;padding-top:48px}
 .m-next a{display:flex;align-items:center;gap:16px;padding:12px 0;font:400 27px/1.05 var(--pen)}
-.m-next img{width:92px;height:68px;object-fit:cover;border-radius:4px;flex:none}
+.m-next img{width:92px;height:68px;object-fit:cover;border-radius:16px;flex:none}
 .m-next small{display:block;font:400 15px/1.4 'DM Sans',system-ui,sans-serif;opacity:var(--muted)}
 .m-close{position:fixed;top:14px;right:18px;width:48px;height:48px;border-radius:12px;background:var(--panel);font-size:28px;line-height:1;z-index:210}
 
@@ -585,7 +586,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=10"></script>
+<script type="module" src="3d/world.min.js?v=11"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
