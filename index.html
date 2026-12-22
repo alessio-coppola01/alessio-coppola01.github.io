@@ -161,13 +161,14 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 /* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
 .mbox canvas.prop{width:160%;margin:-30%;pointer-events:none}
 /* under the mailbox, underlined like the other links */
-.mbox .say{position:absolute;left:50%;top:90%;transform:translateX(-50%);white-space:nowrap;font:400 clamp(23px,2vw,30px)/1.3 var(--pen);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.mbox .tag{position:absolute;left:50%;top:90%;transform:translateX(-50%);width:max-content;max-width:calc(100% + 40px);text-align:center}
+.mbox .say{display:block;white-space:nowrap;font:400 clamp(23px,2vw,30px)/1.3 var(--pen);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.mbox .note{display:block;margin-top:9px;font-size:14px;line-height:1.4;opacity:var(--muted);text-wrap:balance}
 .mbox.sent .say{text-decoration:none}
 .no-world .last{background:rgba(7,14,12,.95)}   /* no WebGL: the still of the island stays out of this screen too */
 #contact p{margin-top:22px;font-size:18px;opacity:var(--soft)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:26px}
 .mail a{font-size:clamp(17px,5.2vw,27px);line-height:44px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
-.mail button{flex:none;width:70px;min-height:44px;padding:0;text-align:center;white-space:nowrap;border-radius:10px;background:var(--panel);font-size:15px}
 .links{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:22px}
 .links a{display:inline-flex;align-items:center;gap:10px;min-height:44px;opacity:var(--soft);font-size:16px}
 .links a[hidden]{display:none}
@@ -215,7 +216,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   nav ul a:hover,.links a:hover,footer a:hover{color:var(--text)}
   .btn:hover{background:#702351}
   .work:hover h3,.m-next a:hover,.mail a:hover{color:var(--accent-lt)}
-  .mail button:hover,.m-close:hover{background:var(--panel-hi)}
+  .m-close:hover{background:var(--panel-hi)}
   .m-arrow:hover{background:var(--panel-hi)}
   .m-thumbs button:hover{opacity:1}
 }
@@ -231,10 +232,11 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   /* contact: the last screen of the page, text and mailbox in the middle of it. The text stays compact, also in the small windows of Instagram and the like */
   .last{--in:calc(100vw - 2*var(--pad));background:rgba(7,14,12,.95)}   /* one background for text and footer: no line between them */
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
-  .mbox{--w:clamp(130px,min(64vw,36svh,100svh - 500px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(1.8svh - var(--w)*.06) auto calc(34px - var(--w)*.1)}
+  .mbox{--w:clamp(130px,min(64vw,36svh,100svh - 500px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(1.8svh - var(--w)*.06) auto calc(64px - var(--w)*.1)}
+  .mbox .tag{max-width:var(--in)}
   #contact p{margin-top:clamp(12px,1.9svh,22px);text-wrap:balance;font-size:clamp(15px,calc(var(--in)/28.8),18px)}
   .mail{margin-top:clamp(8px,1.8svh,24px);gap:4px 14px}
-  .mail a{font-size:clamp(16px,calc((var(--in) - 92px)/14.3),27px)}
+  .mail a{font-size:clamp(17px,calc(var(--in)/16.5),27px)}
   
   .links{margin-top:clamp(2px,1.2svh,18px)}
   #contact h2{font-size:min(calc(var(--in)/9.7),60px)}   /* always two lines */
@@ -424,13 +426,13 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
     <div class="wrap"><div class="in">
       <h2>Have a character, creature or asset in mind?</h2>
       <p>I'm open to studio positions, collaborations and commissions.</p>
-      <div class="mail"><a href="mailto:alessiocoppola001@gmail.com">alessiocoppola001@gmail.com</a><button id="copy" type="button">Copy</button></div>
+      <div class="mail"><a href="mailto:alessiocoppola001@gmail.com">alessiocoppola001@gmail.com</a></div>
       <div class="links">
         <a id="linkedin" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></svg>LinkedIn</a>
         <a href="https://www.artstation.com/vireon_lab" target="_blank" rel="noopener"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M2 377.4l43 74.3A51.35 51.35 0 0 0 90.9 480h285.4l-59.2-102.6zM501.8 350L335.6 59.3A51.38 51.38 0 0 0 290.2 32h-88.4l257.3 447.6 40.7-70.5c1.9-3.2 21-29.7 2-59.1zM275 304.5l-115.5-200L44 304.5z"/></svg>ArtStation</a>
         <a href="https://www.instagram.com/vireon.lab/" target="_blank" rel="noopener"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>Instagram</a>
       </div>
-      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" draggable="false"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" data-turn="-.3" aria-hidden="true"></canvas><span class="say" aria-live="polite">Write to me</span></a>
+      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" draggable="false"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" data-turn="-.3" aria-hidden="true"></canvas><span class="tag"><span class="say" aria-live="polite">Write to me</span><span class="note">Opens your mail app and copies my address</span></span></a>
     </div></div>
   </section>
 <footer role="contentinfo">
@@ -532,14 +534,10 @@ PROJECTS.forEach((p,idx)=>{
 });
 const li=document.getElementById('linkedin');if(LINKEDIN){li.href=LINKEDIN;li.hidden=false}
 const bar=document.getElementById('bar'),workS=document.getElementById('work'),setBar=()=>bar.classList.toggle('on',scrollY>(innerWidth>860?workS.offsetTop-68:20));addEventListener('scroll',setBar,{passive:true});setBar();
-// the button keeps its width whatever it says, so nothing around it moves. Where copying is not allowed, the address gets selected instead
-document.getElementById('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('alessiocoppola001@gmail.com');b.textContent='Copied'}
-catch(_){getSelection().selectAllChildren(document.querySelector('.mail a'));let ok=false;try{ok=document.execCommand('copy')}catch(_){}b.textContent=ok?'Copied':'Selected'}
-clearTimeout(b.t);b.t=setTimeout(()=>b.textContent='Copy',2000)};
 // the mailbox: on a computer it opens a new Gmail message with the address already in, on phones the mail app.
 // It also copies the address, for those who use neither. On a computer the letter drops in first
 {const a=document.querySelector('.mbox'),say=a.querySelector('.say'),pc=matchMedia('(hover:hover) and (pointer:fine)').matches;let t;
-if(pc){a.href='https://mail.google.com/mail/?view=cm&fs=1&to=alessiocoppola001@gmail.com';a.target='_blank';a.rel='noopener'}
+if(pc){a.href='https://mail.google.com/mail/?view=cm&fs=1&to=alessiocoppola001@gmail.com';a.target='_blank';a.rel='noopener';a.querySelector('.note').textContent='Opens Gmail and copies my address'}
 document.addEventListener('click',e=>{if(e.defaultPrevented||!e.target.closest('.mbox'))return;
 navigator.clipboard?.writeText('alessiocoppola001@gmail.com').then(()=>{say.textContent='Address copied';a.classList.add('sent');clearTimeout(t);t=setTimeout(()=>{say.textContent='Write to me';a.classList.remove('sent')},4000)}).catch(()=>{});
 if(!pc||e.ctrlKey||e.metaKey||e.shiftKey||!document.documentElement.classList.contains('world-on')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
