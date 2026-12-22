@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery — Alessio Coppola, 3D Generalist</title>
+<meta name="description" content="All the works of Alessio Coppola, 3D Generalist: characters, creatures, assets and simulations, each with its views and video.">
+<meta name="theme-color" content="#070e0c">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<meta name="author" content="Alessio Coppola">
+<meta property="og:site_name" content="Alessio Coppola Portfolio">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gallery — Alessio Coppola, 3D Generalist">
+<meta property="og:description" content="Characters, creatures, assets and simulations, each with its views and video.">
+<meta property="og:url" content="https://alessio-coppola01.github.io/gallery.html">
+<meta property="og:image" content="https://alessio-coppola01.github.io/og-image.jpg?v=8">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://alessio-coppola01.github.io/gallery.html">
+<link rel="preload" href="fonts/hand-pen.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'DM Sans';src:url('fonts/dm-sans.woff2') format('woff2');font-weight:100 1000;font-display:swap}
+/* hand-written titles: Hand Pen, subset of Nanum Pen Script (OFL) */
+@font-face{font-family:'Hand Pen';src:url('fonts/hand-pen.woff2') format('woff2');font-display:swap}
+/* the same palette and rules as the home page, forced dark modes included (see index.html) */
+:root{
+  --s:1vh;
+  --bg:#070e0c;--text:#ece7dd;--soft:.86;--muted:.7;--panel:#26322d;--panel-hi:#3a4641;--slip:#1b2a24;--accent-lt:#8fdcae;
+  --mint:brightness(.742) sepia(.272) hue-rotate(91.1deg) saturate(3.965);
+  --lit:drop-shadow(0 0 .3em rgba(74,170,110,.75));
+  --pen:'Hand Pen','DM Sans',cursive;
+  --pad:clamp(18px,4.5vw,64px);
+}
+@supports (height:1svh){:root{--s:1svh}}
+*{box-sizing:border-box;margin:0;padding:0}
+@media (prefers-color-scheme:dark){:root{color-scheme:only dark}}
+html{color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-gutter:stable;-webkit-tap-highlight-color:transparent}
+body{font:400 17px/1.6 'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 90% at 50% 0,#12251f,var(--bg) 70%)}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:1320px;margin:0 auto;padding:0 var(--pad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent-lt);outline-offset:4px;border-radius:4px}
+h1,h2,h3{font-family:var(--pen);font-weight:400;letter-spacing:.2px}
+/* Hand Pen draws capital C like a small c: lift it to capital height */
+.C{font-size:1.3em;line-height:0}
+
+/* the way back and the sections: they stay at the top of the screen */
+header{position:sticky;top:0;z-index:50}
+header::before{content:"";position:absolute;inset:0 0 -22px;background:linear-gradient(#0f201a 62%,rgba(15,32,26,0));pointer-events:none;opacity:0;transition:opacity .3s}
+header.on::before{opacity:1}
+nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px 28px;height:84px}
+.back{font:400 27px/44px var(--pen);white-space:nowrap;color:#fff}
+.tabs{display:flex;gap:clamp(18px,2.5vw,34px);overflow-x:auto;scrollbar-width:none;margin:0 -8px;padding:0 8px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font:400 25px/44px var(--pen);color:#fff;opacity:.66;transition:opacity .2s}
+.tabs button:focus-visible{outline-offset:-3px}
+.tabs button[aria-pressed=true]{opacity:1;filter:var(--mint) var(--lit)}
+
+/* one space for each work: name and kind, then its views */
+#rooms{padding-top:6px;padding-bottom:30px;min-height:calc(var(--s)*76);animation:in .45s ease both}
+@keyframes in{from{opacity:0}}
+.room{display:grid;grid-template-columns:clamp(180px,19vw,250px) minmax(0,1fr);gap:clamp(24px,2.6vw,36px);align-items:center;margin-bottom:clamp(46px,5vw,68px);scroll-margin-top:92px}
+.room h2{font-size:clamp(28px,2.6vw,36px);line-height:1.06;text-wrap:balance;color:#fff;filter:var(--mint)}
+.room .kind{margin-top:10px;font-size:15px;line-height:1.4;opacity:var(--muted)}
+.more{display:inline-block;margin-top:14px;padding:9px 20px 12px;min-height:44px;font:400 22px/1 var(--pen);color:#fff;background:var(--slip);border-radius:22px 26px 20px 27px}
+.views{display:flex;gap:12px;height:clamp(236px,24vw,370px)}
+.wide .views{height:clamp(196px,20.5vw,320px)}
+.views button{position:relative;flex:1;min-width:0;border-radius:18px;overflow:hidden;background:#000}
+.views button:focus-visible{border-radius:18px}
+.wide .views button:first-child{flex:1.7}
+.views img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.whole .views img{object-fit:contain}
+.play{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border-radius:50%;background:rgba(5,12,10,.66)}
+.play::after{content:"";position:absolute;left:15px;top:12px;border:7px solid transparent;border-left:11px solid #fff;border-right:0}
+
+footer{padding:20px 0;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 24px}
+footer a{display:inline-block;line-height:44px;text-decoration:underline;text-underline-offset:4px}
+footer a+a{margin-left:18px}
+
+/* one work, close up */
+.modal{position:fixed;inset:0;z-index:200;background:#060b0a;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s}
+.modal.open{visibility:visible;opacity:1;transition:opacity .25s}
+.m-inner{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,29vw,430px)}
+.m-gal{position:sticky;top:0;height:calc(var(--s)*100);display:flex;flex-direction:column;background:#000}
+.m-stage{position:relative;flex:1;min-height:0}
+.m-track{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.m-track::-webkit-scrollbar{display:none}
+.m-track:focus-visible{outline-offset:-4px}
+.m-slide{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
+.m-slide img,.m-slide video{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.m-arrow{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;border-radius:12px;background:rgba(7,14,12,.72);font-size:28px;line-height:1;z-index:3}
+.m-arrow.prev{left:16px}.m-arrow.next{right:16px}
+.m-arrow[disabled]{visibility:hidden}
+.m-thumbs{display:flex;gap:8px;padding:14px 16px;justify-content:center}
+.m-thumbs button{width:84px;height:60px;border-radius:14px;overflow:hidden;position:relative;opacity:.5;transition:opacity .2s}
+.m-thumbs button.on{opacity:1}
+.m-thumbs button.on::after{content:'';position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 2px #131822;filter:invert(1)}
+.m-thumbs img{width:100%;height:100%;object-fit:cover}
+.m-thumbs .tag{position:absolute;inset:auto 0 0;padding:2px 0 3px;font-size:13px;line-height:1.2;background:rgba(0,0,0,.72)}
+.m-body{display:flex;flex-direction:column;padding:96px clamp(24px,2.8vw,44px) 32px}
+.m-body h2{font-size:clamp(44px,4vw,60px);line-height:.95;text-wrap:balance}
+.m-body .kind{margin-top:14px;font-size:15px;opacity:var(--muted)}
+.m-body p{opacity:var(--soft);margin-top:16px;font-size:17px}
+#m-desc{margin-top:14px}
+.m-tools{margin-top:30px;font-size:15px}
+.m-tools b{display:block;font-weight:500;opacity:var(--muted)}
+.m-next{margin-top:auto;padding-top:48px}
+.m-next a{display:flex;align-items:center;gap:16px;padding:12px 0;font:400 27px/1.05 var(--pen)}
+.m-next img{width:92px;height:68px;object-fit:cover;border-radius:16px;flex:none}
+.m-next small{display:block;font:400 15px/1.4 'DM Sans',system-ui,sans-serif;opacity:var(--muted)}
+.m-close{position:fixed;top:14px;right:18px;width:48px;height:48px;border-radius:12px;background:var(--panel);font-size:28px;line-height:1;z-index:210}
+.dimmed .views img,.dimmed .modal img{filter:var(--lift,none)}   /* Samsung's dark mode: see the last script */
+
+@media (hover:hover) and (pointer:fine){
+  .tabs button:hover,.m-thumbs button:hover{opacity:1}
+  .views button:hover img{transform:scale(1.03)}
+  .back:hover,.m-next a:hover{color:var(--accent-lt)}
+  .more:hover,.m-close:hover,.m-arrow:hover{background:var(--panel-hi)}
+}
+@media (max-width:1080px) and (min-width:861px){.tabs{gap:20px}.tabs button{font-size:23px}}
+@media (max-width:860px){
+  .m-inner{display:block}
+  .m-gal{position:relative;height:auto}
+  .m-stage{flex:none;aspect-ratio:var(--ar);max-height:calc(var(--s)*72);width:100%}
+  .m-thumbs{justify-content:flex-start;padding:10px var(--pad)}
+  .m-body{padding:26px var(--pad) 28px}
+  .m-next{padding-top:36px}
+}
+@media (max-width:860px) and (orientation:portrait){
+  /* the way back scrolls off, the sections stay */
+  header{top:-46px}
+  nav{flex-wrap:wrap;height:auto;padding-top:4px;align-content:flex-start;gap:0}
+  .back{width:100%;font-size:25px;line-height:46px}
+  .tabs{width:calc(100% + 16px);gap:min(14px,3.2vw);justify-content:space-between}
+  .tabs button{font-size:min(22px,5.15vw)}
+  #rooms{padding-top:18px}
+  .room{display:block;margin-bottom:50px;scroll-margin-top:70px}
+  .room .txt{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+  .room h2{font-size:29px}
+  .room .kind{margin-top:5px;font-size:14px}
+  .more{grid-area:1/2/3/3;align-self:end;margin:0;font-size:20px;padding:10px 17px 12px}
+  .views,.wide .views{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:auto;margin-top:14px}
+  .views button{height:min(52vw,calc(var(--s)*40))}
+  .views button:first-child{grid-column:1/3;height:min(80vw,calc(var(--s)*56))}
+  .whole .views button:first-child{height:min(94vw,calc(var(--s)*58))}
+  .wide .views button{height:31vw}
+  .wide .views button:first-child{height:52vw}
+}
+@media (max-width:620px) and (orientation:portrait){footer .wrap{justify-content:center;text-align:center}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header id="bar">
+  <nav class="wrap" aria-label="Gallery">
+    <a class="back" id="back" href="./#work">← Alessio <span class="C">C</span>oppola</a>
+    <div class="tabs" id="tabs" role="group" aria-label="Sections"></div>
+  </nav>
+</header>
+
+<main class="wrap" id="rooms">
+  <h1 class="sr">Gallery: the works of Alessio Coppola</h1>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Alessio Coppola. All portfolio works are my own.</span><span><a href="./#contact">Contact</a><a href="privacy.html">Privacy and credits</a></span></div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <button class="m-close" id="m-close" aria-label="Close">×</button>
+  <div class="m-inner">
+    <div class="m-gal">
+      <div class="m-stage" id="m-stage">
+        <button class="m-arrow prev" id="m-prev" aria-label="Previous">‹</button>
+        <div class="m-track" id="m-track" tabindex="0" role="group" aria-label="Views of this work"></div>
+        <button class="m-arrow next" id="m-next" aria-label="Next">›</button>
+      </div>
+      <div class="m-thumbs" id="m-thumbs"></div>
+    </div>
+    <div class="m-body">
+      <h2 id="m-title"></h2>
+      <div class="kind" id="m-meta"></div>
+      <div id="m-desc"></div>
+      <div class="m-tools"><b>Made with</b><span id="m-tools"></span></div>
+      <div class="m-next" id="m-nextp"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== EDIT HERE: your projects ====== */
+const GOATCOUNTER = "alecop";
+const TOOLS = ["ZBrush","Maya","Substance Painter","Substance 3D Stager"];
+// the sections, in this order. One appears in the menu as soon as a work says it belongs there
+const SECTIONS = ["Environments","Characters","Creatures","Assets","Simulation"];
+// ar = proportions of the pictures (width/height) · cover = the first and largest view
+const PROJECTS = [
+  {
+    id:"vorkthaal", title:"Vor'Kthaal", section:"Creatures", kind:"Creature · 2025",
+    ar:16/9, cover:"vorkthaal-side.webp", video:"vorkthaal-loop.mp4",
+    images:["vorkthaal-side.webp","vorkthaal-front.webp","vorkthaal-side2.webp"],
+    tools:TOOLS,
+    desc:["Deep beneath a forgotten world, where the ground pulses and the air burns with venom, Vor'Kthaal crawls in silence.",
+          "Once humanoid, it was corrupted by the core of an ancient meteorite carrying a cosmic plague known as The Crimson Oblivion. What remains is a hybrid of grotesque muscle and a bloated, rotting shell — and a face that still clings to a memory of sentience."]
+  },
+  {
+    id:"skeleton", title:"Human Skeleton", section:"Characters", kind:"Anatomy study",
+    ar:4/5, whole:true, cover:"skeleton-front.webp", video:"skeleton-loop.mp4",
+    images:["skeleton-front.webp","skeleton-left.webp","skeleton-right.webp"],
+    tools:TOOLS,
+    desc:["A complete human skeleton sculpted bone by bone as an anatomy study.",
+          "Understanding the structure underneath helps characters and creatures move and read believably."]
+  },
+  {
+    id:"musclesim", title:"Muscle & Skin Simulation", section:"Simulation", kind:"Simulation · 2026, in progress",
+    ar:862/900, cover:"musclesim-muscles.webp", video:"musclesim-full.mp4", videoAr:1.25,
+    images:["musclesim-skeleton.webp","musclesim-muscles.webp","musclesim-skin.webp"],
+    tools:["ZBrush","Houdini"],
+    desc:["An anatomy-based character built in layers — skeleton, muscles and skin — and driven by a muscle and skin simulation in Houdini on top of an animation cycle.",
+          "The goal is believable deformation: muscles that bulge, slide and jiggle under the skin as the body moves."]
+  },
+  {
+    id:"barrel", title:"Stylized Wooden Barrel", section:"Assets", kind:"Game-ready asset",
+    ar:3/4, cover:"barrel-left.webp", video:"barrel-loop.mp4",
+    images:["barrel-left.webp","barrel-front.webp","barrel-right.webp"],
+    tools:TOOLS,
+    desc:["A stylized, game-ready prop: hand-sculpted wood planks with worn edges, forged iron bands and a small metal tap.",
+          "Textured in Substance Painter with a painterly PBR look designed to sit in a fantasy tavern or dungeon environment."]
+  },
+  {
+    id:"eldrak", title:"Eldrak, the Silent One", section:"Characters", kind:"Character · 2025",
+    ar:16/9, cover:"eldrak-front.webp", video:"eldrak-loop.mp4",
+    images:["eldrak-front.webp","eldrak-side.webp","eldrak-side2.webp"],
+    tools:TOOLS,
+    desc:["The youngest of the Urdhal, large-eared guardians of Elarion — a hidden civilization that kept the balance between nature and magic.",
+          "When the Empire of Men destroyed his people, the ancient forest sheltered him and gave him one last mission: to preserve what remains. He does not speak. He does not sleep. He protects."]
+  }
+];
+/* ====================================== */
+
+const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pen=t=>t.replace(/&/g,'&amp;').replace(/C/g,'<span class="C">C</span>');   // for everything written by hand
+
+/* the rooms */
+const rooms=$('rooms'),tabs=$('tabs'),bar=$('bar');
+PROJECTS.forEach((p,i)=>{
+  const el=document.createElement('section');el.className='room'+(p.ar>1.3?' wide':'')+(p.whole?' whole':'');el.id=p.id;el.setAttribute('aria-label',p.title);
+  const views=[p.cover,...p.images.filter(s=>s!==p.cover)];
+  el.innerHTML=`<div class="txt"><h2>${pen(p.title)}</h2><div class="kind">${p.kind}</div><button class="more" aria-label="Read more about ${p.title}">read more</button></div><div class="views">`+
+    views.map((s,k)=>`<button aria-label="${p.title}, ${!k&&p.video?'play the video':'view '+(k+1)}"><img src="${s}" alt="" ${i?'loading="lazy"':''} decoding="async" draggable="false">${!k&&p.video?'<span class="play"></span>':''}</button>`).join('')+'</div>';
+  // the first view opens the video, the others open as they are
+  el.querySelectorAll('.views button').forEach((b,k)=>b.onclick=()=>openModal(i,!k&&p.video?0:p.images.indexOf(views[k])+(p.video?1:0),b));
+  el.querySelector('.more').onclick=e=>openModal(i,0,e.currentTarget);
+  rooms.appendChild(el)});
+
+/* the sections: each has an address of its own (gallery.html#creatures), and so has each work (gallery.html#skeleton) */
+const used=SECTIONS.filter(s=>PROJECTS.some(p=>p.section===s)),names=['All',...used];
+tabs.innerHTML=names.map(n=>`<button aria-pressed="false">${pen(n)}</button>`).join('');
+function choose(n,by){
+  [...tabs.children].forEach((b,k)=>{const on=names[k]===n;b.setAttribute('aria-pressed',on);if(on&&by)b.scrollIntoView({inline:'nearest',block:'nearest'})});
+  PROJECTS.forEach(p=>$(p.id).hidden=n!=='All'&&p.section!==n);
+  if(by){history.replaceState(history.state,'',location.pathname+location.search+(n==='All'?'':'#'+n.toLowerCase()));scrollTo({top:0,behavior:'instant'});
+    if(!calm)rooms.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease'})}}
+[...tabs.children].forEach((b,k)=>b.onclick=()=>choose(names[k],true));
+const setBar=()=>bar.classList.toggle('on',scrollY>8);addEventListener('scroll',setBar,{passive:true});
+
+/* the way back: to the same place on the home page, if that is where they came from */
+const from=(()=>{try{const u=new URL(document.referrer);return u.origin===location.origin&&/\/(index\.html)?$/.test(u.pathname)}catch(e){return false}})()&&history.length>1;
+if(from){$('back').textContent='← Back';$('back').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();history.back()}}
+
+/* one work, close up. The phone's back button closes it */
+const modal=$('modal'),track=$('m-track'),thumbs=$('m-thumbs'),prevB=$('m-prev'),nextB=$('m-next'),behind=[bar,rooms,document.querySelector('footer')];
+let lastFocus=null,cur=0,count=0,io=null;
+const isOpen=()=>modal.classList.contains('open');
+function go(k){k=Math.max(0,Math.min(count-1,k));track.scrollTo({left:k*track.clientWidth,behavior:calm?'auto':'smooth'})}
+function setCur(k){cur=k;prevB.disabled=k===0;nextB.disabled=k===count-1;
+  thumbs.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-current',i===k)});
+  [...track.children].forEach((sl,i)=>{const v=sl.querySelector('video');if(v){if(i===k&&!calm)v.play().catch(()=>{});else v.pause()}});}
+function openModal(i,at,by){
+  const p=PROJECTS[i],n=(i+1)%PROJECTS.length,q=PROJECTS[n];
+  if(by){lastFocus=by;history.pushState({p:p.id},'','#'+p.id)}else if(isOpen())history.replaceState({p:p.id},'','#'+p.id);
+  const items=[];
+  if(p.video)items.push({v:1,src:p.video,thumb:p.cover});
+  p.images.forEach(s=>items.push({src:s,thumb:s}));
+  count=items.length;at=Math.min(at||0,count-1);$('m-stage').style.setProperty('--ar',p.videoAr||p.ar);
+  track.innerHTML=items.map((it,k)=>`<div class="m-slide">${it.v?`<video src="${it.src}" muted loop playsinline controls preload="${at?'metadata':'auto'}" aria-label="${p.title}, video"></video>`:`<img src="${it.src}" alt="${p.title}, view ${k}">`}</div>`).join('');
+  thumbs.innerHTML='';
+  items.forEach((it,k)=>{const b=document.createElement('button');b.setAttribute('aria-label',it.v?'Video':'View '+k);
+    b.innerHTML=`<img src="${it.thumb}" alt="">${it.v?'<span class="tag">Video</span>':''}`;b.onclick=()=>go(k);thumbs.appendChild(b)});
+  if(io)io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)setCur([...track.children].indexOf(e.target))}),{root:track,threshold:[.6]});
+  $('m-title').innerHTML=pen(p.title);
+  $('m-meta').textContent=p.kind;
+  $('m-desc').innerHTML=p.desc.map(t=>`<p>${t}</p>`).join('');
+  $('m-tools').textContent=p.tools.join(', ');
+  const nx=$('m-nextp');nx.innerHTML=`<a href="#${q.id}"><img src="${q.cover}" alt=""><span><small>Next project</small>${pen(q.title)}</span></a>`;
+  nx.firstChild.onclick=e=>{e.preventDefault();openModal(n,0)};
+  modal.classList.add('open');modal.scrollTop=0;document.body.style.overflow='hidden';behind.forEach(x=>x.inert=true);
+  track.style.scrollBehavior='auto';track.scrollLeft=at*track.clientWidth;track.style.scrollBehavior='';setCur(at);[...track.children].forEach(c=>io.observe(c));$('m-close').focus({preventScroll:true});
+}
+function shut(){if(!isOpen())return;modal.classList.remove('open');if(io)io.disconnect();track.innerHTML='';document.body.style.overflow='';behind.forEach(x=>x.inert=false);
+  if(lastFocus)lastFocus.focus({preventScroll:true})}
+const closeModal=()=>history.back();
+addEventListener('popstate',e=>{const i=e.state&&e.state.p?PROJECTS.findIndex(p=>p.id===e.state.p):-1;if(i>=0)openModal(i,0);else shut()});
+prevB.onclick=()=>go(cur-1);nextB.onclick=()=>go(cur+1);
+$('m-close').onclick=closeModal;
+document.addEventListener('keydown',e=>{if(!isOpen()||e.target.tagName==='VIDEO')return;
+  if(e.key==='Escape')closeModal();else if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+
+/* where to start: at the work or the section in the address; whoever reloads starts again from the top; whoever comes back finds the place they left */
+{const pn=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],old=performance.navigation?performance.navigation.type:0,how=old===1?'reload':old===2?'back_forward':pn?pn.type:'navigate';
+  const tag=location.hash.slice(1).toLowerCase(),sec=used.find(s=>s.toLowerCase()===tag),work=PROJECTS.findIndex(p=>p.id===tag);
+  if(how==='reload'){const was=history.state&&history.state.p;try{history.scrollRestoration='manual'}catch(e){}
+    choose('All');scrollTo(0,0);addEventListener('load',()=>setTimeout(()=>{scrollTo(0,0);const auto=()=>{try{history.scrollRestoration='auto'}catch(e){}};
+      if(!was){history.replaceState(null,'',location.pathname+location.search);return auto()}
+      // a work was open: its step in the history goes away too, and the browser must not put back the place that step remembers
+      const up=()=>scrollTo({top:0,behavior:'instant'});addEventListener('popstate',()=>{up();requestAnimationFrame(up);setTimeout(()=>{up();auto()},60)},{once:true});history.back()},0))}
+  else{choose(sec||'All');
+    if(work>0&&how!=='back_forward'){const go=()=>{if(scrollY===y||!y){$(tag).scrollIntoView({block:'start',behavior:'instant'});y=scrollY}};let y=0;go();document.fonts&&document.fonts.ready.then(go)}}
+  setBar()}
+addEventListener('hashchange',()=>{if(isOpen()||(history.state&&history.state.p))return;const t=location.hash.slice(1).toLowerCase(),s=used.find(s=>s.toLowerCase()===t);if(s)choose(s);else if(PROJECTS.some(p=>p.id===t)){choose('All');$(t).scrollIntoView({behavior:'instant'})}});
+
+/* analytics (GoatCounter) */
+if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
+</script>
+<script>
+// Samsung's forced dark mode shows every picture about 30% darker. As on the home page, each one is read back through the GPU, compared with
+// the light its file really has, and gets back exactly what was taken. Everywhere else it ends at the first test, on the portrait
+(function(){
+  if(!/Android/.test(navigator.userAgent))return;
+  var FULL={"vorkthaal-side.webp":49.34,"vorkthaal-front.webp":52.06,"vorkthaal-side2.webp":54.28,"skeleton-front.webp":27.4,"skeleton-left.webp":24.99,"skeleton-right.webp":23.6,"musclesim-muscles.webp":177.84,"musclesim-skeleton.webp":177.63,"musclesim-skin.webp":181.65,"barrel-left.webp":70.13,"barrel-front.webp":72.53,"barrel-right.webp":67.31,"eldrak-front.webp":80.53,"eldrak-side.webp":75.38,"eldrak-side2.webp":80.16},root=document.documentElement,css=document.createElement('style');document.head.append(css);
+  function get(s){var i=new Image();i.src=s;return i.decode().then(function(){return i})}
+  function eye(){var c=document.createElement('canvas'),g=c.getContext('webgl2');if(!g)return null;
+    return{end:function(){var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()},light:function(im){var w=im.naturalWidth,h=im.naturalHeight,l=Math.max(0,Math.floor(Math.log2(Math.max(w,h)))-3),W=Math.max(1,w>>l),H=Math.max(1,h>>l),px=new Uint8Array(W*H*4),t=g.createTexture(),f=g.createFramebuffer(),s=0;
+      g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);g.generateMipmap(g.TEXTURE_2D);
+      g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,l);g.readPixels(0,0,W,H,g.RGBA,g.UNSIGNED_BYTE,px);g.deleteFramebuffer(f);g.deleteTexture(t);
+      for(var i=0;i<px.length;i+=4)s+=px[i]+px[i+1]+px[i+2];return s/(W*H)}}}
+  var busy=false;
+  async function check(){if(busy)return;busy=true;var e=null;try{e=eye();if(!e)return;
+    var usual=e.light(await get('alessio.webp'))/231.3,on=usual<.92&&usual>.4,out='';root.classList.toggle('dimmed',on);css.textContent='';if(!on)return;
+    root.style.setProperty('--lift','brightness('+(1/usual).toFixed(3)+')');
+    for(var s of new Set(PROJECTS.flatMap(function(p){return[p.cover].concat(p.images)}))){var k=usual;try{if(FULL[s]>=2)k=e.light(await get(s))/FULL[s];if(Math.abs(k-usual)<.09)k=usual}catch(x){k=usual}
+      out+='.dimmed .views img[src="'+s+'"],.dimmed .modal img[src="'+s+'"]{filter:'+(k>.92||k<.4?'none':'brightness('+(1/k).toFixed(3)+')')+'}';css.textContent=out}
+    }catch(x){}finally{if(e)e.end();busy=false}}
+  check();function again(){setTimeout(check,300)}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);document.addEventListener('visibilitychange',function(){if(!document.hidden)again()});
+})();
+</script>
+</body>
+</html>

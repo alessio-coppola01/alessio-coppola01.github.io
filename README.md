@@ -5,6 +5,8 @@ I'm a 3D Generalist who grew up with video games and loves bringing imagined cha
 
 **🌐 Live site: [alessio-coppola01.github.io](https://alessio-coppola01.github.io)**
 
+**🗿 Gallery: [all the works, by section](https://alessio-coppola01.github.io/gallery.html)**
+
 ## Toolkit
 
 ZBrush · Maya · Substance 3D Painter · Substance 3D Stager · Photoshop · Houdini · Blender · Unreal Engine 5

@@ -204,18 +204,14 @@ if (bitmaps) {
       if (Math.abs(k - usual) < .09) k = usual;                  // very dark pictures measure a little low
     } catch (e) { /* keep the usual one */ }
     const b = k > .92 || k < .4 ? '' : `brightness(${(1 / k).toFixed(3)})`, at = `img[src="${src}"]`;
-    rules.set(src, `${at},.modal ${at}{filter:${b || 'none'}}.about ${at}{filter:grayscale(1) ${b}}`);
+    rules.set(src, `${at}{filter:${b || 'none'}}.about ${at}{filter:grayscale(1) ${b}}`);
   };
-  const write = (usual) => { lift.textContent = `.modal img{filter:brightness(${(1 / usual).toFixed(3)})}` + [...rules.values()].join(''); };
+  const write = () => { lift.textContent = [...rules.values()].join(''); };
   let probe = null;
   const measure = async () => { try { probe = probe || await get('alessio.webp'); const k = light(probe) / PORTRAIT; return k < .92 && k > .4 ? k : 1; } catch (e) { return 1; } };
   const check = async (first) => {
     const usual = await first, on = usual < 1; root.classList.toggle('dimmed', on); lift.disabled = !on; if (!on) return;
-    write(usual);
-    await Promise.all([...document.querySelectorAll('main img')].map((i) => right(i.getAttribute('src'), usual))); write(usual);
-    // the other views of each project, seen only when it is opened: right after, without keeping anyone waiting
-    const more = typeof PROJECTS === 'undefined' ? [] : PROJECTS.flatMap((p) => [p.cover, ...p.images]);
-    (async () => { for (const s of more) await right(s, usual); write(usual); })();
+    await Promise.all([...document.querySelectorAll('main img')].map((i) => right(i.getAttribute('src'), usual))); write();
   };
   const k = measure(); dark = k.then((v) => v < 1); lit = check(k).catch(() => {});
   // dark mode switched on or off while the page is open
@@ -348,13 +344,13 @@ let watch = !reduce && matchMedia('(pointer:coarse)').matches, step = 0, low = 2
 // The first judgement is made behind the loading screen, when every piece is in and the phone has nothing else to do: the site opens already at the right weight.
 // After that it keeps an ear out, because a phone can slow down later too
 let proof = 0;                                     // seconds left for it
-const sheet = document.getElementById('modal'), judged = () => { proof = 0; if (isleIn < 0) isle.scale.setScalar(.001); stage('tried'); };
+const judged = () => { proof = 0; if (isleIn < 0) isle.scale.setScalar(.001); stage('tried'); };
 addEventListener('world-try', () => { if (gone || !watch || window.__revealed) return stage('tried'); proof = 1.5; calm = .05; place = 9; isle.scale.setScalar(1); });
 function pulse(took, where) {
   if (!watch || !(window.__revealed || proof)) return;
   const go = (n) => { step = n; eco.dots = STEPS[n]; dots(); }, again = (s) => { times = []; sum = 0; calm = s; };
   if (proof) { if (window.__revealed || (proof -= took) <= 0) { if (trial) { go(trial.was); trial = null; } return judged(); } if (took > .25) return; where = 9; }
-  else if (took > .25 || sheet.classList.contains('open')) where = 0;                   // the phone was doing something else
+  else if (took > .25) where = 0;                   // the phone was doing something else
   if (where !== place || !where) {                                                      // another scene weighs differently: start again there
     if (trial) { go(trial.was); trial = null; if (place !== 9 && ++lost > 5) watch = false; }
     again(place === 9 ? 1.5 : .4); place = where; return; }
@@ -424,7 +420,7 @@ addEventListener('click', () => { push = -1e9; if (brake) free(true); }, true); 
 function run(now, y, at) {
   const v = Math.abs(force), way = Math.sign(force); if (!short || finger || now - flung > 160 || v < 2.7) return;      // gentler flicks stop within a screen by themselves
   let to = MathUtils.clamp(y + way * FAR * vh, 0, pageH - innerHeight); if (armed && way > 0 && to > cTop - .25 * vh) { to = cTop; rests++; }
-  const d = to - y; flung = -1e9; if (d * way < .12 * vh || (window.visualViewport && visualViewport.scale > 1.05) || document.querySelector('.modal.open')) return;
+  const d = to - y; flung = -1e9; if (d * way < .12 * vh || (window.visualViewport && visualViewport.scale > 1.05)) return;
   brake = { t0: now, from: y, d, ms: MathUtils.clamp(4000 * Math.abs(d) / (v * vh), 550, 1150), set: y, lost: 0, n: 4 }; html.classList.add('hold');
 }
 function braking(now, dt) {

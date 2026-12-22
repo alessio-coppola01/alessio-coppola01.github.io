@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if(/^#(vorkthaal|skeleton|musclesim|barrel|eldrak)$/.test(location.hash))location.replace('gallery.html'+location.hash)</script>
 <meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alessio Coppola — 3D Generalist</title>
@@ -114,8 +115,6 @@ h1.far .zap{display:none}   /* out of sight, at rest */
 .go .mat path{animation:draw var(--t) cubic-bezier(.45,.1,.4,1) both;animation-delay:calc(var(--from,0ms) + var(--d))}
 @keyframes draw{from{stroke-dashoffset:1.02;opacity:0}4%{opacity:var(--o)}to{stroke-dashoffset:0;opacity:var(--o)}}
 #work h2,#about h2,#toolkit h2{position:relative}
-.hint{position:absolute;right:56px;top:22px;font:400 22px/1 var(--pen);white-space:nowrap;transition:opacity .3s}
-.hint.wait:not(.go){opacity:0}
 /* the first scroll walks towards the island before the works arrive */
 .approach{height:calc(var(--s)*80);pointer-events:none}
 
@@ -130,20 +129,16 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 #toolkit::before{content:"";position:absolute;inset:-60px 0 calc(var(--s)*-45);z-index:-1;background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,0.451) 12px,rgba(7,14,12,0.698) 24px,rgba(7,14,12,0.834) 36px,rgba(7,14,12,0.909) 48px,rgba(7,14,12,0.95) 60px,rgba(7,14,12,.95) calc(100% - calc(var(--s)*135)),rgba(7,14,12,.86) calc(100% - calc(var(--s)*95)),rgba(7,14,12,.62) calc(100% - calc(var(--s)*55)),rgba(7,14,12,.28) calc(100% - calc(var(--s)*24)),rgba(7,14,12,.08) calc(100% - calc(var(--s)*8)),rgba(7,14,12,0))}
 .no-world #toolkit::before{bottom:0;background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,0.451) 12px,rgba(7,14,12,0.698) 24px,rgba(7,14,12,0.834) 36px,rgba(7,14,12,0.909) 48px,rgba(7,14,12,0.95) 60px,rgba(7,14,12,.95) calc(100% - 70px),rgb(7,14,12) calc(100% - 4px))}
 
-/* works: whole renders, never cropped or written over. Each one takes the width its own proportions ask for (--ar),
-   so every row closes flush at both ends whatever the mix */
-#work h2{margin-bottom:clamp(30px,4vw,56px)}
-.works{display:flex;flex-wrap:wrap;gap:clamp(44px,5vw,72px) clamp(20px,2.4vw,34px)}
-.work{flex:var(--ar) 1 calc(var(--ar)*330px);min-width:0;scroll-margin-top:96px}
-.frame{position:relative;display:flex;aspect-ratio:var(--ar);background:#000;border-radius:var(--round);overflow:hidden;opacity:.999}   /* .999: drawn on its own layer, otherwise Chrome cuts a dark strip out of the background above a playing video */
-.pane{position:relative;flex:1;min-width:0}
-.pane img,.pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pane video{opacity:0;transition:opacity .4s}
-.pane video.play{opacity:1}
-.cap{position:relative;display:block;padding-top:16px}
-.cap h3{font-size:34px;line-height:1;transition:color .2s}
-.cap span.kind{display:block;margin-top:6px;font-size:15px;line-height:1.4;opacity:var(--muted)}
-
+/* the works: a still of each, and the way into the gallery (gallery.html) */
+#work h2{margin-bottom:clamp(30px,4vw,52px)}
+.works{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr 1fr;gap:12px}
+.works a{height:clamp(180px,26vw,380px);border-radius:var(--round);overflow:hidden;background:#000;opacity:.999}
+.works img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.works a:first-child img{object-position:53% 50%}
+.works a:nth-child(3) img{object-position:46% 50%}
+.works a:last-child img{object-position:50% 62%;transform:scale(1.2);transform-origin:50% 62%}
+.enter{display:table;margin:30px auto 0;padding:15px 34px 18px;font:400 28px/1 var(--pen);color:#fff;background:#1b2a24;border-radius:30px 34px 27px 36px}
+.enter:focus-visible{border-radius:30px 34px 27px 36px}
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center}
 .about img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:12px;filter:grayscale(1)}
@@ -215,49 +210,16 @@ footer{padding:clamp(34px,calc(var(--s)*9),96px) 0 20px;font-size:15px;backgroun
 footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 24px}
 footer a{display:inline-block;line-height:44px;text-decoration:underline;text-underline-offset:4px}
 
-/* project view */
-.modal{position:fixed;inset:0;z-index:200;background:#060b0a;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s}
-.modal.open{visibility:visible;opacity:1;transition:opacity .25s}
-.m-inner{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,29vw,430px)}
-.m-gal{position:sticky;top:0;height:calc(var(--s)*100);display:flex;flex-direction:column;background:#000}
-.m-stage{position:relative;flex:1;min-height:0}
-.m-track{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
-.m-track::-webkit-scrollbar{display:none}
-.m-track:focus-visible{outline-offset:-4px}
-.m-slide{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
-.m-slide img,.m-slide video{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
-.m-arrow{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;border-radius:12px;background:rgba(7,14,12,.72);font-size:28px;line-height:1;z-index:3}
-.m-arrow.prev{left:16px}.m-arrow.next{right:16px}
-.m-arrow[disabled]{visibility:hidden}
-.m-thumbs{display:flex;gap:8px;padding:14px 16px;justify-content:center}
-.m-thumbs button{width:84px;height:60px;border-radius:14px;overflow:hidden;position:relative;opacity:.5;transition:opacity .2s}
-.m-thumbs button.on{opacity:1}
-.m-thumbs button.on::after{content:'';position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 2px #131822;filter:invert(1)}
-.m-thumbs img{width:100%;height:100%;object-fit:cover}
-.m-thumbs .tag{position:absolute;inset:auto 0 0;padding:2px 0 3px;font-size:13px;line-height:1.2;background:rgba(0,0,0,.72)}
-.m-body{display:flex;flex-direction:column;padding:96px clamp(24px,2.8vw,44px) 32px}
-.m-body h2{font-size:clamp(44px,4vw,60px)}
-.m-body .kind{margin-top:14px;font-size:15px;opacity:var(--muted)}
-.m-body p{opacity:var(--soft);margin-top:16px;font-size:17px}
-#m-desc{margin-top:14px}
-.m-tools{margin-top:30px;font-size:15px}
-.m-tools b{display:block;font-weight:500;opacity:var(--muted)}
-.m-next{margin-top:auto;padding-top:48px}
-.m-next a{display:flex;align-items:center;gap:16px;padding:12px 0;font:400 27px/1.05 var(--pen)}
-.m-next img{width:92px;height:68px;object-fit:cover;border-radius:16px;flex:none}
-.m-next small{display:block;font:400 15px/1.4 'DM Sans',system-ui,sans-serif;opacity:var(--muted)}
-.m-close{position:fixed;top:14px;right:18px;width:48px;height:48px;border-radius:12px;background:var(--panel);font-size:28px;line-height:1;z-index:210}
-
 @media (hover:hover) and (pointer:fine){
   nav ul a:hover,.links a:hover,footer a:hover{color:var(--text)}
   .btn:hover{filter:var(--mint)}
-  .work:hover h3,.m-next a:hover,.mail #addr:hover{color:var(--accent-lt)}
-  .m-close:hover{background:var(--panel-hi)}
-  .m-arrow:hover{background:var(--panel-hi)}
-  .m-thumbs button:hover{opacity:1}
+  .mail #addr:hover{color:var(--accent-lt)}
+  .works a:hover img{transform:scale(1.03)}
+  .works a:last-child:hover img{transform:scale(1.24)}
+  .enter:hover{background:var(--panel-hi)}
 }
 
-@media (max-width:1080px){.mbox{right:74px}.work{flex-basis:calc(var(--ar)*215px)}.tk{grid-template-columns:1fr}.bench{max-width:520px;margin:0 auto}}
+@media (max-width:1080px){.mbox{right:74px}.tk{grid-template-columns:1fr}.bench{max-width:520px;margin:0 auto}}
 @media (min-width:861px) and (max-width:1080px){#contact .in{max-width:58%}}
 @media (max-width:860px) and (orientation:portrait){
   /* phones: name and role together, then the island, then the button, all on one axis */
@@ -292,16 +254,15 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 @media (max-width:860px){
   .about{grid-template-columns:1fr;gap:46px}
   .pf{width:100%;max-width:min(360px,100% - 38px);margin:0 auto}   /* centred; on narrow phones the frame is as wide as the works */
-  .m-inner{display:block}
-  .m-gal{position:relative;height:auto}
-  .m-stage{flex:none;aspect-ratio:var(--ar);max-height:calc(var(--s)*72);width:100%}
-  .m-thumbs{justify-content:flex-start;padding:10px var(--pad)}
-  .m-body{padding:26px var(--pad) 28px}
-  .m-next{padding-top:36px}
   .links{gap:4px 20px}
 }
 @media (max-width:860px) and (orientation:landscape){footer{padding:14px 0 6px}#contact{padding-bottom:30px}#contact .in{max-width:56%}#contact h2{font-size:34px}#contact p{margin-top:12px;font-size:16px}.mail{margin-top:12px}.mail #addr{font-size:20px}.links{margin-top:8px}.hero{min-height:290px}.hero .wrap{padding-bottom:22px}h1{font-size:76px}.role{font-size:30px;margin-top:22px}.hero .btn{margin-top:14px}}
-@media (max-width:640px){.work{flex:1 1 100%}.strip .frame{aspect-ratio:862/900}.strip .pane:not(.live){display:none}}
+@media (max-width:860px) and (orientation:portrait){
+  .works{grid-template-columns:repeat(6,1fr);gap:8px}
+  .works a{grid-column:span 2;height:45vw;border-radius:16px}
+  .works a:nth-child(-n+2){grid-column:span 3;height:55vw}
+  .enter{margin-top:24px;font-size:24px}
+}
 @media (max-width:560px){
   .soft{gap:20px 6px}.soft li{font-size:14px}
   .skillset{gap:12px}.sk{padding:18px 14px 20px}.sk h3{font-size:clamp(17px,5.7vw,28px);white-space:nowrap}.sk ul{font-size:15px;gap:8px;margin-top:12px}
@@ -378,7 +339,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   function hold(e){if(H.classList.contains('loading'))e.preventDefault()}
   ['wheel','touchmove'].forEach(function(t){addEventListener(t,hold,{passive:false})});
   addEventListener('keydown',function(e){if(H.classList.contains('loading')&&/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key))e.preventDefault()});
-  function bare(all){if(all===true||/^#(top|work|about|toolkit|contact)$/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}   // a work has an address of its own, to be shared
+  function bare(all){if(all===true||/^#(top|work|about|toolkit|contact)$/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   function home(){var t=how!=='reload'&&location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();else if(how!=='back_forward')scrollTo({top:0,behavior:'instant'});bare(how==='reload');mine('auto')}
   addEventListener('hashchange',bare);
   var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn');
@@ -457,7 +418,14 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   <section id="work">
     <div class="wrap">
       <h2>Selected Work</h2>
-      <div class="works" id="works"></div>
+      <div class="works">
+        <a href="gallery.html#vorkthaal"><img src="vorkthaal-side.webp" alt="Vor'Kthaal, creature" loading="lazy"></a>
+        <a href="gallery.html#skeleton"><img src="skeleton-front.webp" alt="Human skeleton, anatomy study" loading="lazy"></a>
+        <a href="gallery.html#musclesim"><img src="musclesim-muscles.webp" alt="Muscle and skin simulation" loading="lazy"></a>
+        <a href="gallery.html#barrel"><img src="barrel-left.webp" alt="Stylized wooden barrel, asset" loading="lazy"></a>
+        <a href="gallery.html#eldrak"><img src="eldrak-front.webp" alt="Eldrak, the Silent One, character" loading="lazy"></a>
+      </div>
+      <a class="enter" href="gallery.html">Enter the gallery</a>
     </div>
   </section>
 
@@ -520,97 +488,12 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   </div>
 </main>
 
-
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
-  <button class="m-close" id="m-close" aria-label="Close">×</button>
-  <div class="m-inner">
-    <div class="m-gal">
-      <div class="m-stage" id="m-stage">
-        <button class="m-arrow prev" id="m-prev" aria-label="Previous">‹</button>
-        <div class="m-track" id="m-track" tabindex="0" role="group" aria-label="Project gallery"></div>
-        <button class="m-arrow next" id="m-next" aria-label="Next">›</button>
-      </div>
-      <div class="m-thumbs" id="m-thumbs"></div>
-    </div>
-    <div class="m-body">
-      <h2 id="m-title"></h2>
-      <div class="kind" id="m-meta"></div>
-      <div id="m-desc"></div>
-      <div class="m-tools"><b>Made with</b><span id="m-tools"></span></div>
-      <div class="m-next" id="m-nextp"></div>
-    </div>
-  </div>
-</div>
-
 <script>
-/* ====== EDIT HERE: your projects ====== */
+/* ====== EDIT HERE (the works are in gallery.html) ====== */
 const GOATCOUNTER = "alecop";
 const LINKEDIN = "https://www.linkedin.com/in/alessio-coppola-265850334/";
-const TOOLS = ["ZBrush","Maya","Substance Painter","Substance 3D Stager"];
-// ar = proportions of the cover (width/height): each work is shown whole, and rows fill themselves in this order
-const PROJECTS = [
-  {
-    id:"vorkthaal", title:"Vor'Kthaal", category:"Characters & Creatures", year:"2025",
-    ar:16/9, cover:"vorkthaal-side.webp", video:"vorkthaal-loop.mp4",
-    images:["vorkthaal-side.webp","vorkthaal-front.webp","vorkthaal-side2.webp"],
-    tools:TOOLS,
-    desc:["Deep beneath a forgotten world, where the ground pulses and the air burns with venom, Vor'Kthaal crawls in silence.",
-          "Once humanoid, it was corrupted by the core of an ancient meteorite carrying a cosmic plague known as The Crimson Oblivion. What remains is a hybrid of grotesque muscle and a bloated, rotting shell — and a face that still clings to a memory of sentience."]
-  },
-  {
-    id:"skeleton", title:"Human Skeleton — Anatomy Study", category:"Characters & Creatures", year:"",
-    ar:4/5, cover:"skeleton-front.webp", video:"skeleton-loop.mp4",
-    images:["skeleton-front.webp","skeleton-left.webp","skeleton-right.webp"],
-    tools:TOOLS,
-    desc:["A complete human skeleton sculpted bone by bone as an anatomy study.",
-          "Understanding the structure underneath helps characters and creatures move and read believably."]
-  },
-  {
-    id:"musclesim", title:"Muscle & Skin Simulation", category:"Simulation & FX", year:"2026 · in progress",
-    ar:862/900, cover:"musclesim-muscles.webp", loop:"musclesim-loop.mp4", video:"musclesim-full.mp4",
-    images:["musclesim-skeleton.webp","musclesim-muscles.webp","musclesim-skin.webp"],
-    strip:true,   // the three stills side by side on the page
-    tools:["ZBrush","Houdini"],
-    desc:["An anatomy-based character built in layers — skeleton, muscles and skin — and driven by a muscle and skin simulation in Houdini on top of an animation cycle.",
-          "The goal is believable deformation: muscles that bulge, slide and jiggle under the skin as the body moves."]
-  },
-  {
-    id:"barrel", title:"Stylized Wooden Barrel", category:"3D Assets & Props", year:"",
-    ar:3/4, cover:"barrel-left.webp", video:"barrel-loop.mp4",
-    images:["barrel-left.webp","barrel-front.webp","barrel-right.webp"],
-    tools:TOOLS,
-    desc:["A stylized, game-ready prop: hand-sculpted wood planks with worn edges, forged iron bands and a small metal tap.",
-          "Textured in Substance Painter with a painterly PBR look designed to sit in a fantasy tavern or dungeon environment."]
-  },
-  {
-    id:"eldrak", title:"Eldrak, the Silent One", category:"Characters & Creatures", year:"2025",
-    ar:16/9, cover:"eldrak-front.webp", video:"eldrak-loop.mp4",
-    images:["eldrak-front.webp","eldrak-side.webp","eldrak-side2.webp"],
-    tools:TOOLS,
-    desc:["The youngest of the Urdhal, large-eared guardians of Elarion — a hidden civilization that kept the balance between nature and magic.",
-          "When the Empire of Men destroyed his people, the ancient forest sheltered him and gave him one last mission: to preserve what remains. He does not speak. He does not sleep. He protects."]
-  }
-];
 /* ====================================== */
 
-const works=document.getElementById('works'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const kind=p=>p.category+(p.year?' · '+p.year:'');
-PROJECTS.forEach((p,idx)=>{
-  const a=document.createElement('a'),v=p.loop||p.video;a.className='work'+(p.strip?' strip':'');a.id=p.id;a.href='#'+p.id;
-  a.style.setProperty('--ar',p.ar*(p.strip?p.images.length:1));
-  const panes=(p.strip?p.images:[p.cover]).map(s=>`<span class="pane${s===p.cover?' live':''}"><img src="${s}" alt="${s===p.cover?p.title:''}" loading="lazy">${s===p.cover&&v?`<video src="${v}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`:''}</span>`).join('');
-  a.innerHTML=`<span class="frame">${panes}</span><span class="cap"><h3>${p.title}</h3><span class="kind">${kind(p)}</span>${idx?'':'<span class="hint" aria-hidden="true">open me</span>'}</span>`;
-  a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();openModal(idx,true)};
-  const vid=a.querySelector('video');
-  if(vid){
-    vid.addEventListener('playing',()=>vid.classList.add('play'));
-    const on=()=>vid.play().catch(()=>{}),off=()=>{vid.pause();vid.classList.remove('play')};
-    if(matchMedia('(hover:hover) and (pointer:fine)').matches){a.addEventListener('mouseenter',on);a.addEventListener('mouseleave',off);a.addEventListener('focus',on);a.addEventListener('blur',off)}
-    // touch screens have no hover: the work turns while it is in the middle of the screen
-    else if(!calm)new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?on():off()),{rootMargin:'-25% 0px -25% 0px',threshold:.5}).observe(vid);
-  }
-  works.appendChild(a);
-});
 const li=document.getElementById('linkedin');if(LINKEDIN){li.href=LINKEDIN;li.hidden=false}
 const bar=document.getElementById('bar'),workS=document.getElementById('work'),setBar=()=>bar.classList.toggle('on',scrollY>(innerWidth>860?workS.offsetTop-68:20));addEventListener('scroll',setBar,{passive:true});setBar();
 // the written address leads nowhere: it copies itself; where copying is not allowed it gets selected
@@ -628,64 +511,15 @@ if(e.ctrlKey||e.metaKey||e.shiftKey||!document.documentElement.classList.contain
 // on phones the link is pressed again when the letter is in: under a second, or the phone no longer takes it for a tap
 e.preventDefault();wait=1;setTimeout(()=>{wait=0;if(!pc){go=1;a.click();go=0;return}const w=open(a.href,'_blank');if(w)w.opener=null;else location.href=a.href},pc?480:850)})}
 
-/* project view: each project has its own address (#name), so it can be linked, and the phone's back button closes it */
-const modal=document.getElementById('modal'),track=document.getElementById('m-track'),thumbs=document.getElementById('m-thumbs'),
-  prevB=document.getElementById('m-prev'),nextB=document.getElementById('m-next'),behind=[bar,document.querySelector('main'),document.querySelector('footer')];
-let lastFocus=null,cur=0,count=0,io=null,pushed=false;
-const isOpen=()=>modal.classList.contains('open');
-function go(k){k=Math.max(0,Math.min(count-1,k));track.scrollTo({left:k*track.clientWidth,behavior:calm?'auto':'smooth'})}
-function setCur(k){cur=k;prevB.disabled=k===0;nextB.disabled=k===count-1;
-  thumbs.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-current',i===k)});
-  [...track.children].forEach((sl,i)=>{const v=sl.querySelector('video');if(v){if(i===k&&!calm)v.play().catch(()=>{});else v.pause()}});}
-function openModal(i,push){
-  const p=PROJECTS[i],n=(i+1)%PROJECTS.length,q=PROJECTS[n];
-  if(!isOpen())lastFocus=document.getElementById(p.id);
-  if(push){if(isOpen())history.replaceState({p:p.id},'','#'+p.id);else{history.pushState({p:p.id},'','#'+p.id);pushed=true}}
-  const items=[];
-  if(p.video)items.push({v:1,src:p.video,thumb:p.cover});
-  p.images.forEach(s=>items.push({src:s,thumb:s}));
-  count=items.length;document.getElementById('m-stage').style.setProperty('--ar',p.strip?1.25:p.ar);
-  track.innerHTML=items.map((it,k)=>`<div class="m-slide">${it.v?`<video src="${it.src}" muted loop playsinline controls preload="auto" aria-label="${p.title}, video"></video>`:`<img src="${it.src}" alt="${p.title}, view ${k}" loading="lazy">`}</div>`).join('');
-  thumbs.innerHTML='';
-  items.forEach((it,k)=>{const b=document.createElement('button');b.setAttribute('aria-label',it.v?'Video':'Image '+k);
-    b.innerHTML=`<img src="${it.thumb}" alt="">${it.v?'<span class="tag">Video</span>':''}`;b.onclick=()=>go(k);thumbs.appendChild(b)});
-  if(io)io.disconnect();
-  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)setCur([...track.children].indexOf(e.target))}),{root:track,threshold:[.6]});
-  [...track.children].forEach(c=>io.observe(c));
-  document.getElementById('m-title').textContent=p.title;
-  document.getElementById('m-meta').textContent=kind(p);
-  document.getElementById('m-desc').innerHTML=p.desc.map(t=>`<p>${t}</p>`).join('');
-  document.getElementById('m-tools').textContent=p.tools.join(', ');
-  const nx=document.getElementById('m-nextp');nx.innerHTML=`<a href="#${q.id}"><img src="${q.cover}" alt=""><span><small>Next project</small>${q.title}</span></a>`;
-  nx.firstChild.onclick=e=>{e.preventDefault();openModal(n,true)};
-  modal.classList.add('open');modal.scrollTop=0;document.body.style.overflow='hidden';behind.forEach(x=>x.inert=true);
-  track.style.scrollBehavior='auto';track.scrollLeft=0;track.style.scrollBehavior='';setCur(0);document.getElementById('m-close').focus({preventScroll:true});
-}
-function shut(){if(!isOpen())return;modal.classList.remove('open');if(io)io.disconnect();track.innerHTML='';document.body.style.overflow='';behind.forEach(x=>x.inert=false);pushed=false;
-  if(lastFocus)lastFocus.focus({preventScroll:true})}
-function closeModal(){if(pushed)history.back();else{history.replaceState(null,'',location.pathname+location.search);shut()}}
-addEventListener('popstate',()=>{const i=PROJECTS.findIndex(p=>'#'+p.id===location.hash);if(i>=0)openModal(i);else shut()});
-// a link straight to a project opens it once the loading screen is gone
-// once the page is open, fetch quietly what comes next: the other views of each project and the turntables (not on slow or metered connections)
-addEventListener('world-reveal',()=>setTimeout(()=>{const c=navigator.connection;if(c&&(c.saveData||/2g|3g/.test(c.effectiveType)))return;
-  PROJECTS.forEach(p=>p.images.forEach(u=>{new Image().src=u}));document.querySelectorAll('.work video').forEach(v=>{if(v.preload==='none')v.preload='auto'})},1200),{once:true});
-addEventListener('world-reveal',()=>{const i=PROJECTS.findIndex(p=>'#'+p.id===location.hash);if(i>=0)openModal(i)},{once:true});
-prevB.onclick=()=>go(cur-1);nextB.onclick=()=>go(cur+1);
-document.getElementById('m-close').onclick=closeModal;
-document.addEventListener('keydown',e=>{if(!isOpen()||e.target.tagName==='VIDEO')return;
-  if(e.key==='Escape')closeModal();else if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
-
 /* analytics (GoatCounter) */
 if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
 </script>
 
 <script>
-</script>
-<script>
 // hand-written titles: split into letters, then let them "write" in when they come into view
 (function(){
-  // capital C in every pen-font label, also in content added later (cards, project window)
-  var PEN='h1,h2,h3,.brand,nav ul,.btn,.m-next a';
+  // capital C in every pen-font label
+  var PEN='h1,h2,h3,.brand,nav ul,.btn,.enter';
   function capC(root){[].slice.call(root.querySelectorAll?root.querySelectorAll(PEN):[]).concat(root.matches&&root.matches(PEN)?[root]:[]).forEach(function(el){
     if(el.classList.contains('hw'))return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,list=[];while(n=w.nextNode())if(n.nodeValue.indexOf('C')>=0&&!(n.parentNode.classList&&n.parentNode.classList.contains('C')))list.push(n);
     list.forEach(function(t){var f=document.createDocumentFragment();t.nodeValue.split(/(C)/).forEach(function(x){if(!x)return;if(x==='C'){var sp=document.createElement('span');sp.className='C';sp.textContent='C';f.appendChild(sp)}else f.appendChild(document.createTextNode(x))});t.parentNode.replaceChild(f,t)})})}
@@ -743,8 +577,6 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     var f=parseFloat(getComputedStyle(el).fontSize)/50,W=el.querySelectorAll('.w'),g=document.createRange(),w;g.selectNodeContents(el);w=(W.length?W[W.length-1].getBoundingClientRect().right-W[0].getBoundingClientRect().left:g.getBoundingClientRect().width)/f;seed=101+k*13;
     draw(el,w,20,1.3,[[line([[0,7],[w*.33,4],[w*.68,5],[w,2]],3,2.6,.02,.04),200],[line([[w*.99,7],[w*.6,9],[w*.22,12],[w*.12,14]],2,1.8,.02,.05),190]],'left:0;top:calc(100% + .06em);width:'+(w/50).toFixed(3)+'em;height:.4em');
     el.style.setProperty('--from',el.textContent.length*55+120+'ms');if(!still)el.classList.add('wait')})}
-  function hint(){var el=document.querySelector('.hint');if(!el)return;seed=55;var w=52,h=30;
-    draw(el,w,h,1.25,[[line([[2,h],[w*.42,h*1.02],[w*.68,h*.62],[w*.7,h*.04]],4,2,.07,.03),150],[head(w*.7,h*.02,-Math.PI/2,12,3,1.6,.6),130]],'left:calc(100% + 5px);top:-16px;width:52px;height:30px');seen(el,1,500)}
   // the arrow of the mailbox leaves from the note and ends beside the letter
   var box=document.querySelector('.mbox'),was=0;
   function arrow(){var w=box.offsetWidth,say=box.querySelector('.say'),k=w+' '+say.offsetHeight;if(!w||k===was)return;was=k;
@@ -776,19 +608,19 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     cut([a],function(){return wide(a)/d.querySelector('#contact .in').clientWidth});cut(s,function(){return Math.max.apply(0,s.map(function(e){return e.scrollWidth/e.clientWidth}))})}
   var wide0=innerWidth;addEventListener('resize',function(){if(innerWidth!==wide0){wide0=innerWidth;fits()}});
   if(window.ResizeObserver)new ResizeObserver(function(){fits();arrow()}).observe(document.querySelector('.role'));   // the size of the text changed while the page is open
-  function start(){fits();keep(document.querySelector('.hero .btn'),button);titles();hint();arrow();seen(box,.6,700);notes();new ResizeObserver(arrow).observe(box);
+  function start(){fits();keep(document.querySelector('.hero .btn'),button);titles();arrow();seen(box,.6,700);notes();new ResizeObserver(arrow).observe(box);
     if(still)return;var b=document.querySelector('.hero .btn');b.classList.add('wait');function ready(){setTimeout(function(){b.classList.add('go')},1100)}
     if(window.__revealed)ready();else addEventListener('world-reveal',ready,{once:true})}
   document.fonts&&document.fonts.load?Promise.all([document.fonts.load('25px "Hand Pen"'),document.fonts.load('16px "DM Sans"')]).then(start,start):start();
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=39" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=40" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
 // Their flight is worked out once, as a loop of about a minute, and follows the clock: it owes nothing to the scroll
 (function(){
-  var cv=document.getElementById('trail'),md=document.querySelector('.modal');
+  var cv=document.getElementById('trail');
   if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches){if(cv)cv.remove();return}
   var W=0,H=0,LOOP=60,STEP=.25,hid=false;
   function rnd(a,b){return a+Math.random()*(b-a)}
@@ -812,7 +644,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     else F.forEach(function(f){f.p=f.p.map(function(p){return[p[0]*a,p[1]*b]})});W=w;H=h}
   size();addEventListener('resize',size);
   requestAnimationFrame(function frame(now){requestAnimationFrame(frame);
-    var off=document.documentElement.classList.contains('loading')||document.hidden||!!(md&&md.classList.contains('open'));
+    var off=document.documentElement.classList.contains('loading')||document.hidden;
     if(off!==hid){hid=off;cv.style.visibility=off?'hidden':''}if(off)return;
     var is=window.__isle,t=now/1000,q=t%LOOP/STEP,n=Math.floor(q),u=q-n;if(is&&!is.o)is=0;   // the island while it goes away: around it the air is far, and they are specks
     F.forEach(function(f){var a=f.p[n],b=f.p[n+1],x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,z=is?1-is.o*.8*(1-Math.min(1,Math.hypot(x-is.x,y-is.y)/(H*.5))):1;
