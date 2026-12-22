@@ -77,6 +77,13 @@ nav ul a{display:block;padding:0 12px;line-height:44px}
 .hero .wrap{width:100%;padding-bottom:clamp(36px,8vh,84px)}
 h1{font-size:clamp(104px,min(16.5vw,31vh),290px);line-height:.74;max-width:4.6em;margin-left:-.03em}
 h1 .w{display:table}
+/* the name is lit like the loader runes: pale core, green edge, colours sampled from the rune art */
+h1{color:#f8fce4;text-shadow:0 0 .014em #a3cea6,0 0 .04em #418955,0 0 .09em #367949,0 0 .2em rgba(47,107,66,.6)}
+h1 .ch{position:relative}
+/* now and then a charge runs through it, letter by letter (opacity only, so it stays cheap) */
+h1 .ch::after{content:attr(data-c);position:absolute;left:0;top:0;opacity:0;pointer-events:none;color:#fffff0;text-shadow:0 0 .02em #c5f0c8,0 0 .07em #5cc383,0 0 .16em #3a9a60,0 0 .3em rgba(58,154,96,.7)}
+h1.go .ch::after{animation:charge 8s linear infinite;animation-delay:calc(var(--i) * 75ms + .1s)}
+@keyframes charge{0%{opacity:0}3%{opacity:1}13%,100%{opacity:0}}
 .role{font-size:clamp(38px,3.4vw,52px);line-height:1;margin-top:clamp(30px,5vh,52px)}
 .hero .btn{margin-top:clamp(20px,3.4vh,34px)}
 .btn,.role{white-space:nowrap}
@@ -561,7 +568,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){var t=el.textContent,i=0;el.setAttribute('aria-label',t);el.classList.add('hw');el.textContent='';
     t.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){el.appendChild(document.createTextNode(' '));return}
       var ws=document.createElement('span');ws.className='w';ws.setAttribute('aria-hidden','true');
-      for(var k=0;k<w.length;k++){var c=document.createElement('span');c.className=w[k]==='C'?'ch C':'ch';c.textContent=w[k];c.style.setProperty('--i',i++);ws.appendChild(c)}
+      for(var k=0;k<w.length;k++){var c=document.createElement('span');c.className=w[k]==='C'?'ch C':'ch';c.textContent=w[k];c.setAttribute('data-c',w[k]);c.style.setProperty('--i',i++);ws.appendChild(c)}
       el.appendChild(ws)})});
   function go(el){el.classList.add('go')}
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go(e.target);io.unobserve(e.target)}})},{threshold:.6});
