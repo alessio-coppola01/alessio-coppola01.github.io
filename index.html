@@ -112,8 +112,8 @@ h1.far .zap{display:none}   /* out of sight, at rest */
 .go .mat path{animation:draw var(--t) cubic-bezier(.45,.1,.4,1) both;animation-delay:calc(var(--from,0ms) + var(--d))}
 @keyframes draw{from{stroke-dashoffset:1.02;opacity:0}4%{opacity:var(--o)}to{stroke-dashoffset:0;opacity:var(--o)}}
 #work h2,#about h2,#toolkit h2{position:relative}
-.open{position:absolute;right:56px;top:22px;font:400 22px/1 var(--pen);white-space:nowrap;transition:opacity .3s}
-.open.wait:not(.go){opacity:0}
+.hint{position:absolute;right:56px;top:22px;font:400 22px/1 var(--pen);white-space:nowrap;transition:opacity .3s}
+.hint.wait:not(.go){opacity:0}
 /* the first scroll walks towards the island before the works arrive */
 .approach{height:80vh;height:80svh;pointer-events:none}
 
@@ -180,7 +180,7 @@ html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is 
 #contact .wrap{width:100%;position:relative}
 #contact .in{max-width:760px}
 #contact h2{font-size:clamp(40px,min(5.2vw,8.4svh),76px)}
-.mbox{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;width:min(30vw,50svh,420px);aspect-ratio:1;border-radius:12px}
+.mbox{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;width:min(30vw,50svh,420px);aspect-ratio:1;min-height:0;border-radius:12px}
 /* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
 .mbox canvas.prop{width:160%;margin:-30%;pointer-events:none}
 /* a note scribbled beside the mailbox, its arrow pointing at the letter; under it, what happens */
@@ -556,7 +556,7 @@ PROJECTS.forEach((p,idx)=>{
   const a=document.createElement('a'),v=p.loop||p.video;a.className='work'+(p.strip?' strip':'');a.id=p.id;a.href='#'+p.id;
   a.style.setProperty('--ar',p.ar*(p.strip?p.images.length:1));
   const panes=(p.strip?p.images:[p.cover]).map(s=>`<span class="pane${s===p.cover?' live':''}"><img src="${s}" alt="${s===p.cover?p.title:''}" loading="lazy">${s===p.cover&&v?`<video src="${v}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`:''}</span>`).join('');
-  a.innerHTML=`<span class="frame">${panes}</span><span class="cap"><h3>${p.title}</h3><span class="kind">${kind(p)}</span>${idx?'':'<span class="open" aria-hidden="true">open me</span>'}</span>`;
+  a.innerHTML=`<span class="frame">${panes}</span><span class="cap"><h3>${p.title}</h3><span class="kind">${kind(p)}</span>${idx?'':'<span class="hint" aria-hidden="true">open me</span>'}</span>`;
   a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();openModal(idx,true)};
   const vid=a.querySelector('video');
   if(vid){
@@ -697,7 +697,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     var g=document.createRange(),f=parseFloat(getComputedStyle(el).fontSize)/50;g.selectNodeContents(el);var w=g.getBoundingClientRect().width/f;seed=101+k*13;
     draw(el,w,20,1.3,[[line([[0,7],[w*.33,4],[w*.68,5],[w,2]],3,2.6,.02,.04),200],[line([[w*.99,7],[w*.6,9],[w*.22,12],[w*.12,14]],2,1.8,.02,.05),190]],'left:0;top:calc(100% + .06em);width:'+(w/50).toFixed(3)+'em;height:.4em');
     el.style.setProperty('--from',el.textContent.length*55+120+'ms');if(!still)el.classList.add('wait')})}
-  function open(){var el=document.querySelector('.open');if(!el)return;seed=55;var w=52,h=30;
+  function hint(){var el=document.querySelector('.hint');if(!el)return;seed=55;var w=52,h=30;
     draw(el,w,h,1.25,[[line([[2,h],[w*.42,h*1.02],[w*.68,h*.62],[w*.7,h*.04]],4,2,.07,.03),150],[head(w*.7,h*.02,-Math.PI/2,12,3,1.6,.6),130]],'left:calc(100% + 5px);top:-16px;width:52px;height:30px');seen(el,1,500)}
   // the arrow of the mailbox leaves from the note and ends beside the letter
   var box=document.querySelector('.mbox'),was=0;
@@ -705,13 +705,13 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     var x=say.offsetLeft+say.offsetWidth*.66,y=say.offsetTop-6,Y=Math.min(w*.5,y-36),X=w*(Y<w*.42?.875:.835)+5,W=x+say.offsetWidth*.42;seed=29;
     var P=[[x,y],[W,y-(y-Y)*.38],[W-(W-X)*.22,Y+(y-Y)*.1],[X,Y]];
     draw(box,w,w,1.3,[[line(P,5,Math.min(3.6,w*.013),.07,.03),190],[head(X,Y,Math.PI+.12,Math.max(17,w*.085),4,Math.min(2.8,w*.01),.56),140]],'width:'+w+'px;height:'+w+'px')}
-  function start(){button();titles();open();arrow();seen(box,.6,700);new ResizeObserver(arrow).observe(box);
+  function start(){button();titles();hint();arrow();seen(box,.6,700);new ResizeObserver(arrow).observe(box);
     if(still)return;var b=document.querySelector('.hero .btn');b.classList.add('wait');function ready(){setTimeout(function(){b.classList.add('go')},1100)}
     if(window.__revealed)ready();else addEventListener('world-reveal',ready,{once:true})}
   document.fonts&&document.fonts.load?document.fonts.load('25px "Hand Pen"').then(start,start):start();
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=31" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=32" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

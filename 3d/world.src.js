@@ -26,6 +26,7 @@ renderer.setClearColor(0x07110f);
 
 const scene = new Scene();
 scene.fog = new Fog(0x0b1d1c, 22, 60);
+const night = new Color(0x0b1d1c), haze = new Color(0x26382f);   // far away the island takes the colour of the air
 const camera = new PerspectiveCamera(40, 1, 0.1, 900);
 
 /* ---------- helpers ---------- */
@@ -339,9 +340,9 @@ addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clie
 const contact = document.querySelector('.last');           // where the contacts begin, the pause before them included
 const bye = document.querySelector('.bye'), words = bye.querySelector('.wrap'); let said = -1;
 const bench = document.querySelector('#toolkit canvas.prop'); let bTop = 1e9, bEnd = 0;                 // from where to where the workbench is on the page
-let workTop = 1e9, cTop = 1e9, pause = 1, hTop = 0, mLeft = 0, wTop = 0, wH = 0, pTop = 0, pH = 0, pX = 0;            // hTop, mLeft: where title and mailbox stand once the contacts are in place
+let workTop = 1e9, cTop = 1e9, pause = 1, hTop = 0, wTop = 0, wH = 0, pTop = 0, pH = 0, pX = 0;            // hTop, pTop: where title and mailbox stand once the contacts are in place
 const measure = () => { workTop = document.getElementById('work').getBoundingClientRect().top + scrollY; cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
-  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; const m = post.getBoundingClientRect(); mLeft = m.left; pX = m.left + m.width / 2; pH = m.height; pTop = m.top + scrollY - cTop - pause; wTop = parseFloat(getComputedStyle(words).top) || 0; wH = words.offsetHeight;
+  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; const m = post.getBoundingClientRect(); pX = m.left + m.width / 2; pH = m.height; pTop = m.top + scrollY - cTop - pause; wTop = parseFloat(getComputedStyle(words).top) || 0; wH = words.offsetHeight;
   if (bench) { const b = bench.getBoundingClientRect(); bTop = b.top + scrollY; bEnd = Math.min(b.bottom + scrollY - 60, cTop - 1.02 * vh); } };
 measure(); new ResizeObserver(measure).observe(document.body);
 const away = new Vector3(), mix = MathUtils.lerp; const PACE = .8;                            // screens per second, going away; it comes into place much faster
@@ -423,10 +424,10 @@ function frame(now) {
     isle.position.set(0, 0, 0); world.updateMatrixWorld(); away.copy(isleMid); world.localToWorld(away); away.applyMatrix4(camera.matrixWorldInverse);
     const zb = -away.z, hb = isleTall / (u1 * zb), xb = W / 2 - ox + away.x / (u1 * zb), yb = H / 2 - oy - away.y / (u1 * zb);
     // first back to a size that can be seen whole, then away, sliding towards the vanishing point as it shrinks
-    // it does not vanish: it stops far away beside the mailbox, small and in the haze, clear of every word
-    const side = Math.max(0, pX - pH * .36), h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = n ? Math.min(.19 * vh, side * 1.2, pH * .72) : Math.min(.3 * vh, .2 * W);
+    // it does not vanish: it stops far behind the mailbox, small and in the haze, the roof covering a corner of it
+    const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = pH * .36;
     const h = h0 * Math.pow(h1 / h0, leave), z = (h - h1) / (h0 - h1);
-    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? side * .53 : mLeft - .085 * W, y1 = n ? pTop + h1 / 2 + pH * .05 + Math.min(0, title - hTop) : pTop + pH * .62;   // on tiny phones the page goes on a little: it goes with it
+    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = pX - pH * .45, y1 = pTop + pH * .25 + Math.min(0, title - hTop);   // where the page goes on a little, it goes with it
     at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1), x1, y1, h1 };
     // the goodbye comes up with the page and is already being written while it does; it is gone before the title arrives
     const say = MathUtils.smoothstep(s, -.85, -.6) * MathUtils.smoothstep(sr, -.34, -.24) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
@@ -437,12 +438,12 @@ function frame(now) {
     bx = n ? ox : mix(ox, -.25 * W, back); by = n ? oy : mix(oy, H * .05, back);
     lens(mix(ang, -.1 + Math.sin(t * .22) * .07 + cmx * .12, back), mix(dist, 16, back), mix(ht, 2.8 - cmy * .6, back), mix(ly, 1.2, back), bx, by);
     const over = Math.min(at.y + at.h / 2, title + pTop - hTop) - Math.max(at.y - at.h / 2, title);          // on phones the title passes in front of it: the haze thickens meanwhile
-    const d = isleTall / (at.h * u1), f = Math.max(leave * .45, n ? .72 * MathUtils.clamp(over / 60, 0, 1) : 0), fog = scene.fog;
+    const d = isleTall / (at.h * u1), f = Math.max(leave * .55, n ? .72 * MathUtils.clamp(over / 60, 0, 1) : 0), fog = scene.fog;
     away.set((at.x + bx - W / 2) * u1 * d, (H / 2 - at.y - by) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
     isle.position.copy(world.worldToLocal(away)).sub(isleMid);
-    fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance, thicker if the title has got there first
+    fog.color.copy(night).lerp(haze, leave * back); fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance, thicker if the title has got there first
     flyMat.uniforms.uFar.value.set(at.x / W * 2 - 1, 1 - at.y / H * 2, at.o); flyMat.uniforms.uAsp.value = W / H;
-  } else if (leaving) { leaving = false; isle.position.set(0, 0, 0); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
+  } else if (leaving) { leaving = false; isle.position.set(0, 0, 0); scene.fog.color.copy(night); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
   window.__isle = at;                                                                    // the fireflies of the page look at it too
   const wy = wTop + Math.max(0, -sr) * vh;
   stepSwarm(dt, at, n, bx, by, MathUtils.smoothstep(sr, end - .8, end - .05), title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
