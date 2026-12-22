@@ -332,6 +332,30 @@ function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
 }
 
 /* ---------- layout, scroll and pointer ---------- */
+/* ---------- the saver ---------- */
+// A phone that cannot keep up gets a little less: first fewer dots, then the 3D drawn one time in two while the page goes on at its own pace. One thing at a time,
+// and it stays only if the page really gets smoother, otherwise it goes back as it was. Phones that keep up never notice, and nothing is stored.
+// An iPhone saving its battery holds every page at 30 even frames: nothing here could change that, so there the picture stays as sharp as ever
+const eco = { dots: 9, skip: false, beat: 0 }, LESS = { dots: [1.1, 9], skip: [true, false] };
+let tries = !reduce && matchMedia('(pointer:coarse)').matches ? ['dots', 'skip'] : [], trial = null, place = 0, times = [], sum = 0, calm = 1.5, lost = 0;
+const sheet = document.getElementById('modal');
+function pulse(took, where) {
+  if (!tries.length || !window.__revealed) return;
+  if (took > .25 || sheet.classList.contains('open')) where = 0;                       // the phone was doing something else
+  const set = (k, on) => { eco[k] = LESS[k][on ? 0 : 1]; if (k === 'dots') dots(); }, again = (s) => { times = []; sum = 0; calm = s; };
+  if (where !== place || !where) {                                                      // another scene weighs differently: start again there
+    place = where; if (trial) { set(trial.k, false); trial = null; if (++lost > 5) tries = []; } return again(.4); }
+  if (calm > 0) { calm -= took; return; }
+  times.push(took * 1000); sum += took; if (sum < 1.4 || times.length < 24) return;
+  const t = times.sort((a, b) => a - b), at = (k) => t[Math.floor(t.length * k)], mid = at(.5), held = Math.abs(mid - 33.3) < 2.5 && at(.85) - at(.15) < 6;
+  if (trial) {
+    if (mid > trial.mid * .88) set(trial.k, false);                                     // no better: as before
+    tries.shift(); trial = null; if (held && mid > 30) tries = []; return again(.4); }
+  if (mid < 22.5) return again(0);
+  if (held && (/^Apple/.test(navigator.vendor) || tries[0] === 'skip')) { tries = []; return; }
+  trial = { k: tries[0], mid }; set(trial.k, true); again(.25);
+}
+
 let W = 0, H = 0, vh = innerHeight;
 // size to the canvas itself (100lvh): on phones the address bar hiding fires resize events
 // but the canvas keeps its size, so nothing jumps or stretches while scrolling
@@ -340,11 +364,13 @@ function resize() {
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
   if (w === W && h === H) return;
   if (w !== W) vh = innerHeight;                   // scroll pacing changes only on rotation/real resizes
-  W = w; H = h;
-  const pr = Math.min(devicePixelRatio || 1, narrow() ? 1.5 : 1.75);
+  W = w; H = h; dots();
+  camera.aspect = W / H; camera.fov = W < H ? 58 : 40; camera.updateProjectionMatrix();
+}
+function dots() {
+  const pr = Math.min(devicePixelRatio || 1, narrow() ? 1.5 : 1.75, eco.dots);
   renderer.setPixelRatio(pr); renderer.setSize(W, H, false); rests4 = 3; fresh = true;
   glowMat.uniforms.uPix.value = flyMat.uniforms.uPix.value = pr * H / 900;
-  camera.aspect = W / H; camera.fov = W < H ? 58 : 40; camera.updateProjectionMatrix();
 }
 resize(); addEventListener('resize', resize);
 
@@ -396,7 +422,9 @@ function frame(now) {
   if (gone) return;
   requestAnimationFrame(frame);
   if (!visible) return;
-  const took = (now - last) / 1000, dt = Math.min(.05, took); if (!reduce) braking(now, took); last = now;
+  const took = (now - last) / 1000, dt = Math.min(.05, took); if (!reduce) braking(now, took); last = now; eco.beat++;
+  const low = sy + vh, hid = sy > workTop + 260 && low < cTop - .9 * vh;                       // behind the dark sections there is next to nothing to save
+  pulse(took, low > bTop && sy < bEnd ? 2 : hid ? 0 : sy < workTop + 260 ? 1 : low < cTop + pause + pTop ? 3 : 4);
   // on phones two 3D scenes at once are too many: while the workbench goes by, the island behind it holds its breath, then takes up again from where it was
   if (W <= 860 && W < H && !fresh && sy + vh > bTop && sy < bEnd && (pace === null || pace < -1.05)) return;
   if (!reduce) t += dt;
@@ -468,8 +496,8 @@ function frame(now) {
   const big = reduce ? 1 : 1 + (n ? .5 : .32) * (1 - MathUtils.smoothstep(sr, end - .95, end - .06)); if (big !== close) { close = big; box3d.style.scale = big === 1 ? '' : big.toFixed(3); }
   stepSwarm(dt, at, n, bx, by, MathUtils.smoothstep(sr, end - .8, end - .05), title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
   // behind the dark sections only a hint of it comes through: there one frame in four is enough, and the phone keeps its strength for the scrolling
-  rests4 = sy > workTop + 260 && sy + vh < cTop - .9 * vh ? (rests4 + 1) % 4 : 0;
-  if (!rests4) { renderer.render(scene, camera); fresh = false; }
+  rests4 = hid ? (rests4 + 1) % 4 : 0;
+  if (!rests4 && (fresh || hid || !eco.skip || eco.beat % 2)) { renderer.render(scene, camera); fresh = false; }
 }
 requestAnimationFrame(frame);
 document.documentElement.classList.add('world-on');
@@ -592,9 +620,9 @@ function mountProp(cv) {
   }).catch(() => cv.classList.add('fb')).then(() => part(piece, 1));   // model missing: show the still
   // resize only when the canvas really changes size: phone address bars fire resize events while scrolling,
   // and resetting the canvas each time blanks it for a frame (flicker)
-  let fw = 0, fh = 0;
+  let fw = 0, fh = 0, had = eco.dots;
   function fit() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (w === fw && h === fh)) return; fw = w; fh = h;
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); swMat.uniforms.uPix.value = r.getPixelRatio() * h / 240; cam.aspect = w / h; cam.updateProjectionMatrix();
+    r.setPixelRatio(Math.min(devicePixelRatio, 1.75, eco.dots)); r.setSize(w, h, false); swMat.uniforms.uPix.value = r.getPixelRatio() * h / 240; cam.aspect = w / h; cam.updateProjectionMatrix();
     turn = cv.dataset.turn && !(innerWidth <= 860 && innerWidth < innerHeight) ? +cv.dataset.turn : 0; }
   new IntersectionObserver((es) => { on = es[0].isIntersecting; if (on) fit(); }, { rootMargin: '100px' }).observe(cv);
   addEventListener('resize', fit);
@@ -655,6 +683,7 @@ function mountProp(cv) {
       }
       swGeo.attributes.position.needsUpdate = swGeo.attributes.a.needsUpdate = swGeo.attributes.size.needsUpdate = true;
     }
+    if (had !== eco.dots) { had = eco.dots; fw = 0; fit(); } else if (eco.skip && !gone && eco.beat % 2) return;   // when saving, it takes turns with the island
     r.render(sc, cam);
   })(lt);
 }
