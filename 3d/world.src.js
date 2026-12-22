@@ -259,10 +259,9 @@ fetched(loader, 'island-shape.glb', 'shape').then((g) => {
       requestAnimationFrame(() => requestAnimationFrame(() => stage('ready'))); });
   });
 }).catch(failed);
-/* ---------- the island in small, floating between the skills and the contacts (upright phones) ---------- */
+/* ---------- the island in small, floating between the skills and the contacts ---------- */
 // it has a canvas of its own in the page, so it scrolls exactly with the words under it. Nothing more to download: same shape,
 // and the textures already on the GPU, copied at a smaller size
-const upright = matchMedia('(max-width:860px) and (orientation:portrait)');
 function smaller(t, n, srgb) {
   const rt = new WebGLRenderTarget(n, n, { depthBuffer: false }), px = new Uint8Array(n * n * 4), g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
@@ -277,15 +276,15 @@ function smaller(t, n, srgb) {
 }
 async function islet(model, mat) {
   const cv = document.querySelector('.islet'); if (!cv || cv.dataset.on) return;
-  if (!upright.matches) { upright.addEventListener('change', () => islet(model, mat), { once: true }); return; }   // a tablet may be turned later
   cv.dataset.on = 1;
   try {
     const r = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.outputColorSpace = SRGBColorSpace; r.setClearColor(0x000000, 0);
     const sc = new Scene(); sc.add(new HemisphereLight(0x9fd6c4, 0x2a1a2c, 1.25));
     const a = sun.clone(), b = rim.clone(); sc.add(a, b);
     const skin = mat.clone();
-    if (mat.map) skin.map = smaller(mat.map, 1024, true);
-    if (mat.normalMap) skin.normalMap = smaller(mat.normalMap, 1024);
+    const n = cv.clientHeight * Math.min(devicePixelRatio, 1.75) > 640 ? 2048 : 1024;   // sharp on a big screen, light on a phone
+    if (mat.map) skin.map = smaller(mat.map, n, true);
+    if (mat.normalMap) skin.normalMap = smaller(mat.normalMap, n);
     if (mat.roughnessMap) skin.roughnessMap = skin.metalnessMap = smaller(mat.roughnessMap, 512);
     const m = model.clone(); m.traverse((o) => { if (o.isMesh) o.material = skin; }); m.updateMatrixWorld(true);
     const box = new Box3().setFromObject(m), z = box.getSize(new Vector3()), c = box.getCenter(new Vector3());
@@ -334,7 +333,7 @@ flyMat.vertexShader = `attribute float size; attribute vec3 col; attribute float
 const flies = new Points(fly, flyMat); world.add(flies);
 
 /* ---------- a swarm that leaves the small island and goes down, past the words, towards the mailbox ---------- */
-const SWARM = 64, swarm = { k: [], v: [], a: [], b: [], y: null }, trail = new BufferGeometry(), bye = document.querySelector('.bye'), post = document.querySelector('.mbox');
+const SWARM = 64, swarm = { k: [], v: [], a: [], b: [], y: null }, trail = new BufferGeometry(), bye = document.querySelector('.bye'), small = document.querySelector('.islet'), post = document.querySelector('.mbox');
 { const size = [], ph = [], hue = [];
   for (let i = 0; i < SWARM; i++) { swarm.k.push(rnd()); swarm.v.push(R(.035, .075)); swarm.a.push(R(-1, 1)); swarm.b.push(R(0, 60)); size.push(.45 + rnd() * rnd() * 1.35); ph.push(R(0, 60)); hue.push(rnd() < .8 ? [.5, 1, .38] : [1, .82, .45]); }
   swarm.hue = hue; trail.setAttribute('position', new BufferAttribute(new Float32Array(SWARM * 3), 3)); trail.setAttribute('col', new BufferAttribute(new Float32Array(SWARM * 3), 3));
@@ -344,12 +343,13 @@ function stepSwarm(dt) {
   const q = bye && !reduce && shown > .004 ? bye.getBoundingClientRect() : null, e = q && q.height > 0 ? post.getBoundingClientRect() : null, up = e && e.bottom > 0 && q.top < H;
   swarmPts.visible = !!up; if (!up) { swarm.y = null; return; }
   swarm.y = swarm.y === null || Math.abs(q.top - swarm.y) > H ? q.top : swarm.y + (q.top - swarm.y) * Math.min(1, dt * 14);   // they follow the page a little late, as things in the air do
-  const D = 14, u = 2 * D * Math.tan(camera.fov * Math.PI / 360) / H, p = trail.attributes.position, c = trail.attributes.col, from = q.height * .32, len = e.top + e.height * .42 - q.top - from;   // from the foot of the island to the slot of the mailbox
+  const ox = camera.view?.offsetX || 0, oy = camera.view?.offsetY || 0;   // the picture is framed off centre on wide screens
+  const D = 14, u = 2 * D * Math.tan(camera.fov * Math.PI / 360) / H, p = trail.attributes.position, c = trail.attributes.col, i0 = small.getBoundingClientRect(), x0 = i0.left + i0.width / 2 - W / 2, x1 = e.left + e.width / 2 - W / 2, ww = x1 - x0 > W * .1 ? Math.min(W * .3, H * .48) : W, from = i0.top - q.top + i0.height * .55, len = e.top + e.height * .42 - q.top - from;   // from the foot of the island to the slot of the mailbox
   for (let i = 0; i < SWARM; i++) {
     let k = swarm.k[i] += swarm.v[i] * dt; if (k > 1) k = swarm.k[i] = 0;
-    const w = 1 - k * k * .92, x = (Math.sin(k * 9 + 2.4) * .3 * w + swarm.a[i] * .16 * w + Math.sin(t * .9 + swarm.b[i]) * .025) * W;
+    const w = 1 - k * k * .92, x = x0 + (x1 - x0) * MathUtils.smoothstep(k, .12, .8) + (Math.sin(k * 9 + 2.4) * .3 * w + swarm.a[i] * .16 * w + Math.sin(t * .9 + swarm.b[i]) * .025) * ww;
     const y = swarm.y + from + k * len + Math.sin(t * 1.3 + swarm.b[i] * 2) * 7, f = Math.min(1, k * 7) * Math.min(1, (1 - k) * 9);
-    p.setXYZ(i, x * u, (H / 2 - y) * u, -D); c.setXYZ(i, swarm.hue[i][0] * f, swarm.hue[i][1] * f, swarm.hue[i][2] * f);
+    p.setXYZ(i, (x + ox) * u, (H / 2 - y - oy) * u, -D); c.setXYZ(i, swarm.hue[i][0] * f, swarm.hue[i][1] * f, swarm.hue[i][2] * f);
   }
   p.needsUpdate = c.needsUpdate = true; swarmPts.position.copy(camera.position); swarmPts.quaternion.copy(camera.quaternion);
 }
