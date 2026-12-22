@@ -102,10 +102,18 @@ h1.far .zap{display:none}   /* out of sight, at rest */
 .role{font-size:clamp(38px,3.4vw,52px);line-height:1;margin-top:clamp(30px,5vh,52px)}
 .hero .btn{margin-top:clamp(20px,3.4vh,34px)}
 .btn,.role{white-space:nowrap}
-.btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;border-radius:12px;background:#131822;color:#f8f1f3;filter:invert(1);font-size:25px;line-height:1;transition:background .2s} /* negative of cream on night green */
-.btn svg{height:15px;width:auto}
-.btn:active{background:#702351} /* negative of the light green */
-.btn:focus-visible{outline-color:#702351}
+.btn{position:relative;display:inline-flex;align-items:center;min-height:52px;padding:0 60px 0 32px;font-size:25px;line-height:1}
+.btn:active{filter:var(--mint)}
+.btn:focus-visible{outline-offset:8px;border-radius:30px}
+/* pencil: rings, underlines and arrows gone over a few times, drawn stroke by stroke when they come into view (last script of the page) */
+.mat{position:absolute;overflow:visible;pointer-events:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.mat path{stroke-dasharray:1.02 2;opacity:var(--o)}
+.wait .mat path{opacity:0}
+.go .mat path{animation:draw var(--t) cubic-bezier(.45,.1,.4,1) both;animation-delay:calc(var(--from,0ms) + var(--d))}
+@keyframes draw{from{stroke-dashoffset:1.02;opacity:0}4%{opacity:var(--o)}to{stroke-dashoffset:0;opacity:var(--o)}}
+#work h2,#about h2,#toolkit h2{position:relative}
+.open{position:absolute;right:56px;top:22px;font:400 22px/1 var(--pen);white-space:nowrap;transition:opacity .3s}
+.open.wait:not(.go){opacity:0}
 /* the first scroll walks towards the island before the works arrive */
 .approach{height:80vh;height:80svh;pointer-events:none}
 
@@ -130,7 +138,7 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 .pane img,.pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pane video{opacity:0;transition:opacity .4s}
 .pane video.play{opacity:1}
-.cap{display:block;padding-top:16px}
+.cap{position:relative;display:block;padding-top:16px}
 .cap h3{font-size:34px;line-height:1;transition:color .2s}
 .cap span.kind{display:block;margin-top:6px;font-size:15px;line-height:1.4;opacity:var(--muted)}
 
@@ -175,11 +183,12 @@ html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is 
 .mbox{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;width:min(30vw,50svh,420px);aspect-ratio:1;border-radius:12px}
 /* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
 .mbox canvas.prop{width:160%;margin:-30%;pointer-events:none}
-/* under the mailbox, underlined like the other links */
-.mbox .tag{position:absolute;left:50%;top:90%;transform:translateX(-50%);width:max-content;max-width:calc(100% + 40px);text-align:center}
-.mbox .say{display:block;white-space:nowrap;font:400 clamp(23px,2vw,30px)/1.3 var(--pen);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
-.mbox .note{display:block;margin-top:9px;font-size:14px;line-height:1.4;opacity:var(--muted);text-wrap:balance}
-.mbox.sent .say{text-decoration:none}
+/* a note scribbled beside the mailbox, its arrow pointing at the letter; under it, what happens */
+.mbox .say{position:absolute;left:calc(83.5% + 26px);bottom:10%;width:min-content;font:400 clamp(28px,2.4vw,36px)/.82 var(--pen);text-align:center;transform:rotate(-12deg);transition:opacity .3s}
+.mbox .mat{left:0;top:0;transition:opacity .25s}
+.mbox.sent .mat{opacity:0}
+.mbox.wait:not(.go) .say{opacity:0}
+.mbox .note{position:absolute;left:50%;top:calc(91% + 10px);transform:translateX(-50%);width:max-content;max-width:calc(100% + 40px);text-align:center;font-size:14px;line-height:1.4;opacity:var(--muted);text-wrap:balance}
 .no-world .last{margin-top:-1px;background:linear-gradient(rgb(7,14,12) 2px,rgba(16,33,28,.97) 60svh)}   /* no WebGL: the still of the island stays out of this screen too */
 #contact p{margin-top:22px;font-size:18px;opacity:var(--soft)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:26px}
@@ -189,7 +198,7 @@ html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is 
 .links a{display:inline-flex;align-items:center;gap:10px;min-height:44px;opacity:var(--soft);font-size:16px}
 .links a[hidden]{display:none}
 .links svg{height:18px;width:auto}
-.dimmed .links svg{filter:brightness(1.28)}   /* Samsung's dark mode: see world.src.js */
+.dimmed .links svg,.dimmed .mat{filter:brightness(1.28)}   /* Samsung's dark mode: see world.src.js */
 /* Icons: Font Awesome Free 6.5.2, CC BY 4.0, fontawesome.com */
 footer{padding:clamp(34px,9svh,96px) 0 20px;font-size:15px;background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,.88) 80%)}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 24px}
@@ -230,14 +239,15 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 
 @media (hover:hover) and (pointer:fine){
   nav ul a:hover,.links a:hover,footer a:hover{color:var(--text)}
-  .btn:hover{background:#702351}
+  .btn:hover{filter:var(--mint)}
   .work:hover h3,.m-next a:hover,.mail span:hover{color:var(--accent-lt)}
   .m-close:hover{background:var(--panel-hi)}
   .m-arrow:hover{background:var(--panel-hi)}
   .m-thumbs button:hover{opacity:1}
 }
 
-@media (max-width:1080px){.work{flex-basis:calc(var(--ar)*215px)}.tk{grid-template-columns:1fr}.bench{max-width:520px;margin:0 auto}}
+@media (max-width:1080px){.mbox{right:74px}.work{flex-basis:calc(var(--ar)*215px)}.tk{grid-template-columns:1fr}.bench{max-width:520px;margin:0 auto}}
+@media (min-width:861px) and (max-width:1080px){#contact .in{max-width:58%}}
 @media (max-width:860px) and (orientation:portrait){
   /* phones: name and role together, then the island, then the button, all on one axis */
   .hero .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding-top:1.5vh;padding-bottom:26px}
@@ -255,9 +265,8 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .no-world .bye{background-position:50% 19%;background-size:auto 48svh}
   .bye p{font-size:clamp(23px,calc(var(--in)/13.4),40px);line-height:1.32}
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
-  .mbox{--w:clamp(130px,min(64vw,36svh,100svh - 500px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(1.8svh - var(--w)*.06) auto calc(64px - var(--w)*.1 + clamp(8px,2.9svh,34px))}
-  .mbox .tag{max-width:var(--in)}
-  .mbox .note{font-size:clamp(13px,calc(var(--in)/24),14px)}
+  .mbox{--w:clamp(130px,min(64vw,36svh,100svh - 500px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(1.8svh - var(--w)*.06) auto calc(54px - var(--w)*.1 + clamp(8px,2.9svh,34px))}
+  .mbox .note{max-width:var(--in);font-size:clamp(13px,calc(var(--in)/24),14px)}
   #contact p{margin-top:clamp(12px,1.9svh,22px);text-wrap:balance;font-size:clamp(15px,calc(var(--in)/28.8),18px)}
   .mail{margin-top:clamp(8px,1.8svh,24px);gap:4px 14px}
   .mail span{font-size:clamp(17px,calc(var(--in)/16.5),27px)}
@@ -397,7 +406,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
         <h1>Alessio Coppola</h1>
         <div class="role">3D Generalist</div>
       </div>
-      <a class="btn" href="#work">Explore works <svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M169.4 470.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 370.8 224 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 306.7L54.6 265.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg></a>
+      <a class="btn" href="#work">Explore works</a>
     </div>
   </div>
 
@@ -453,7 +462,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
     <div class="wrap"><div class="in">
       <h2>Have a character, creature or asset in mind?</h2>
       <p>I'm open to studio positions, collaborations and commissions.</p>
-      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" draggable="false"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" data-turn="-.3" aria-hidden="true"></canvas><span class="tag"><span class="say" aria-live="polite">Write to me</span><span class="note">Opens your mail app and copies my address</span></span></a>
+      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" draggable="false"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" data-turn="-.3" aria-hidden="true"></canvas><span class="say" aria-live="polite">Click here</span><span class="note">It opens your mail app and copies my address</span></a>
       <div class="mail"><span id="addr" role="button" tabindex="0" aria-live="polite" title="Copy">alessiocoppola001@gmail.com</span></div>
       <div class="links">
         <a id="linkedin" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></svg>LinkedIn</a>
@@ -547,7 +556,7 @@ PROJECTS.forEach((p,idx)=>{
   const a=document.createElement('a'),v=p.loop||p.video;a.className='work'+(p.strip?' strip':'');a.id=p.id;a.href='#'+p.id;
   a.style.setProperty('--ar',p.ar*(p.strip?p.images.length:1));
   const panes=(p.strip?p.images:[p.cover]).map(s=>`<span class="pane${s===p.cover?' live':''}"><img src="${s}" alt="${s===p.cover?p.title:''}" loading="lazy">${s===p.cover&&v?`<video src="${v}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`:''}</span>`).join('');
-  a.innerHTML=`<span class="frame">${panes}</span><span class="cap"><h3>${p.title}</h3><span class="kind">${kind(p)}</span></span>`;
+  a.innerHTML=`<span class="frame">${panes}</span><span class="cap"><h3>${p.title}</h3><span class="kind">${kind(p)}</span>${idx?'':'<span class="open" aria-hidden="true">open me</span>'}</span>`;
   a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();openModal(idx,true)};
   const vid=a.querySelector('video');
   if(vid){
@@ -569,9 +578,9 @@ el.onclick=copy;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefau
 // the mailbox: on a computer it opens a new Gmail message with the address already in, on phones the mail app.
 // It also copies the address, for those who use neither. The letter drops in first, then the mail opens
 {const a=document.querySelector('.mbox'),say=a.querySelector('.say'),pc=matchMedia('(hover:hover) and (pointer:fine)').matches;let t,go=0,wait=0;
-if(pc){a.href='https://mail.google.com/mail/?view=cm&fs=1&to=alessiocoppola001@gmail.com';a.target='_blank';a.rel='noopener';a.querySelector('.note').textContent='Opens Gmail and copies my address'}
+if(pc){a.href='https://mail.google.com/mail/?view=cm&fs=1&to=alessiocoppola001@gmail.com';a.target='_blank';a.rel='noopener';a.querySelector('.note').textContent='It opens Gmail and copies my address'}
 document.addEventListener('click',e=>{if(go||e.defaultPrevented||!e.target.closest('.mbox'))return;if(wait){e.preventDefault();return}
-navigator.clipboard?.writeText('alessiocoppola001@gmail.com').then(()=>{say.textContent='Address copied';a.classList.add('sent');clearTimeout(t);t=setTimeout(()=>{say.textContent='Write to me';a.classList.remove('sent')},4000)}).catch(()=>{});
+navigator.clipboard?.writeText('alessiocoppola001@gmail.com').then(()=>{say.textContent='Address copied';a.classList.add('sent');clearTimeout(t);t=setTimeout(()=>{say.textContent='Click here';a.classList.remove('sent')},4000)}).catch(()=>{});
 if(e.ctrlKey||e.metaKey||e.shiftKey||!document.documentElement.classList.contains('world-on')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 // on phones the link is pressed again when the letter is in: under a second, or the phone no longer takes it for a tap
 e.preventDefault();wait=1;setTimeout(()=>{wait=0;if(!pc){go=1;a.click();go=0;return}const w=open(a.href,'_blank');if(w)w.opener=null;else location.href=a.href},pc?480:850)})}
@@ -657,7 +666,52 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.parentNode.parentNode.className==='bye')io2.observe(el);else if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=30" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script>
+// pencil marks: every line is gone over a few times by a hand that never passes twice on the same spot. The same drawing at every visit
+(function(){
+  var seed=1,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function R(a,b){seed=seed*16807%2147483647;return a+(b-a)*seed/2147483647}
+  function n(x){return x.toFixed(1)}
+  function curve(P){var d='M'+n(P[0][0])+' '+n(P[0][1]);for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],e=P[Math.min(P.length-1,i+2)];
+    d+='C'+n(b[0]+(c[0]-a[0])/6)+' '+n(b[1]+(c[1]-a[1])/6)+' '+n(c[0]-(e[0]-b[0])/6)+' '+n(c[1]-(e[1]-b[1])/6)+' '+n(c[0])+' '+n(c[1])}return d}
+  function at(P,t){t*=P.length-1;var i=Math.max(0,Math.min(P.length-2,Math.floor(t))),u=t-i,a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],e=P[Math.min(P.length-1,i+2)];
+    return[0,1].map(function(k){return .5*(2*b[k]+(c[k]-a[k])*u+(2*a[k]-5*b[k]+4*c[k]-e[k])*u*u+(3*b[k]-a[k]-3*c[k]+e[k])*u*u*u)})}
+  // a line gone over k times: spread is how far apart the passes are at the ends, o0 and o1 how much longer or shorter each one is
+  function line(P,k,spread,o0,o1){var out=[];while(k--){var a=R(-o0,o0*.4),b=1+R(-o1*.4,o1),x=R(-spread,spread),y=R(-spread,spread),X=R(-spread,spread),Y=R(-spread,spread),q=[];
+    for(var i=0;i<8;i++){var u=i/7,p=at(P,a+(b-a)*u);q.push([p[0]+x*(1-u)+X*u+R(-.35,.35),p[1]+y*(1-u)+Y*u+R(-.35,.35)])}out.push(curve(q))}return out}
+  // the head of an arrow: a rounded V for every pass
+  function head(x,y,dir,len,k,spread,open){var out=[];while(k--){var X=x+R(-spread,spread),Y=y+R(-spread,spread),l=len*R(.86,1.12),r=len*R(.86,1.12),a=dir+Math.PI-open+R(-.07,.07),b=dir+Math.PI+open+R(-.07,.07);
+    out.push(curve([[a,l],[a+.05,l*.5],[a+.12,len*.09],[dir,1],[b-.12,len*.09],[b-.05,r*.5],[b,r]].map(function(v){return[X+Math.cos(v[0])*v[1],Y+Math.sin(v[0])*v[1]]})))}return out}
+  function ring(w,h,k,from){var out=[];while(k--){var c=R(.95,1.01),x=w/2+R(-3,3),y=h/2+R(-2,2),f=from+R(-.3,.3),g=R(1.02,1.09),q=[];
+    for(var i=0;i<23;i++){var t=f+i/22*Math.PI*2*g,z=c+i/22*.05;q.push([x+Math.cos(t)*(w/2+4)*z+R(-.8,.8),y+Math.sin(t)*(h/2+2)*z+R(-.7,.7)])}out.push(curve(q))}return out}
+  // groups: [strokes, milliseconds for each]; one stroke starts a little before the one before it ends
+  function draw(el,w,h,width,groups,css){var old=el.querySelector('.mat');if(old)old.remove();var t=0,s='';
+    groups.forEach(function(g){g[0].forEach(function(d){s+='<path pathLength="1" d="'+d+'" stroke-width="'+(width*R(.85,1.15)).toFixed(2)+'" style="--o:'+R(.82,1).toFixed(2)+';--t:'+g[1]+'ms;--d:'+Math.round(t)+'ms"/>';t+=g[1]*.72})});
+    el.insertAdjacentHTML('beforeend','<svg class="mat" aria-hidden="true" viewBox="0 0 '+n(w)+' '+n(h)+'" style="'+css+'">'+s+'</svg>')}
+  function seen(el,share,delay){if(still)return;el.classList.add('wait');new IntersectionObserver(function(es,io){if(!es[es.length-1].isIntersecting)return;io.disconnect();setTimeout(function(){el.classList.add('go')},delay)},{threshold:share}).observe(el)}
+
+  function button(){var b=document.querySelector('.hero .btn'),w=b.offsetWidth,h=b.offsetHeight,x=w-43,y=h/2-12;seed=77;
+    draw(b,w,h,1.25,[[ring(w,h,4,-2.5),300],[line([[x-1,y],[x+1,y+11],[x,y+23]],4,1.5,.06,.02),90],[head(x,y+24,Math.PI/2,11,3,1.4,.75),110]],'left:0;top:0;width:'+w+'px;height:'+h+'px')}
+  // measured in the size of the letters, so they follow them on every screen
+  function titles(){[].forEach.call(document.querySelectorAll('#work h2,#about h2,#toolkit h2'),function(el,k){
+    var g=document.createRange(),f=parseFloat(getComputedStyle(el).fontSize)/50;g.selectNodeContents(el);var w=g.getBoundingClientRect().width/f;seed=101+k*13;
+    draw(el,w,20,1.3,[[line([[0,7],[w*.33,4],[w*.68,5],[w,2]],3,2.6,.02,.04),200],[line([[w*.99,7],[w*.6,9],[w*.22,12],[w*.12,14]],2,1.8,.02,.05),190]],'left:0;top:calc(100% + .06em);width:'+(w/50).toFixed(3)+'em;height:.4em');
+    el.style.setProperty('--from',el.textContent.length*55+120+'ms');if(!still)el.classList.add('wait')})}
+  function open(){var el=document.querySelector('.open');if(!el)return;seed=55;var w=52,h=30;
+    draw(el,w,h,1.25,[[line([[2,h],[w*.42,h*1.02],[w*.68,h*.62],[w*.7,h*.04]],4,2,.07,.03),150],[head(w*.7,h*.02,-Math.PI/2,12,3,1.6,.6),130]],'left:calc(100% + 5px);top:-16px;width:52px;height:30px');seen(el,1,500)}
+  // the arrow of the mailbox leaves from the note and ends beside the letter
+  var box=document.querySelector('.mbox'),was=0;
+  function arrow(){var w=box.offsetWidth,say=box.querySelector('.say');if(!w||w===was)return;was=w;
+    var x=say.offsetLeft+say.offsetWidth*.66,y=say.offsetTop-6,Y=Math.min(w*.5,y-36),X=w*(Y<w*.42?.875:.835)+5,W=x+say.offsetWidth*.42;seed=29;
+    var P=[[x,y],[W,y-(y-Y)*.38],[W-(W-X)*.22,Y+(y-Y)*.1],[X,Y]];
+    draw(box,w,w,1.3,[[line(P,5,Math.min(3.6,w*.013),.07,.03),190],[head(X,Y,Math.PI+.12,Math.max(17,w*.085),4,Math.min(2.8,w*.01),.56),140]],'width:'+w+'px;height:'+w+'px')}
+  function start(){button();titles();open();arrow();seen(box,.6,700);new ResizeObserver(arrow).observe(box);
+    if(still)return;var b=document.querySelector('.hero .btn');b.classList.add('wait');function ready(){setTimeout(function(){b.classList.add('go')},1100)}
+    if(window.__revealed)ready();else addEventListener('world-reveal',ready,{once:true})}
+  document.fonts&&document.fonts.load?document.fonts.load('25px "Hand Pen"').then(start,start):start();
+})();
+</script>
+<script type="module" src="3d/world.min.js?v=31" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

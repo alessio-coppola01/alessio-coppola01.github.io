@@ -299,13 +299,13 @@ function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
   // it ends just below the screen, and comes up together with the mailbox, never after it. The island goes on at its own pace: only the specks next to it wait for it
   const x1 = pX, low = H * 1.15, box = txt + pTop - hTop, there = box + pH * .42, soft = Math.max(0, 1 - Math.abs(there - low) / (H * .12)), y1 = Math.min(there, low) - soft * soft * H * .03;
   const ax = mix(at.x, at.x1, came), ay = mix(at.y, at.y1, came), ah = mix(at.h, at.h1, came);
-  const s0 = .05 + .3 * Math.min(1, at.h / (.45 * vh)), wide = n ? W : Math.min(W * .34, H * .5), many = SWARM * MathUtils.clamp((y1 - ay) / (.9 * H), .4, 1);
+  const s0 = .05 + .3 * Math.min(1, at.h / (.45 * vh)), wide = n ? W : Math.min(W * .34, H * .5), many = SWARM * MathUtils.clamp(Math.hypot(y1 - ay, x1 - ax) / (.9 * H), .4, 1);
   for (let i = 0; i < SWARM; i++) {
     let k = swarm.k[i] += swarm.v[i] * dt; if (k > 1) k = swarm.k[i] = 0;
     // the island is far and the mailbox is close: at first they are specks that hardly move, then they come nearer, larger and faster
     const g = Math.pow(k, 1.45), s = s0 + 2.2 * Math.pow(g, 1.5), m = u / s, near = (1 - g) ** 5, amp = (ah * .7 * (1 - g) + wide * Math.min(1, g * 1.7) * Math.min(1, (y1 - ay) / (.7 * H))) * (1 - Math.pow(g, 4) * .92);
     const x = ax + (at.x - ax) * near + (x1 - ax) * MathUtils.smoothstep(g, 0, .84) + (Math.sin(g * 8 + 2.6) * .3 + swarm.a[i] * .17 + Math.sin(t * .9 + swarm.b[i]) * .03) * amp;
-    const y = ay + (at.y - ay) * near + g * (y1 - ay) + Math.sin(t * 1.3 + swarm.b[i] * 2) * 8 * s;
+    const y = ay + (at.y - ay) * near + g * (y1 - ay) - Math.sin(Math.PI * g) * came * Math.abs(x1 - ax) * .3 + Math.sin(t * 1.3 + swarm.b[i] * 2) * 8 * s;
     let f = i < many ? Math.min(1, k * 7) * Math.min(1, (1 - k) * 12) * (2.6 - 1.6 * Math.min(1, g * 2)) * at.o : 0;
     if (n) f *= 1 - .62 * MathUtils.smoothstep(y, txt - 30, txt) * (1 - MathUtils.smoothstep(y, box - 20, box + 10));   // on phones they pass behind the words: dimmer there
     if (bye1) f *= 1 - .8 * said * MathUtils.smoothstep(y, bye1.top - 26, bye1.top - 2) * (1 - MathUtils.smoothstep(y, bye1.bottom + 2, bye1.bottom + 26));
@@ -423,9 +423,10 @@ function frame(now) {
     isle.position.set(0, 0, 0); world.updateMatrixWorld(); away.copy(isleMid); world.localToWorld(away); away.applyMatrix4(camera.matrixWorldInverse);
     const zb = -away.z, hb = isleTall / (u1 * zb), xb = W / 2 - ox + away.x / (u1 * zb), yb = H / 2 - oy - away.y / (u1 * zb);
     // first back to a size that can be seen whole, then away, sliding towards the vanishing point as it shrinks
-    const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = n ? MathUtils.clamp((hTop - 70) * .6, 14, .06 * vh) : .085 * vh;
+    // it does not vanish: it stops far away beside the mailbox, small and in the haze, clear of every word
+    const side = Math.max(0, pX - pH * .36), h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = n ? Math.min(.19 * vh, side * 1.2, pH * .72) : Math.min(.3 * vh, .2 * W);
     const h = h0 * Math.pow(h1 / h0, leave), z = (h - h1) / (h0 - h1);
-    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? W / 2 : mLeft - .03 * W, y1 = n ? (72 + hTop) / 2 : Math.max(.2 * vh, 78 + h1 / 2);
+    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? side * .53 : mLeft - .085 * W, y1 = n ? pTop + h1 / 2 + pH * .05 + Math.min(0, title - hTop) : pTop + pH * .62;   // on tiny phones the page goes on a little: it goes with it
     at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1), x1, y1, h1 };
     // the goodbye comes up with the page and is already being written while it does; it is gone before the title arrives
     const say = MathUtils.smoothstep(s, -.85, -.6) * MathUtils.smoothstep(sr, -.34, -.24) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
@@ -435,7 +436,8 @@ function frame(now) {
     // the sky turns to the view of the contacts, and the island is put where it has to be
     bx = n ? ox : mix(ox, -.25 * W, back); by = n ? oy : mix(oy, H * .05, back);
     lens(mix(ang, -.1 + Math.sin(t * .22) * .07 + cmx * .12, back), mix(dist, 16, back), mix(ht, 2.8 - cmy * .6, back), mix(ly, 1.2, back), bx, by);
-    const d = isleTall / (at.h * u1), f = Math.max(leave * (n ? .8 : .55), n ? .72 * MathUtils.clamp((at.y + at.h / 2 + 10 - title) / 60, 0, 1) : 0), fog = scene.fog;
+    const over = Math.min(at.y + at.h / 2, title + pTop - hTop) - Math.max(at.y - at.h / 2, title);          // on phones the title passes in front of it: the haze thickens meanwhile
+    const d = isleTall / (at.h * u1), f = Math.max(leave * .45, n ? .72 * MathUtils.clamp(over / 60, 0, 1) : 0), fog = scene.fog;
     away.set((at.x + bx - W / 2) * u1 * d, (H / 2 - at.y - by) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
     isle.position.copy(world.worldToLocal(away)).sub(isleMid);
     fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance, thicker if the title has got there first
