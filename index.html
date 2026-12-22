@@ -151,6 +151,8 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 .no-world canvas.desk,canvas.desk.fb{background-image:url(img/fallback/desk.webp)}
 .no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp?v=2)}
 
+/* on upright phones, between the skills and the contacts: the island in small and a goodbye */
+.bye{display:none}
 /* contact: the text, and the mailbox beside it; on upright phones the mailbox comes after the phrase, with address and links below */
 /* text and mailbox fill a screen of their own; the footer comes after it. On upright phones they share the last screen */
 .last{display:flex;flex-direction:column;margin-top:-1px;min-height:100vh;min-height:100svh;background:linear-gradient(rgb(7,14,12) 2px,rgba(7,14,12,.93) 50px,rgba(7,14,12,0) 420px)}
@@ -233,8 +235,13 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .role{font-size:clamp(27px,8.4vw,44px);margin-top:clamp(18px,3.2vh,34px)}
   /* contact: the last screen of the page, text and mailbox in the middle of it. The text stays compact, also in the small windows of Instagram and the like */
   /* after the skills a pause, where the dark slowly opens on the sky: a new section, with no line between the two */
-  .last{--in:calc(100vw - 2*var(--pad));--gap:22svh;min-height:calc(100svh + var(--gap));background:linear-gradient(rgb(7,14,12) 2px,rgba(7,14,12,.92) 8svh,rgba(7,14,12,.72) 20svh,rgba(7,14,12,.38) 36svh,rgba(7,14,12,.12) 50svh,rgba(7,14,12,0) 62svh)}
-  #contact{flex:1;min-height:0;padding:calc(84px + var(--gap)) 0 14px;scroll-margin-top:calc(-1*var(--gap))}
+  .last{--in:calc(100vw - 2*var(--pad));--isle:min(52vw,30svh);--gap:calc(var(--isle)*1.3 + 7svh + 74px);min-height:calc(100svh + var(--gap));background:linear-gradient(rgb(7,14,12) 2px,rgba(7,14,12,.92) 8svh,rgba(7,14,12,.72) 20svh,rgba(7,14,12,.38) 36svh,rgba(7,14,12,.12) 50svh,rgba(7,14,12,0) 62svh)}
+  #contact{flex:1;min-height:0;padding:84px 0 14px}
+  .bye{display:block;flex:none;height:var(--gap);padding-top:3svh;text-align:center}
+  .islet{display:block;width:calc(var(--isle)*1.26);aspect-ratio:.82;margin:calc(var(--isle)*-.11) auto calc(2svh - var(--isle)*.11);opacity:0;transition:opacity .8s;touch-action:pan-y;cursor:grab}
+  .islet.ready,.islet.fb,.no-world .islet{opacity:1}
+  .islet.fb,.no-world .islet{background:url(img/fallback/isle.webp) center/contain no-repeat}
+  .bye p{font:400 clamp(23px,calc(var(--in)/13.4),40px)/1.32 var(--pen);opacity:var(--soft)}
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
   .mbox{--w:clamp(130px,min(64vw,36svh,100svh - 500px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(1.8svh - var(--w)*.06) auto calc(64px - var(--w)*.1 + clamp(8px,2.9svh,34px))}
   .mbox .tag{max-width:var(--in)}
@@ -428,6 +435,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   </section>
 
   <div class="last">
+  <div class="bye"><canvas class="islet" aria-hidden="true"></canvas><p role="note">Leaving the island?</p><p role="note">Leave me a letter before you go.</p></div>
   <section id="contact">
     <div class="wrap"><div class="in">
       <h2>Have a character, creature or asset in mind?</h2>
@@ -617,10 +625,10 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     list.forEach(function(t){var f=document.createDocumentFragment();t.nodeValue.split(/(C)/).forEach(function(x){if(!x)return;if(x==='C'){var sp=document.createElement('span');sp.className='C';sp.textContent='C';f.appendChild(sp)}else f.appendChild(document.createTextNode(x))});t.parentNode.replaceChild(f,t)})})}
   var motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(nd){if(nd.nodeType===3&&nd.nodeValue.indexOf('C')>=0&&nd.parentNode&&nd.parentNode.nodeType===1){capC(nd.parentNode);return}if(nd.nodeType===1&&!nd.classList.contains('C')&&!nd.classList.contains('ch')&&!nd.classList.contains('w'))capC(nd)})})}).observe(document.body,{childList:true,subtree:true});
-  if(motion){[].forEach.call(document.querySelectorAll('h1,main h2'),function(el){el.setAttribute('aria-label',el.textContent);el.classList.add('hw')})}
+  if(motion){[].forEach.call(document.querySelectorAll('h1,main h2,.bye p'),function(el){el.setAttribute('aria-label',el.textContent);el.classList.add('hw')})}
   capC(document.body);
   if(!motion)return;
-  var els=[].slice.call(document.querySelectorAll('h1,main h2'));
+  var els=[].slice.call(document.querySelectorAll('h1,main h2,.bye p'));
   els.forEach(function(el){var t=el.textContent,i=0;el.setAttribute('aria-label',t);el.classList.add('hw');el.textContent='';
     t.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){el.appendChild(document.createTextNode(' '));return}
       var ws=document.createElement('span');ws.className='w';ws.setAttribute('aria-hidden','true');
@@ -631,7 +639,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=18" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=19" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

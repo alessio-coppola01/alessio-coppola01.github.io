@@ -4,7 +4,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Points, SphereGeometry, BufferGeometry,
   Float32BufferAttribute, ShaderMaterial, HemisphereLight, DirectionalLight, BackSide, AdditiveBlending,
   Vector3, MathUtils, SRGBColorSpace, Box3, FileLoader, Texture, DataTexture, LinearFilter,
-  LinearMipmapLinearFilter, BufferAttribute, BoxGeometry, MeshStandardMaterial
+  LinearMipmapLinearFilter, BufferAttribute, BoxGeometry, MeshStandardMaterial, WebGLRenderTarget, Camera
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -254,11 +254,59 @@ fetched(loader, 'island-shape.glb', 'shape').then((g) => {
     scene.traverse((o) => { const ms = o.material ? [].concat(o.material) : [];
       ms.forEach((mt) => Object.values(mt).forEach((v) => { if (v && v.isTexture) renderer.initTexture(v); })); });
     const warm = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera));
-    warm.catch(() => {}).then(() => { stage('gpu');
+    warm.catch(() => {}).then(() => islet(m, mat)).then(() => { stage('gpu');
       // one real frame drawn with everything in place, then the world is ready
       requestAnimationFrame(() => requestAnimationFrame(() => stage('ready'))); });
   });
 }).catch(failed);
+/* ---------- the island in small, floating between the skills and the contacts (upright phones) ---------- */
+// it has a canvas of its own in the page, so it scrolls exactly with the words under it. Nothing more to download: same shape,
+// and the textures already on the GPU, copied at a smaller size
+const upright = matchMedia('(max-width:860px) and (orientation:portrait)');
+function smaller(t, n, srgb) {
+  const rt = new WebGLRenderTarget(n, n, { depthBuffer: false }), px = new Uint8Array(n * n * 4), g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  const q = new Mesh(g, new ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: t } },
+    vertexShader: 'varying vec2 u; void main(){ u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `uniform sampler2D t; varying vec2 u; void main(){ vec3 c = texture2D(t, u).rgb; gl_FragColor = vec4(${srgb ? 'mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c))' : 'c'}, 1.); }` }));
+  q.frustumCulled = false; const s = new Scene(); s.add(q);
+  try { renderer.setRenderTarget(rt); renderer.render(s, new Camera()); renderer.readRenderTargetPixels(rt, 0, 0, n, n, px); }
+  finally { renderer.setRenderTarget(null); rt.dispose(); g.dispose(); q.material.dispose(); }
+  const d = new DataTexture(px, n, n); if (srgb) d.colorSpace = SRGBColorSpace; d.wrapS = t.wrapS; d.wrapT = t.wrapT; d.channel = t.channel; d.anisotropy = 4;
+  d.magFilter = LinearFilter; d.minFilter = LinearMipmapLinearFilter; d.generateMipmaps = true; d.needsUpdate = true; return d;
+}
+async function islet(model, mat) {
+  const cv = document.querySelector('.islet'); if (!cv || cv.dataset.on) return;
+  if (!upright.matches) { upright.addEventListener('change', () => islet(model, mat), { once: true }); return; }   // a tablet may be turned later
+  cv.dataset.on = 1;
+  try {
+    const r = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.outputColorSpace = SRGBColorSpace; r.setClearColor(0x000000, 0);
+    const sc = new Scene(); sc.add(new HemisphereLight(0x9fd6c4, 0x2a1a2c, 1.25));
+    const a = sun.clone(), b = rim.clone(); sc.add(a, b);
+    const skin = mat.clone();
+    if (mat.map) skin.map = smaller(mat.map, 1024, true);
+    if (mat.normalMap) skin.normalMap = smaller(mat.normalMap, 1024);
+    if (mat.roughnessMap) skin.roughnessMap = skin.metalnessMap = smaller(mat.roughnessMap, 512);
+    const m = model.clone(); m.traverse((o) => { if (o.isMesh) o.material = skin; }); m.updateMatrixWorld(true);
+    const box = new Box3().setFromObject(m), z = box.getSize(new Vector3()), c = box.getCenter(new Vector3());
+    m.position.sub(c); const h = new Group(); h.add(m); sc.add(h);
+    const D = z.y * 2.6, cam = new PerspectiveCamera(2 * Math.atan(z.y * .6 / D) * 180 / Math.PI, 1, .1, D * 3);
+    cam.position.set(0, D * .1, D); cam.lookAt(0, 0, 0);
+    let fw = 0, fh = 0, on = false, drag = null, dx = 0, rot = .12, tt = 0, lt = performance.now();
+    const fit = () => { const w = cv.clientWidth, H = cv.clientHeight; if (!w || !H || (w === fw && H === fh)) return; fw = w; fh = H;
+      r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, H, false); cam.aspect = w / H; cam.updateProjectionMatrix(); };
+    const draw = () => { h.rotation.y = rot + (reduce ? 0 : Math.sin(tt * .32) * .16); h.rotation.z = reduce ? 0 : Math.sin(tt * .47) * .012; h.position.y = reduce ? 0 : Math.sin(tt * .7) * z.y * .016; r.render(sc, cam); };
+    fit(); try { await r.compileAsync(sc, cam); } catch (e) { /* it compiles at the first frame */ }
+    draw(); cv.classList.add('ready');
+    new IntersectionObserver((es) => { on = es[0].isIntersecting; if (on) fit(); }, { rootMargin: '80px' }).observe(cv); addEventListener('resize', fit);
+    cv.addEventListener('pointerdown', (e) => { drag = e.clientX; }); addEventListener('pointerup', () => { drag = null; }); addEventListener('pointercancel', () => { drag = null; });
+    cv.addEventListener('pointermove', (e) => { if (drag != null) { dx += (e.clientX - drag) * .012; drag = e.clientX; } });
+    (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.05, (now - lt) / 1000); lt = now;
+      if (!on || document.hidden) return;
+      tt += dt; const q = cv.getBoundingClientRect(), sp = MathUtils.clamp(1 - (q.top + q.height / 2) / vh, 0, 1);
+      rot += (.42 - sp * .6 + dx - rot) * Math.min(1, dt * 5); draw(); })(lt);
+  } catch (e) { cv.classList.add('fb'); }                       // no room for it: its still picture
+}
 /* ---------- glow sprites (soft halos) ---------- */
 const glowMat = new ShaderMaterial({
   transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false,
@@ -285,6 +333,27 @@ flyMat.vertexShader = `attribute float size; attribute vec3 col; attribute float
     gl_PointSize = size * uPix * 300. / -mv.z; vC = col; vA = pow(.5 + .5 * sin(uTime * 2.2 + ph * 3.), 2.); }`;
 const flies = new Points(fly, flyMat); world.add(flies);
 
+/* ---------- a swarm that leaves the small island and goes down, past the words, towards the mailbox ---------- */
+const SWARM = 64, swarm = { k: [], v: [], a: [], b: [], y: null }, trail = new BufferGeometry(), bye = document.querySelector('.bye'), post = document.querySelector('.mbox');
+{ const size = [], ph = [], hue = [];
+  for (let i = 0; i < SWARM; i++) { swarm.k.push(rnd()); swarm.v.push(R(.035, .075)); swarm.a.push(R(-1, 1)); swarm.b.push(R(0, 60)); size.push(.45 + rnd() * rnd() * 1.35); ph.push(R(0, 60)); hue.push(rnd() < .8 ? [.5, 1, .38] : [1, .82, .45]); }
+  swarm.hue = hue; trail.setAttribute('position', new BufferAttribute(new Float32Array(SWARM * 3), 3)); trail.setAttribute('col', new BufferAttribute(new Float32Array(SWARM * 3), 3));
+  trail.setAttribute('size', new Float32BufferAttribute(size, 1)); trail.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
+const swarmPts = new Points(trail, glowMat); swarmPts.frustumCulled = false; swarmPts.visible = false; scene.add(swarmPts);
+function stepSwarm(dt) {
+  const q = bye && !reduce && shown > .004 ? bye.getBoundingClientRect() : null, e = q && q.height > 0 ? post.getBoundingClientRect() : null, up = e && e.bottom > 0 && q.top < H;
+  swarmPts.visible = !!up; if (!up) { swarm.y = null; return; }
+  swarm.y = swarm.y === null || Math.abs(q.top - swarm.y) > H ? q.top : swarm.y + (q.top - swarm.y) * Math.min(1, dt * 14);   // they follow the page a little late, as things in the air do
+  const D = 14, u = 2 * D * Math.tan(camera.fov * Math.PI / 360) / H, p = trail.attributes.position, c = trail.attributes.col, from = q.height * .32, len = e.top + e.height * .42 - q.top - from;   // from the foot of the island to the slot of the mailbox
+  for (let i = 0; i < SWARM; i++) {
+    let k = swarm.k[i] += swarm.v[i] * dt; if (k > 1) k = swarm.k[i] = 0;
+    const w = 1 - k * k * .92, x = (Math.sin(k * 9 + 2.4) * .3 * w + swarm.a[i] * .16 * w + Math.sin(t * .9 + swarm.b[i]) * .025) * W;
+    const y = swarm.y + from + k * len + Math.sin(t * 1.3 + swarm.b[i] * 2) * 7, f = Math.min(1, k * 7) * Math.min(1, (1 - k) * 9);
+    p.setXYZ(i, x * u, (H / 2 - y) * u, -D); c.setXYZ(i, swarm.hue[i][0] * f, swarm.hue[i][1] * f, swarm.hue[i][2] * f);
+  }
+  p.needsUpdate = c.needsUpdate = true; swarmPts.position.copy(camera.position); swarmPts.quaternion.copy(camera.quaternion);
+}
+
 /* ---------- layout, scroll and pointer ---------- */
 let W = 0, H = 0, vh = innerHeight;
 // size to the canvas itself (100lvh): on phones the address bar hiding fires resize events
@@ -306,7 +375,7 @@ addEventListener('scroll', () => { sy = scrollY; }, { passive: true });
 addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; }, { passive: true });
 
 // where the contact section sits in the page (measured again whenever the page changes height)
-const contact = document.getElementById('contact');
+const contact = document.querySelector('.last');           // where the contacts begin, the pause before them included
 let cTop = 1e9;
 const measure = () => { cTop = contact.getBoundingClientRect().top + scrollY; };
 measure(); new ResizeObserver(measure).observe(document.body);
@@ -360,6 +429,7 @@ function frame(now) {
   distant.forEach((g) => { g.position.y = g.userData.y + Math.sin(t * .4 + g.userData.bob) * .5; });
   glowMat.uniforms.uTime.value = flyMat.uniforms.uTime.value = sky.material.uniforms.uTime.value = t;
 
+  stepSwarm(dt);
   if (shown > .004) renderer.render(scene, camera);   // nothing to draw while it is covered
 }
 requestAnimationFrame(frame);
