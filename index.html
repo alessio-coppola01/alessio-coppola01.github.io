@@ -166,6 +166,7 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 .links a{display:inline-flex;align-items:center;gap:10px;min-height:44px;opacity:var(--soft);font-size:16px}
 .links a[hidden]{display:none}
 .links svg{height:18px;width:auto}
+.dimmed .links svg{filter:brightness(1.28)}   /* Samsung's dark mode: see world.src.js */
 /* Icons: Font Awesome Free 6.5.2, CC BY 4.0, fontawesome.com */
 footer{padding:26px 0;font-size:15px;background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,.8))}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 24px}
@@ -222,12 +223,21 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   h1 .w{margin:0 auto}
   .role{font-size:clamp(27px,8.4vw,44px);margin-top:clamp(18px,3.2vh,34px)}
   /* contact: first the tree with its mailbox, alone on the screen; then the text comes up below it */
-  #contact{--sky:min(94svh,1120px);min-height:0;padding-top:var(--sky);padding-bottom:26px;scroll-margin-top:calc(236px - var(--sky));background:linear-gradient(rgba(7,14,12,.95),rgba(7,14,12,0) 26svh,rgba(7,14,12,0) calc(var(--sky) - 90px),rgba(7,14,12,.93) calc(var(--sky) + 6px))}
-  #contact h2{font-size:min(calc((100vw - 2*var(--pad))/9.7),60px)}   /* always two lines, so the mailbox stays in view */
+  /* the text stays compact, so the tree keeps about two thirds of the screen also in the small windows of Instagram and the like */
+  .last{--sky:min(94svh,1120px);--in:calc(100vw - 2*var(--pad));background:linear-gradient(rgba(7,14,12,.95),rgba(7,14,12,0) 26svh,rgba(7,14,12,0) calc(var(--sky) - 90px),rgba(7,14,12,.93) calc(var(--sky) + 6px))}   /* one background for text and footer: no line between them */
+  #contact{min-height:0;padding-top:var(--sky);padding-bottom:0;scroll-margin-top:calc(236px - var(--sky));background:none}
+  #contact p{margin-top:clamp(12px,1.9svh,22px);font-size:clamp(15px,calc(var(--in)/28.8),18px)}
+  .mail{margin-top:clamp(8px,1.8svh,24px);gap:4px 14px}
+  .mail a{font-size:clamp(16px,calc((var(--in) - 92px)/14.3),27px)}
+  .mail button{padding:0 14px}
+  .links{margin-top:clamp(2px,1.2svh,18px)}
+  #contact h2{font-size:min(calc(var(--in)/9.7),60px)}   /* always two lines, so the mailbox stays in view */
   #contact .in{margin:0 auto;text-align:center}
-  footer{padding:20px 0;background:rgba(7,14,12,.93)}
+  footer{padding:clamp(2px,1.2svh,18px) 0 clamp(8px,1.4svh,18px);font-size:clamp(13px,calc(var(--in)/31.8),15px);background:none}
+  footer .wrap{gap:0 12px}
   .mail,.links{justify-content:center}
-  .no-world #contact{padding-top:72px;scroll-margin-top:0;background:rgba(7,14,12,.95)}
+  .no-world .last{background:rgba(7,14,12,.95)}
+  .no-world #contact{padding-top:72px;scroll-margin-top:0}
   .no-world .mbox{margin:0 auto 14px}
 }
 @media (max-width:860px){
@@ -247,6 +257,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .soft{gap:20px 6px}.soft li{font-size:14px}
   .skillset{gap:10px}.sk{padding:20px 16px 22px}.sk h3{font-size:28px}.sk ul{font-size:15px;gap:8px;margin-top:12px}
 }
+@media (max-width:460px) and (orientation:portrait){footer .wrap{justify-content:center;gap:0 24px}}
 @media (max-width:400px){.brand{font-size:23px}nav ul{font-size:20px;margin-right:-8px}nav ul a{padding:0 8px}}
 @media (max-width:380px){.links{gap:4px 14px}.links a{gap:8px;font-size:15px}}
 @media (max-width:345px){nav{gap:6px}.brand{font-size:20px}nav ul{font-size:18px;margin-right:-6px}nav ul a{padding:0 6px}.sk{padding:18px 13px 20px}}
@@ -396,6 +407,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
     </div>
   </section>
 
+  <div class="last">
   <section id="contact">
     <div class="wrap"><div class="in">
       <div class="mbox" aria-hidden="true"></div>
@@ -409,14 +421,14 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
       </div>
     </div></div>
   </section>
+<footer role="contentinfo">
+  <div class="wrap"><span>© 2026 Alessio Coppola</span><span>All artwork is my own. <a href="privacy.html">Privacy and credits</a></span></div>
+</footer>
+  </div>
 </main>
 
 <!-- the mailbox on the tree is a shortcut to the email: this link follows it on screen -->
 <a id="post" href="mailto:alessiocoppola001@gmail.com" tabindex="-1" aria-hidden="true" hidden></a>
-
-<footer>
-  <div class="wrap"><span>© 2026 Alessio Coppola</span><span>All artwork is my own. <a href="privacy.html">Privacy and credits</a></span></div>
-</footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
   <button class="m-close" id="m-close" aria-label="Close">×</button>
@@ -586,7 +598,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=11"></script>
+<script type="module" src="3d/world.min.js?v=12"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

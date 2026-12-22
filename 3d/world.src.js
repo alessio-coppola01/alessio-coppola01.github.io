@@ -3,7 +3,8 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Points, SphereGeometry, BufferGeometry,
   Float32BufferAttribute, ShaderMaterial, HemisphereLight, DirectionalLight, PointLight, BackSide, AdditiveBlending,
-  Vector3, MathUtils, SRGBColorSpace, Box3, FileLoader, Texture, BufferAttribute
+  Vector3, MathUtils, SRGBColorSpace, Box3, FileLoader, Texture, DataTexture, LinearFilter,
+  LinearMipmapLinearFilter, BufferAttribute
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -77,9 +78,10 @@ const part = (k, p) => dispatchEvent(new CustomEvent('world-part', { detail: { k
 const SIZE = { shape: 820600, color: 356514, rough: 123274, normal: 1270510 };   // bytes, used when the server sends no length
 const prog = (k) => (e) => part(k, Math.min(1, e.loaded / (e.total || SIZE[k])));
 const fileLoader = new FileLoader(); fileLoader.setResponseType('blob');
-// Samsung Internet's dark mode recolours every picture that reaches WebGL through an <img>: the relief and roughness maps came out
-// wrong and the tree looked like polished metal. Bitmaps are not touched, so Chromium browsers use those (as three's GLTFLoader does);
-// the others keep the <img>, which works everywhere
+// Samsung Internet's dark mode takes about 30% of the light from every picture it decodes, also from those that go to WebGL: the relief
+// and roughness maps come out wrong and the tree looks like polished metal, or dull. The page cannot switch it off, but it can see it:
+// each texture is read back from the GPU and its average compared with the one of the file. If a browser changed it, the file is decoded
+// here instead (webp/, a small copy of libwebp) and sent as plain numbers, which no dark mode can touch. Other browsers never load it
 const bitmaps = 'createImageBitmap' in window && /Chrom(e|ium)\//.test(navigator.userAgent);
 const viaImg = (b) => new Promise((ok) => {
   const img = new Image(), url = URL.createObjectURL(b);
@@ -87,27 +89,50 @@ const viaImg = (b) => new Promise((ok) => {
   img.onerror = () => { URL.revokeObjectURL(url); ok(null); };
   img.src = url;
 });
-const tex = (k) => new Promise((ok) => fileLoader.load(MODELS + 'island-' + k + '.webp', async (b) => {
+// average colour of each file, as the GPU gives it (1×1 mipmap)
+const AVG = { color: [72, 110, 66], rough: [254, 130, 0], normal: [126, 128, 228], mailbox0: [99, 74, 56], desk0: [123, 90, 70], desk1: [128, 128, 242], desk2: [254, 154, 7] };
+function average(rd, t) {
+  rd.initTexture(t);
+  const gl = rd.getContext(), fb = gl.createFramebuffer(), px = new Uint8Array(4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, rd.properties.get(t).__webglTexture, Math.floor(Math.log2(Math.max(t.image.width, t.image.height))));
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  if (ok) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); rd.state.reset();
+  return ok ? px : null;
+}
+let unpack = null;
+const pixels = async (buf) => { unpack = unpack || import('./webp/webp.min.js'); return (await unpack).default(buf); };   // → { data, width, height }
+// gives back the texture itself when it is right, otherwise the same one rebuilt from the file's own pixels (null if that fails)
+async function honest(rd, t, key, bytes) {
+  let a = null; try { a = average(rd, t); } catch (e) { /* cannot tell: keep it */ }
+  const ref = AVG[key];
+  if (!a || !ref || ref.every((c, i) => Math.abs(c - a[i]) < 8 + c * .09)) return t;
+  try {
+    const p = await pixels(await bytes()), d = new DataTexture(p.data, p.width, p.height);
+    d.colorSpace = t.colorSpace; d.wrapS = t.wrapS; d.wrapT = t.wrapT; d.channel = t.channel; d.anisotropy = t.anisotropy;
+    d.magFilter = LinearFilter; d.minFilter = LinearMipmapLinearFilter; d.generateMipmaps = true; d.flipY = false; d.needsUpdate = true;
+    t.dispose(); return d;
+  } catch (e) { return key === 'normal' || key === 'rough' ? null : t; }   // a matte tree is better than a shiny one
+}
+const tex = (k, space) => new Promise((ok) => fileLoader.load(MODELS + 'island-' + k + '.webp', async (b) => {
   let pic = null;
   if (bitmaps) try { pic = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { /* use the <img> */ }
   pic = pic || await viaImg(b);
-  let t = null; if (pic) { t = new Texture(pic); t.flipY = false; t.needsUpdate = true; }
+  let t = null;
+  if (pic) { t = new Texture(pic); t.flipY = false; if (space) t.colorSpace = space; t.needsUpdate = true; t = await honest(renderer, t, k, () => b.arrayBuffer()); }
   part(k, 1); ok(t);
 }, prog(k), () => { part(k, 1); ok(null); }));
-// last check, on the device itself: the average colour of a data map, read back from the GPU, must be the one of the file.
-// If a browser changed it anyway the map is left out: a plain matte tree is better than a shiny one
-const AVG = { normal: [127, 127, 228], rough: [254, 130, 1] };
-function intact(t, k) {
-  try {
-    renderer.initTexture(t);
-    const gl = renderer.getContext(), glt = renderer.properties.get(t).__webglTexture, fb = gl.createFramebuffer(), px = new Uint8Array(4);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, glt, Math.log2(t.image.width));   // the 1×1 mipmap
-    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
-    if (ok) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); renderer.state.reset();
-    return !ok || AVG[k].every((a, i) => Math.abs(a - px[i]) < 22);
-  } catch (e) { return true; }
+// the same check for the textures packed inside a model
+async function honestModel(rd, g, name) {
+  const jobs = [], js = g.parser.json;
+  g.scene.traverse((o) => { if (o.isMesh) for (const s of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) {
+    const m = o.material, t = m[s], as = t && g.parser.associations.get(t); if (!as) continue;
+    const d = js.textures[as.textures], n = d.source ?? d.extensions?.EXT_texture_webp?.source, im = js.images[n];
+    if (im && im.mimeType === 'image/webp') jobs.push([m, s, t, name + n, () => g.parser.getDependency('bufferView', im.bufferView)]);
+  } });
+  const done = new Map();
+  for (const [m, s, t, key, bytes] of jobs) { if (!done.has(t)) done.set(t, await honest(rd, t, key, bytes)); m[s] = done.get(t); m.needsUpdate = true; }
 }
 const failed = () => dispatchEvent(new Event('world-ready'));
 loader.load(MODELS + 'island-shape.glb', (g) => {
@@ -123,7 +148,8 @@ loader.load(MODELS + 'island-shape.glb', (g) => {
   let mat; m.traverse((o) => { if (o.isMesh) mat = o.material; });
   // until its textures land the shape must not look like bare metal: plain, matte, earthy
   mat.color.set(0x6b6a52); mat.metalness = 0; mat.roughness = .85;
-  const hung = new Promise((ok) => loader.load(MODELS + 'mailbox.glb', (g) => {
+  const hung = new Promise((ok) => loader.load(MODELS + 'mailbox.glb', async (g) => {
+    await honestModel(renderer, g, 'mailbox').catch(() => {});
     const b = g.scene; b.updateMatrixWorld(true);
     const box = new Box3().setFromObject(b), size = box.getSize(new Vector3());
     b.position.sub(box.getCenter(new Vector3())); post.add(b);
@@ -132,9 +158,9 @@ loader.load(MODELS + 'island-shape.glb', (g) => {
     ok();
   }, undefined, ok));
   (async () => {
-    const color = await tex('color'); if (color) { color.colorSpace = SRGBColorSpace; mat.map = color; mat.color.set(0xffffff); }
-    const rough = await tex('rough'); if (rough && intact(rough, 'rough')) { mat.roughnessMap = mat.metalnessMap = rough; mat.metalness = mat.roughness = 1; }
-    const normal = await tex('normal'); if (normal && intact(normal, 'normal')) mat.normalMap = normal;
+    const color = await tex('color', SRGBColorSpace); if (color) { mat.map = color; mat.color.set(0xffffff); }
+    const rough = await tex('rough'); if (rough) { mat.roughnessMap = mat.metalnessMap = rough; mat.metalness = mat.roughness = 1; }
+    const normal = await tex('normal'); if (normal) mat.normalMap = normal;
     mat.needsUpdate = true;
     await hung;
   })().catch(() => {}).then(() => {
@@ -362,7 +388,8 @@ function mountProp(cv) {
         gl_FragColor = vec4(c / a, a); }`
   });
   const haloMat = auraMat.clone(); haloMat.uniforms.uW.value = .075; haloMat.uniforms.uS.value = 2.2;
-  loader.load(MODELS + cv.dataset.model, (g) => {
+  loader.load(MODELS + cv.dataset.model, async (g) => {
+    await honestModel(r, g, cv.dataset.model.replace('.glb', '')).catch(() => {});
     const m = g.scene; m.updateMatrixWorld(true);
     const box = new Box3().setFromObject(m), size = box.getSize(new Vector3()), c = box.getCenter(new Vector3());
     m.position.sub(c); holder.add(m);
@@ -403,17 +430,18 @@ function mountProp(cv) {
 document.querySelectorAll('canvas.prop').forEach((c) => { try { mountProp(c); } catch (e) { c.classList.add('fb'); } });
 
 /* ---------- pictures in forced dark modes ---------- */
-// Samsung Internet shows every <img> about 30% darker in dark mode, the artworks included, and gives no way to know it. But the same
-// dimming reaches WebGL, so it can be measured: average light of the <img> against the same file decoded as a bitmap (never dimmed).
-// Each picture gets back exactly what was taken. On every other browser one small test finds nothing and it all ends there.
+// the same dark mode shows every <img> about 30% darker, the artworks included. One small test (the portrait, read through the GPU, against
+// the light its file has) tells when it happens; then each picture gets back exactly what was taken. Everywhere else it ends at the test
 if (bitmaps) {
-  const gl = renderer.getContext();
-  const light = (src) => {                                      // total light of a picture, read from a small mipmap
+  const gl = renderer.getContext(), PORTRAIT = 231.3;
+  const light = (src) => {                                      // average light of an <img> or of raw pixels, read from a small mipmap
     const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, lv = Math.max(0, Math.floor(Math.log2(Math.max(w, h))) - 3);
     const mw = Math.max(1, w >> lv), mh = Math.max(1, h >> lv), px = new Uint8Array(mw * mh * 4), tx = gl.createTexture(), fb = gl.createFramebuffer();
     renderer.state.reset(); gl.bindTexture(gl.TEXTURE_2D, tx);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
+    if (src.data) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(src.data.buffer, src.data.byteOffset, src.data.byteLength));
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    gl.generateMipmap(gl.TEXTURE_2D);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, lv);
     gl.readPixels(0, 0, mw, mh, gl.RGBA, gl.UNSIGNED_BYTE, px);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tx);
@@ -424,12 +452,12 @@ if (bitmaps) {
   const known = new Map();                                      // file → light it should have
   const kept = async (img) => {                                 // share of light left: 1 untouched, .7 dimmed
     const url = img.currentSrc || img.src;
-    if (!known.has(url)) { const b = await createImageBitmap(await (await fetch(url)).blob(), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }); known.set(url, light(b)); b.close(); }
+    if (!known.has(url)) known.set(url, light(await pixels(await (await fetch(url)).arrayBuffer())));
     const full = known.get(url); return full < 2 ? 1 : light(img) / full;
   };
   let dimmed = false, usual = 1, queue = Promise.resolve();
   const give = (img) => { queue = queue.then(async () => {
-    if (!dimmed || !img.isConnected || !img.naturalWidth || img.closest('#loader')) return;
+    if (!dimmed || img.dataset.lit || !img.isConnected || !img.naturalWidth || img.closest('#loader')) return;
     let k = await kept(img); if (k > .92 || k < .4) return; if (Math.abs(k - usual) < .09) k = usual;
     img.style.filter = (img.closest('.about') ? 'grayscale(1) ' : '') + `brightness(${(1 / k).toFixed(3)})`; img.dataset.lit = 1;
   }).catch(() => {}); };
@@ -437,12 +465,14 @@ if (bitmaps) {
   const check = async () => {
     try {
       if (!probe.src) { probe.src = 'alessio.webp'; await probe.decode(); }
-      const was = dimmed; usual = await kept(probe); dimmed = usual < .92;
+      const was = dimmed; dimmed = light(probe) / PORTRAIT < .92;
+      if (dimmed) { usual = await kept(probe); dimmed = usual < .92; }
+      document.documentElement.classList.toggle('dimmed', dimmed);
       if (dimmed) document.querySelectorAll('img').forEach((i) => { if (i.complete) give(i); });
       else if (was) document.querySelectorAll('img[data-lit]').forEach((i) => { i.style.filter = ''; delete i.dataset.lit; });
     } catch (e) { /* leave the pictures as they are */ }
   };
-  document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') give(e.target); }, true);   // pictures that arrive later
+  document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') { delete e.target.dataset.lit; give(e.target); } }, true);   // pictures that arrive later
   addEventListener('world-reveal', () => setTimeout(check, 400), { once: true });
   if (window.__revealed) check();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(check, 300));
