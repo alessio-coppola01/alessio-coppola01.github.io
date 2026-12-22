@@ -47,7 +47,7 @@
    light areas are drawn as a dark negative and flipped with a filter, all text is near white (softer text through opacity, green text
    through a tint filter), glows are filters, panels are solid dark */
 @media (prefers-color-scheme:dark){:root{color-scheme:only dark}}
-html{color-scheme:dark;scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark;scroll-behavior:smooth;scrollbar-gutter:stable;-webkit-tap-highlight-color:transparent}
 body{font:400 17px/1.6 'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 img,video{display:block;max-width:100%}
@@ -157,6 +157,7 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 
 /* between the skills and the contacts: a goodbye, while the island of the 3D world goes away (world.src.js) */
 .bye{height:185vh;height:185svh;padding-top:42svh}
+html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is slowed down on the goodbye: world.src.js */
 .bye .wrap{position:sticky;top:42svh}
 .bye p{font:400 clamp(23px,min(3.1vw,5.6svh),48px)/1.36 var(--pen);opacity:var(--soft)}
 .no-world .bye .wrap{position:static}
@@ -644,12 +645,13 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
       el.appendChild(ws)})});
   function go(el){el.classList.add('go')}
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go(e.target);io.unobserve(e.target)}})},{threshold:.6});
-  // the goodbye is written when it has reached its place, one line after the other
-  var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go(e.target);io2.unobserve(e.target)}})},{rootMargin:'0px 0px '+(matchMedia('(max-width:860px) and (orientation:portrait)').matches?'-66%':'-40%')+' 0px'});
+  // the goodbye is written when the island has moved back to make room for it, one line after the other
+  addEventListener('goodbye',function(){[].forEach.call(document.querySelectorAll('.bye p'),go)},{once:true});
+  var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&(window.__bye||document.documentElement.classList.contains('no-world'))){go(e.target);io2.unobserve(e.target)}})},{rootMargin:'0px 0px '+(matchMedia('(max-width:860px) and (orientation:portrait)').matches?'-66%':'-40%')+' 0px'});
   els.forEach(function(el){if(el.parentNode.parentNode.className==='bye')io2.observe(el);else if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=22" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=23" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

@@ -335,7 +335,31 @@ let cTop = 1e9, pause = 1, hTop = 0, mLeft = 0, wBottom = 0;            // hTop,
 const measure = () => { cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
   hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; mLeft = post.getBoundingClientRect().left; wBottom = (parseFloat(getComputedStyle(words).top) || 0) + words.offsetHeight; };
 measure(); new ResizeObserver(measure).observe(document.body);
-const away = new Vector3(), mix = MathUtils.lerp; let leaving = false;
+const away = new Vector3(), mix = MathUtils.lerp; const PACE = .8;                            // screens per second, going away; it comes into place twice as fast
+// Whoever flicks fast towards the goodbye would miss it: there, and only there, the page brakes. It takes over at the speed it has and lets it
+// die out on the goodbye; the next push goes on freely. Slow scrolling, menu links and a finger on the screen are never touched
+let push = -1e9, wheel = -1e9, finger = false, moved = false, armed = false, speed = 0, seen = 0, brake = null;
+const html = document.documentElement, free = () => { brake = null; armed = false; html.classList.remove('hold'); };
+addEventListener('wheel', (e) => { if (e.ctrlKey) return; wheel = performance.now(); push = e.deltaY > 0 ? wheel : -1e9; if (brake && e.deltaY < 0) free(); }, { passive: true });
+addEventListener('touchstart', () => { finger = true; moved = false; push = -1e9; if (brake) free(); }, { passive: true });
+addEventListener('touchmove', () => { moved = true; }, { passive: true });
+for (const k of ['touchend', 'touchcancel']) addEventListener(k, (e) => { finger = e.touches.length > 0; if (!finger && moved) push = performance.now() + 2500; }, { passive: true });   // a flick glides for a while
+addEventListener('click', () => { push = -1e9; if (brake) free(); }, true);   // a link has been chosen: straight there
+function braking(now, dt) {
+  const y = scrollY, at = (y - cTop) / vh;
+  speed += ((y - was) / vh / Math.max(dt, .004) - speed) * .5; was = y;
+  if (at < -1.02) { armed = true; seen = 0; } else if (at > .8 || seen > .7) armed = false;
+  if (!brake) {
+    if (!armed || finger || now - push > 500 || speed < .9 || at < -MathUtils.clamp(speed * .15, .1, .9)) return;
+    const to = at < 0 ? cTop : y + .1 * speed * vh, d = to - y;
+    brake = { t0: now, from: y, d, ms: MathUtils.clamp(3000 * d / (speed * vh), 420, 900), set: y, lost: 0 }; html.classList.add('hold'); return;
+  }
+  if (y - brake.set > 24 && ++brake.lost > 2) return free();                    // a browser that does not let go: never fight it
+  const k = Math.min(1, (now - brake.t0) / brake.ms);
+  brake.set = brake.from + brake.d * (1 - Math.pow(1 - k, 3)); if (k < 1 || Math.abs(y - brake.set) > 1) scrollTo({ top: brake.set, behavior: 'instant' });
+  if (k === 1 && (now - wheel > 140 || now - brake.t0 > 1500)) free();           // the wheel may still be pushing: wait for it to end
+}
+let leaving = false, pace = null, was = scrollY;
 
 const look = new Vector3();
 let last = performance.now(), t = 0, visible = true;
@@ -345,7 +369,7 @@ function frame(now) {
   if (gone) return;
   requestAnimationFrame(frame);
   if (!visible) return;
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const took = (now - last) / 1000, dt = Math.min(.05, took); if (!reduce) braking(now, took); last = now;
   if (!reduce) t += dt;
   cs += (sy - cs) * Math.min(1, dt * 6);           // smoothed scroll
   cmx += (mx - cmx) * Math.min(1, dt * 2.5); cmy += (my - cmy) * Math.min(1, dt * 2.5);
@@ -357,7 +381,11 @@ function frame(now) {
 
   // one island and one journey. It stays where it is, behind the dark sections; while the skills go by, the dark thins out
   // and it starts to move back; under the goodbye it goes away slowly, until the contacts are in place
-  const s = (cs - cTop) / vh, end = pause / vh, back = MathUtils.smoothstep(s, -1.25, 0), leave = Math.pow(MathUtils.clamp(s / end, 0, 1), 1.4);
+  const raw = (cs - cTop) / vh, sr = (sy - cTop) / vh, end = pause / vh;
+  // it goes at its own pace: a fast flick does not make it vanish, it follows calmly (never more than .9 of a screen behind)
+  const real = Math.min(.25, took), most = (raw > pace && pace < 0 ? 2 : 1) * PACE * real;
+  pace = reduce || pace === null ? raw : MathUtils.clamp(pace + MathUtils.clamp((raw - pace) * Math.min(1, real * 6), -most, most), raw - .9, raw + .9);
+  const s = pace, back = MathUtils.smoothstep(s, -1.25, 0), leave = Math.pow(MathUtils.clamp(s / end, 0, 1), 1.4);
   const lens = (ang, dist, ht, ly, ox, oy) => { camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist); look.set(0, ly, 0); camera.lookAt(look); camera.setViewOffset(W, H, ox, oy, W, H); camera.updateMatrixWorld(); };
 
   // camera: starts wide on the island, swings round and down as you scroll
@@ -388,16 +416,17 @@ function frame(now) {
     const x0 = n ? W / 2 : .7 * W, y0 = (n ? .58 : .53) * vh, x1 = n ? W / 2 : mLeft - .03 * W, y1 = n ? (72 + hTop) / 2 : Math.max(.2 * vh, 78 + h1 / 2);
     at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1) };
     // the goodbye is written once the island stands clear, and is gone before the title arrives
-    const sr = (sy - cTop) / vh, say = MathUtils.smoothstep(Math.min(s, sr), -.06, .05) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
-    if (say !== said) { said = say; words.style.opacity = say; }
-    if (n) at.y = mix(at.y, Math.max(at.y, wBottom + 14 + at.h / 2), 1 - MathUtils.smoothstep(Math.max(s, sr), end - .6, end - .3));   // on phones always under the words, until they are gone
+    const say = MathUtils.smoothstep(s, -.3, -.08) * MathUtils.smoothstep(sr, -.1, -.01) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
+    if (say > .5) seen += dt;
+    if (say !== said) { said = say; words.style.opacity = say; if (say > .02 && !window.__bye) { window.__bye = 1; dispatchEvent(new Event('goodbye')); } }
+    if (n) at.y = mix(at.y, Math.max(at.y, wBottom + 14 + at.h / 2), (1 - MathUtils.smoothstep(Math.max(s, sr), end - .6, end - .3)) * MathUtils.smoothstep(back, 0, .5));   // on phones always under the words, until they are gone
     // the sky turns to the view of the contacts, and the island is put where it has to be
     bx = n ? ox : mix(ox, -.25 * W, back); by = n ? oy : mix(oy, H * .05, back);
     lens(mix(ang, -.1 + Math.sin(t * .22) * .07 + cmx * .12, back), mix(dist, 16, back), mix(ht, 2.8 - cmy * .6, back), mix(ly, 1.2, back), bx, by);
-    const d = isleTall / (at.h * u1), f = leave * (n ? .8 : .55), fog = scene.fog;
+    const d = isleTall / (at.h * u1), f = Math.max(leave * (n ? .8 : .55), n ? .72 * MathUtils.clamp((at.y + at.h / 2 + 10 - head.getBoundingClientRect().top) / 60, 0, 1) : 0), fog = scene.fog;
     away.set((at.x + bx - W / 2) * u1 * d, (H / 2 - at.y - by) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
     isle.position.copy(world.worldToLocal(away)).sub(isleMid);
-    fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance
+    fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance, thicker if the title has got there first
     flyMat.uniforms.uFar.value.set(at.x / W * 2 - 1, 1 - at.y / H * 2, at.o); flyMat.uniforms.uAsp.value = W / H;
   } else if (leaving) { leaving = false; isle.position.set(0, 0, 0); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
   window.__isle = at;                                                                    // the fireflies of the page look at it too
