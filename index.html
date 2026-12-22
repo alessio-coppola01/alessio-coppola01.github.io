@@ -117,7 +117,7 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 #work h2{margin-bottom:clamp(30px,4vw,56px)}
 .works{display:flex;flex-wrap:wrap;gap:clamp(44px,5vw,72px) clamp(20px,2.4vw,34px)}
 .work{flex:var(--ar) 1 calc(var(--ar)*330px);min-width:0;scroll-margin-top:96px}
-.frame{position:relative;display:flex;aspect-ratio:var(--ar);background:#000;border-radius:var(--round);overflow:hidden}
+.frame{position:relative;display:flex;aspect-ratio:var(--ar);background:#000;border-radius:var(--round);overflow:hidden;opacity:.999}   /* .999: drawn on its own layer, otherwise Chrome cuts a dark strip out of the background above a playing video */
 .pane{position:relative;flex:1;min-width:0}
 .pane img,.pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pane video{opacity:0;transition:opacity .4s}
@@ -303,29 +303,38 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   function home(){var t=location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();else scrollTo(0,0)}
   var tab=L.querySelector('.tab'),ti=tab.querySelector('img'),rn=L.querySelectorAll('.rn');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;   // nothing is stored on the device, so every visit gets the same short loader
-  // one rune per real phase, each phase filling only its own rune; the island arrives in pieces, one after the other:
-  // 1 fonts + 3D engine · 2 island shape · 3 island colour + roughness · 4 island relief (normal map) · 5 GPU warm-up, first frame, first covers
-  var got={font:0,engine:0,shape:0,color:0,rough:0,normal:0,gpu:0,frame:0,covers:0};
-  function runes(){return[(got.font+got.engine)/2,got.shape,(got.color*356+got.rough*123)/479,got.normal,got.gpu*.5+got.frame*.3+(got.gpu?got.covers*.2:0)]}
-  var shown=0,t0=performance.now(),minT=seen?0:500,done=false;
+  // the page opens when everything in it is ready, not before: nothing pops in while you look around. One rune per real phase:
+  // 1 fonts + 3D engine · 2 island shape · 3 island colour + roughness · 4 island relief (normal map)
+  // 5 every picture of the page, the desk, the mailbox, the colour check for forced dark modes, GPU warm-up and first frame
+  var got={font:0,engine:0,shape:0,color:0,rough:0,normal:0,pics:0,desk:0,post:0,light:0,gpu:0,frame:0};
+  function runes(){return[(got.font+got.engine)/2,got.shape,(got.color*356+got.rough*123)/479,got.normal,got.pics*.25+got.desk*.3+got.post*.1+got.light*.1+got.gpu*.15+got.frame*.1]}
+  var shown=0,t0=performance.now(),tp=t0,minT=seen?0:500,done=false;
   function show(){tab.classList.add('in')}if(ti.complete)show();else{ti.onload=show;ti.onerror=show}setTimeout(show,1200);
-  function set(k,v){got[k]=Math.max(got[k],v==null?1:v)}
+  function set(k,v){v=v==null?1:v;if(v>got[k]){got[k]=v;tp=performance.now()}}   // tp: last time something arrived
   function all(){for(var k in got)got[k]=1}
   function island(){'engine shape color rough normal'.split(' ').forEach(function(k){set(k)})}
+  function no3d(){H.classList.add('no-world');island();'desk post light gpu frame'.split(' ').forEach(function(k){set(k)})}
   var F=document.fonts;(F&&F.load?Promise.all([F.load("400 26px 'Hand Pen'"),F.load("400 16px 'DM Sans'")]):Promise.resolve()).then(function(){set('font')},function(){set('font')});
   addEventListener('world-engine',function(){set('engine')});
-  addEventListener('world-part',function(e){set('engine');set(e.detail.k,e.detail.p)});
+  addEventListener('world-part',function(e){tp=performance.now();set('engine');set(e.detail.k,e.detail.p)});
   addEventListener('world-island',island);
   addEventListener('world-gpu',function(){island();set('gpu')});
-  addEventListener('world-ready',function(){island();set('gpu');set('frame')});
-  // the first project covers: load them now instead of when scrolled to
+  addEventListener('world-ready',function(){if(H.classList.contains('no-world'))no3d();island();set('gpu');set('frame')});
+  addEventListener('world-failed',no3d);
+  // every picture of the page, loaded and decoded now instead of when scrolled to
   addEventListener('DOMContentLoaded',function(){
-    if(document.documentElement.classList.contains('no-world')){island();set('gpu');set('frame')}
-    var im=[].slice.call(document.querySelectorAll('.work img')).slice(0,3),n=im.length,left=n;
-    function one(){left--;set('covers',n?1-left/n:1)}
-    if(!n)set('covers');
-    im.forEach(function(i){i.loading='eager';if(i.complete)one();else{i.addEventListener('load',one);i.addEventListener('error',one)}})});
-  setTimeout(function(){if(!got.engine)H.classList.add('no-world');all()},9000);              // never keep anyone waiting
+    if(H.classList.contains('no-world'))no3d();
+    var im=[].slice.call(document.querySelectorAll('main img')),n=im.length,left=n;
+    if(!n)set('pics');
+    im.forEach(function(i){var again=0;
+      function one(){left--;set('pics',1-left/n)}
+      function ok(){i.decode?i.decode().then(one,one):one()}
+      function ko(){if(again++)one();else setTimeout(function(){i.src=i.getAttribute('src')},900)}   // lost on the way: one more try
+      i.loading='eager';if(i.complete&&i.naturalWidth)return ok();i.addEventListener('load',ok,{once:true});i.addEventListener('error',ko);if(i.complete)ko()})});
+  // it waits as long as things keep arriving; it lets people in anyway if nothing has come for a while, or after 45 seconds
+  document.addEventListener('visibilitychange',function(){tp=performance.now()});
+  var watch=setInterval(function(){var n=performance.now();if(done)return clearInterval(watch);if(document.hidden)return;
+    if(n-tp>(got.engine?12000:18000)||n-t0>45000){if(!got.engine)H.classList.add('no-world');all()}},500);
   function finish(){if(done)return;done=true;
     setTimeout(function(){home();L.classList.add('out');document.documentElement.classList.remove('loading');window.__revealed=true;dispatchEvent(new Event('world-reveal'))},reduce?0:420);
     setTimeout(function(){L.remove()},1500)}
@@ -562,6 +571,9 @@ function shut(){if(!isOpen())return;modal.classList.remove('open');if(io)io.disc
 function closeModal(){if(pushed)history.back();else{history.replaceState(null,'',location.pathname+location.search);shut()}}
 addEventListener('popstate',()=>{const i=PROJECTS.findIndex(p=>'#'+p.id===location.hash);if(i>=0)openModal(i);else shut()});
 // a link straight to a project opens it once the loading screen is gone
+// once the page is open, fetch quietly what comes next: the other views of each project and the turntables (not on slow or metered connections)
+addEventListener('world-reveal',()=>setTimeout(()=>{const c=navigator.connection;if(c&&(c.saveData||/2g|3g/.test(c.effectiveType)))return;
+  PROJECTS.forEach(p=>p.images.forEach(u=>{new Image().src=u}));document.querySelectorAll('.work video').forEach(v=>{if(v.preload==='none')v.preload='auto'})},1200),{once:true});
 addEventListener('world-reveal',()=>{const i=PROJECTS.findIndex(p=>'#'+p.id===location.hash);if(i>=0)openModal(i)},{once:true});
 prevB.onclick=()=>go(cur-1);nextB.onclick=()=>go(cur+1);
 document.getElementById('m-close').onclick=closeModal;
@@ -598,7 +610,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=12"></script>
+<script type="module" src="3d/world.min.js?v=13" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
