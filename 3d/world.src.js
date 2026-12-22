@@ -333,34 +333,39 @@ function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
 
 /* ---------- layout, scroll and pointer ---------- */
 /* ---------- the saver ---------- */
-// A phone that cannot keep up gets a little less: first fewer dots, then the 3D drawn one time in two while the page goes on at its own pace. One thing at a time,
-// and it stays only if the page really gets smoother, otherwise it goes back as it was. Phones that keep up never notice, and nothing is stored.
+// A phone that cannot keep up gets fewer dots, in one step or two: a softer picture that flows. Never fewer frames, or the fireflies would jerk.
+// One step at a time, and it stays only if the page really gets smoother. If the phone then runs with ease, the dots come back: it was only busy for a moment.
+// Phones that keep up never notice, and nothing is stored.
 // An iPhone saving its battery holds every page at 30 even frames: nothing here could change that, so there the picture stays as sharp as ever
-const eco = { dots: 9, skip: false, beat: 0 }, LESS = { dots: [1.1, 9], skip: [true, false] };
-let tries = !reduce && matchMedia('(pointer:coarse)').matches ? ['dots', 'skip'] : [], trial = null, place = 0, times = [], sum = 0, calm = 1.5, lost = 0;
+const eco = { dots: 9 }, STEPS = [9, 1.1, .9], SLOW = [22.5, 28, 1e9];      // most dots for each point of the screen (9: as many as the phone likes), and how many ms a frame make it go down from there
+let watch = !reduce && matchMedia('(pointer:coarse)').matches, step = 0, low = 2, ups = 2, trial = null, place = 0, times = [], sum = 0, calm = 1.5, lost = 0;   // low: the lowest step still worth trying
 // The first judgement is made behind the loading screen, when every piece is in and the phone has nothing else to do: the site opens already at the right weight.
 // After that it keeps an ear out, because a phone can slow down later too
 let proof = 0;                                     // seconds left for it
 const sheet = document.getElementById('modal'), judged = () => { proof = 0; if (isleIn < 0) isle.scale.setScalar(.001); stage('tried'); };
-addEventListener('world-try', () => { if (gone || !tries.length || window.__revealed) return stage('tried'); proof = 1.5; calm = .05; place = 9; isle.scale.setScalar(1); });
+addEventListener('world-try', () => { if (gone || !watch || window.__revealed) return stage('tried'); proof = 1.5; calm = .05; place = 9; isle.scale.setScalar(1); });
 function pulse(took, where) {
-  if (!tries.length || !(window.__revealed || proof)) return;
-  const set = (k, on) => { eco[k] = LESS[k][on ? 0 : 1]; if (k === 'dots') dots(); }, again = (s) => { times = []; sum = 0; calm = s; };
-  if (proof) { if (window.__revealed || (proof -= took) <= 0) return judged(); if (took > .25) return; where = 9; }
+  if (!watch || !(window.__revealed || proof)) return;
+  const go = (n) => { step = n; eco.dots = STEPS[n]; dots(); }, again = (s) => { times = []; sum = 0; calm = s; };
+  if (proof) { if (window.__revealed || (proof -= took) <= 0) { if (trial) { go(trial.was); trial = null; } return judged(); } if (took > .25) return; where = 9; }
   else if (took > .25 || sheet.classList.contains('open')) where = 0;                   // the phone was doing something else
   if (where !== place || !where) {                                                      // another scene weighs differently: start again there
-    if (trial) { set(trial.k, false); trial = null; if (place !== 9 && ++lost > 5) tries = []; }
+    if (trial) { go(trial.was); trial = null; if (place !== 9 && ++lost > 5) watch = false; }
     again(place === 9 ? 1.5 : .4); place = where; return; }
   if (calm > 0) { calm -= took; return; }
   times.push(took * 1000); sum += took; if (sum < (proof ? .25 : 1.4) || times.length < (proof ? 8 : 24)) return;
-  const t = times.sort((a, b) => a - b), at = (k) => t[Math.floor(t.length * k)], held = Math.abs(at(.5) - 33.3) < 2.5 && at(.85) - at(.15) < 6; let mid = at(.5);
+  const t = times.sort((a, b) => a - b), at = (k) => t[Math.floor(t.length * k)], held = Math.abs(at(.5) - 33.3) < 2.5 && at(.85) - at(.15) < 6;
+  let mid = at(proof ? .3 : .5);                                                         // while loading only a phone that is slow at nearly every frame counts as slow
   again(0);
   if (trial) {
-    if (mid > trial.mid * .88) { set(trial.k, false); mid = trial.mid; }                // no better: as before
-    tries.shift(); trial = null; }
-  if (mid >= 22.5 && held && (/^Apple/.test(navigator.vendor) || tries[0] === 'skip')) tries = [];
-  if (mid < 22.5 || !tries.length) { if (proof) judged(); return; }
-  trial = { k: tries[0], mid }; set(trial.k, true); calm = proof ? .08 : .25;
+    const up = trial.was > step, good = up ? mid < 20 : mid <= trial.mid * .88;
+    if (!good) { if (up) ups = 0; else if (!proof) low = trial.was; go(trial.was); mid = trial.mid; }  // no better, or too much: as before, and not again
+    trial = null; if (!good && proof) return judged(); }
+  if (mid >= 22.5 && held && /^Apple/.test(navigator.vendor)) watch = false;
+  const to = watch && mid >= SLOW[step] && step < low ? step + 1 : watch && !proof && place !== 2 && step && ups && mid < 18.5 ? step - 1 : step;   // never up at the workbench: there the island rests, and every phone looks quick
+  if (to === step) { if (proof) judged(); return; }
+  if (to < step) ups--;
+  trial = { was: step, mid }; go(to); calm = proof ? .08 : .25;
 }
 
 let W = 0, H = 0, vh = innerHeight;
@@ -429,7 +434,7 @@ function frame(now) {
   if (gone) return;
   requestAnimationFrame(frame);
   if (!visible) return;
-  const took = (now - last) / 1000, dt = Math.min(.05, took); if (!reduce) braking(now, took); last = now; eco.beat++;
+  const took = (now - last) / 1000, dt = Math.min(.05, took); if (!reduce) braking(now, took); last = now;
   const low = sy + vh, hid = sy > workTop + 260 && low < cTop - .9 * vh;                       // behind the dark sections there is next to nothing to save
   pulse(took, low > bTop && sy < bEnd ? 2 : hid ? 0 : sy < workTop + 260 ? 1 : low < cTop + pause + pTop ? 3 : 4);
   // on phones two 3D scenes at once are too many: while the workbench goes by, the island behind it holds its breath, then takes up again from where it was
@@ -504,7 +509,7 @@ function frame(now) {
   stepSwarm(dt, at, n, bx, by, MathUtils.smoothstep(sr, end - .8, end - .05), title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
   // behind the dark sections only a hint of it comes through: there one frame in four is enough, and the phone keeps its strength for the scrolling
   rests4 = hid ? (rests4 + 1) % 4 : 0;
-  if (!rests4 && (fresh || hid || !eco.skip || eco.beat % 2)) { renderer.render(scene, camera); fresh = false; }
+  if (!rests4) { renderer.render(scene, camera); fresh = false; }
 }
 requestAnimationFrame(frame);
 document.documentElement.classList.add('world-on');
@@ -690,7 +695,7 @@ function mountProp(cv) {
       }
       swGeo.attributes.position.needsUpdate = swGeo.attributes.a.needsUpdate = swGeo.attributes.size.needsUpdate = true;
     }
-    if (had !== eco.dots) { had = eco.dots; fw = 0; fit(); } else if (eco.skip && !gone && eco.beat % 2) return;   // when saving, it takes turns with the island
+    if (had !== eco.dots) { had = eco.dots; fw = 0; fit(); }
     r.render(sc, cam);
   })(lt);
 }
