@@ -290,19 +290,20 @@ const SWARM = 84, swarm = { k: [], v: [], a: [], b: [], hue: [] }, trail = new B
   trail.setAttribute('size', new Float32BufferAttribute(size, 1)); trail.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
 const swarmPts = new Points(trail, glowMat); swarmPts.frustumCulled = false; swarmPts.visible = false; scene.add(swarmPts);
 // at: where the island is on screen and how tall, in pixels
-// far: how much of the way is left, in pixels, at the pace of the island and not of the scroll; txt: where the title is now; bye1: the goodbye, top and bottom
-function stepSwarm(dt, at, n, ox, oy, far, txt, bye1) {
+// came: 0 → 1 while the mailbox comes into place; txt: where the title is now; bye1: the goodbye, top and bottom
+function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
   swarmPts.visible = !!at && at.o > 0 && !reduce; if (!swarmPts.visible) return;
   const D = 14, u = 2 * D * Math.tan(camera.fov * Math.PI / 360) / H, p = trail.attributes.position, c = trail.attributes.col;
-  // it ends just below the screen, and comes up to the mailbox only when the mailbox arrives
-  const x1 = pX, low = H * 1.15, there = pTop + pH * .42 + far, soft = Math.max(0, 1 - Math.abs(there - low) / (H * .12)), y1 = Math.min(there, low) - soft * soft * H * .03, box = txt + pTop - hTop;
-  const s0 = .05 + .3 * Math.min(1, at.h / (.45 * vh)), wide = n ? W : Math.min(W * .34, H * .5), many = SWARM * MathUtils.clamp((y1 - at.y) / (.9 * H), .4, 1);
+  // it ends just below the screen, and comes up together with the mailbox, never after it. The island goes on at its own pace: only the specks next to it wait for it
+  const x1 = pX, low = H * 1.15, box = txt + pTop - hTop, there = box + pH * .42, soft = Math.max(0, 1 - Math.abs(there - low) / (H * .12)), y1 = Math.min(there, low) - soft * soft * H * .03;
+  const ax = mix(at.x, at.x1, came), ay = mix(at.y, at.y1, came), ah = mix(at.h, at.h1, came);
+  const s0 = .05 + .3 * Math.min(1, at.h / (.45 * vh)), wide = n ? W : Math.min(W * .34, H * .5), many = SWARM * MathUtils.clamp((y1 - ay) / (.9 * H), .4, 1);
   for (let i = 0; i < SWARM; i++) {
     let k = swarm.k[i] += swarm.v[i] * dt; if (k > 1) k = swarm.k[i] = 0;
     // the island is far and the mailbox is close: at first they are specks that hardly move, then they come nearer, larger and faster
-    const g = Math.pow(k, 1.45), s = s0 + 2.2 * Math.pow(g, 1.5), m = u / s, amp = (at.h * .7 * (1 - g) + wide * Math.min(1, g * 1.7) * Math.min(1, (y1 - at.y) / (.7 * H))) * (1 - Math.pow(g, 4) * .92);
-    const x = at.x + (x1 - at.x) * MathUtils.smoothstep(g, 0, .84) + (Math.sin(g * 8 + 2.6) * .3 + swarm.a[i] * .17 + Math.sin(t * .9 + swarm.b[i]) * .03) * amp;
-    const y = at.y + g * (y1 - at.y) + Math.sin(t * 1.3 + swarm.b[i] * 2) * 8 * s;
+    const g = Math.pow(k, 1.45), s = s0 + 2.2 * Math.pow(g, 1.5), m = u / s, near = (1 - g) ** 5, amp = (ah * .7 * (1 - g) + wide * Math.min(1, g * 1.7) * Math.min(1, (y1 - ay) / (.7 * H))) * (1 - Math.pow(g, 4) * .92);
+    const x = ax + (at.x - ax) * near + (x1 - ax) * MathUtils.smoothstep(g, 0, .84) + (Math.sin(g * 8 + 2.6) * .3 + swarm.a[i] * .17 + Math.sin(t * .9 + swarm.b[i]) * .03) * amp;
+    const y = ay + (at.y - ay) * near + g * (y1 - ay) + Math.sin(t * 1.3 + swarm.b[i] * 2) * 8 * s;
     let f = i < many ? Math.min(1, k * 7) * Math.min(1, (1 - k) * 12) * (2.6 - 1.6 * Math.min(1, g * 2)) * at.o : 0;
     if (n) f *= 1 - .62 * MathUtils.smoothstep(y, txt - 30, txt) * (1 - MathUtils.smoothstep(y, box - 20, box + 10));   // on phones they pass behind the words: dimmer there
     if (bye1) f *= 1 - .8 * said * MathUtils.smoothstep(y, bye1.top - 26, bye1.top - 2) * (1 - MathUtils.smoothstep(y, bye1.bottom + 2, bye1.bottom + 26));
@@ -423,7 +424,7 @@ function frame(now) {
     const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = n ? MathUtils.clamp((hTop - 70) * .6, 14, .06 * vh) : .085 * vh;
     const h = h0 * Math.pow(h1 / h0, leave), z = (h - h1) / (h0 - h1);
     const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? W / 2 : mLeft - .03 * W, y1 = n ? (72 + hTop) / 2 : Math.max(.2 * vh, 78 + h1 / 2);
-    at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1) };
+    at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1), x1, y1, h1 };
     // the goodbye comes up with the page and is already being written while it does; it is gone before the title arrives
     const say = MathUtils.smoothstep(s, -.85, -.6) * MathUtils.smoothstep(sr, -.34, -.24) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
     if (say > .5 && sr > -.05) seen += took;
@@ -440,7 +441,7 @@ function frame(now) {
   } else if (leaving) { leaving = false; isle.position.set(0, 0, 0); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
   window.__isle = at;                                                                    // the fireflies of the page look at it too
   const wy = wTop + Math.max(0, -sr) * vh;
-  stepSwarm(dt, at, n, bx, by, (end - s) * vh, title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
+  stepSwarm(dt, at, n, bx, by, MathUtils.smoothstep(sr, end - .8, end - .05), title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
   // behind the dark sections only a hint of it comes through: there one frame in four is enough, and the phone keeps its strength for the scrolling
   rests4 = sy > workTop + 260 && sy + vh < cTop - .9 * vh ? (rests4 + 1) % 4 : 0;
   if (!rests4) { renderer.render(scene, camera); fresh = false; }
