@@ -529,7 +529,7 @@ function mountProp(cv) {
   // fireflies slipping out of the mailbox slot, a few at a time, rising and fading around it
   let sw = null;
   // the letter waits half out of the slot: it peeks out now and then, comes up under the pointer and drops in with a click
-  let env = null, lift = 0, gone = 0, IN = 0; const tap = !matchMedia('(hover:hover) and (pointer:fine)').matches;   // with a finger there is no hover before the click: the letter lifts a little first, then it falls
+  let env = null, lift = 0, gone = 0, IN = 0, up = 0, was = 0, late = 0, shake = 0; const FALL = matchMedia('(hover:hover) and (pointer:fine)').matches ? .42 : .62;   // up, was: where the letter was at the click, and how fast it was moving
   const SW = 28, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
   const swV = [], swLife = new Float32Array(SW), swAge = new Float32Array(SW).fill(1e9), swPh = new Float32Array(SW);
   for (let i = 0; i < SW; i++) swV.push(new Vector3());
@@ -575,14 +575,15 @@ function mountProp(cv) {
     turn = cv.dataset.turn && !(innerWidth <= 860 && innerWidth < innerHeight) ? +cv.dataset.turn : 0; }
   new IntersectionObserver((es) => { on = es[0].isIntersecting; if (on) fit(); }, { rootMargin: '100px' }).observe(cv);
   addEventListener('resize', fit);
-  hit.addEventListener('pointerenter', () => { hover = 1; wig = 1; });
+  const box = (e) => cv.dataset.model === 'mailbox.glb' && e.pointerType === 'touch';   // under a finger the mailbox stays still: only the letter moves
+  hit.addEventListener('pointerenter', (e) => { if (box(e)) return; hover = 1; if (wig < .05) shake = 0; wig = 1; });
   hit.addEventListener('pointerleave', () => { hover = 0; drag = null; });
   let from = 0;                                    // a drag turns it, only a real click opens the mail
-  hit.addEventListener('pointerdown', (e) => { drag = from = e.clientX; wig = 1; });
-  hit.addEventListener('click', (e) => { if (e.detail && Math.abs(e.clientX - from) > 6) e.preventDefault(); else if (env && !reduce && gone < 2) gone = 3.2; });   // a second tap does not start it again
+  hit.addEventListener('pointerdown', (e) => { drag = from = e.clientX; if (cv.dataset.model === 'mailbox.glb') return; if (wig < .05) shake = 0; wig = 1; });
+  hit.addEventListener('click', (e) => { if (e.detail && Math.abs(e.clientX - from) > 6) e.preventDefault(); else if (env && !reduce && gone < 2) { gone = 3.2; up = lift; was = speed; } });   // a second tap does not start it again
   addEventListener('pointerup', () => { drag = null; });
   hit.addEventListener('pointermove', (e) => { if (drag != null) { dragX += (e.clientX - drag) * .012; drag = e.clientX; } });
-  let lt = performance.now(), tt = 0;
+  let lt = performance.now(), tt = 0, speed = 0;
   (function loop(now) {
     requestAnimationFrame(loop);
     const real = Math.min(.25, (now - lt) / 1000), dt = Math.min(.05, real); lt = now;
@@ -593,14 +594,19 @@ function mountProp(cv) {
     hv += (hover - hv) * Math.min(1, dt * 4); wig = Math.max(0, wig - dt * 1.2);
     rot += ((-.7 + sp * 1.4 + turn + dragX) - rot) * Math.min(1, dt * 5);
     holder.rotation.y = rot + Math.sin(tt * .5) * .08;
-    holder.rotation.z = Math.sin(tt * 18) * .04 * wig;
+    shake += dt * 18; holder.rotation.z = Math.sin(shake) * .04 * wig;   // it starts from still
     holder.position.y = Math.sin(tt * 1.1) * .03 + hv * .04;
     if (aura) { const I = .8 + hv * .7 + Math.sin(tt * 2.3) * .08; auraMat.uniforms.uT.value = haloMat.uniforms.uT.value = tt; auraMat.uniforms.uI.value = I; haloMat.uniforms.uI.value = I; }
     if (env) {
-      const u = tt % 5.5, peek = u < 1.1 ? Math.abs(Math.sin(u / 1.1 * Math.PI * 2)) * (1 - u / 1.6) * -IN * .13 : 0;
-      gone = Math.max(0, gone - real);             // true time: the mail opens when the letter is in, on slow phones too
-      lift += ((gone ? IN : hv > .02 ? hv * -IN * .16 : peek) - lift) * Math.min(1, dt * (gone ? 11 : 7));
-      if (gone && tap) { const q = 3.2 - gone; lift = q < .2 ? lift + (-IN * .16 - lift) * Math.min(1, dt * 16) : -IN * .16 + IN * 1.16 * Math.min(1, ((q - .2) / .42) ** 2); }
+      const u = tt % 5.5; if (gone) late = 1; else if (u > 1.1) late = 0;
+      const peek = u < 1.1 && !late ? Math.abs(Math.sin(u / 1.1 * Math.PI * 2)) * (1 - u / 1.6) * -IN * .13 : 0, rest = hv > .02 ? hv * -IN * .16 : peek, old = lift;
+      gone = Math.max(0, gone - Math.min(.07, real));   // true time, the mail opens when the letter is in on slow phones too; but if the phone stops for a moment the letter waits, it does not jump
+      if (gone) {
+        // one movement only: from where it is, slowly at first and then faster, like something let go. After a while another one comes up
+        const k = Math.min(1, (3.2 - gone) / FALL);
+        lift = gone < .9 ? MathUtils.lerp(IN, rest, MathUtils.smootherstep(.9 - gone, 0, .9)) : up + (IN - up) * k * k + was * FALL * k * (1 - k) ** 2;
+      } else lift += (rest - lift) * Math.min(1, dt * 7);
+      if (dt) speed = (lift - old) / dt;
       env.position.y = env.userData.y + lift; env.userData.cut.value = IN * .05 - env.position.y; env.visible = lift > IN * .97;
     }
     if (sw) {
