@@ -4,7 +4,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Points, SphereGeometry, BufferGeometry,
   Float32BufferAttribute, ShaderMaterial, HemisphereLight, DirectionalLight, BackSide, AdditiveBlending,
   Vector3, MathUtils, SRGBColorSpace, Box3, FileLoader, Texture, DataTexture, LinearFilter,
-  LinearMipmapLinearFilter, BufferAttribute, BoxGeometry, MeshStandardMaterial, WebGLRenderTarget, Camera
+  LinearMipmapLinearFilter, BufferAttribute, BoxGeometry, MeshStandardMaterial
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -26,7 +26,7 @@ renderer.setClearColor(0x07110f);
 
 const scene = new Scene();
 scene.fog = new Fog(0x0b1d1c, 22, 60);
-const camera = new PerspectiveCamera(40, 1, 0.1, 200);
+const camera = new PerspectiveCamera(40, 1, 0.1, 900);
 
 /* ---------- helpers ---------- */
 let seed = 7;
@@ -56,7 +56,7 @@ const sky = new Mesh(new SphereGeometry(90, 32, 16), new ShaderMaterial({
       gl_FragColor = vec4(col,1.);
     }`
 }));
-scene.add(sky);
+sky.renderOrder = -1; scene.add(sky);               // always the first thing drawn: the island may go further than the sky
 
 
 /* ---------- lights ---------- */
@@ -69,7 +69,7 @@ const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const MODELS = new URL('models/', import.meta.url).href;
 const world = new Group(); scene.add(world);
 const isle = new Group(); world.add(isle);
-const distant = [];
+const distant = [], isleMid = new Vector3(); let isleTall = 10;   // its centre and height
 let isleIn = -1;                                   // time the island appeared (pop-in)
 // the island arrives in pieces, one after the other, so each rune of the loading screen is one real piece:
 // shape → colour + roughness → relief (normal map); the textures are applied to the shape as they land
@@ -228,7 +228,8 @@ let gone = false;
 const failed = () => { gone = true; document.documentElement.classList.add('no-world'); canvas.replaceWith(canvas.cloneNode(false)); dispatchEvent(new Event('world-ready')); };
 fetched(loader, 'island-shape.glb', 'shape').then((g) => {
   part('shape', 1);
-  const m = g.scene; m.scale.setScalar(5); m.position.y = .5; isle.add(m);
+  const m = g.scene; m.scale.setScalar(5); m.position.y = .5; m.updateMatrixWorld(true);
+  const box = new Box3().setFromObject(m); box.getCenter(isleMid); isleTall = box.max.y - box.min.y; isle.add(m);
   [[-19, 8, -24, .3, 1], [15, 6, -26, .24, 2.2], [22, -3, -14, .2, 4], [-24, -5, -10, .22, 5.5]].forEach(([x, y, z, s, r]) => {
     const c = m.clone(); c.position.set(0, 0, 0); const h = new Group(); h.add(c); h.scale.setScalar(s); h.rotation.y = r;
     h.position.set(x, y, z); h.userData = { y, bob: r }; scene.add(h); distant.push(h);
@@ -254,58 +255,11 @@ fetched(loader, 'island-shape.glb', 'shape').then((g) => {
     scene.traverse((o) => { const ms = o.material ? [].concat(o.material) : [];
       ms.forEach((mt) => Object.values(mt).forEach((v) => { if (v && v.isTexture) renderer.initTexture(v); })); });
     const warm = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera));
-    warm.catch(() => {}).then(() => islet(m, mat)).then(() => { stage('gpu');
+    warm.catch(() => {}).then(() => { stage('gpu');
       // one real frame drawn with everything in place, then the world is ready
       requestAnimationFrame(() => requestAnimationFrame(() => stage('ready'))); });
   });
 }).catch(failed);
-/* ---------- the island in small, floating between the skills and the contacts ---------- */
-// it has a canvas of its own in the page, so it scrolls exactly with the words under it. Nothing more to download: same shape,
-// and the textures already on the GPU, copied at a smaller size
-function smaller(t, n, srgb) {
-  const rt = new WebGLRenderTarget(n, n, { depthBuffer: false }), px = new Uint8Array(n * n * 4), g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
-  const q = new Mesh(g, new ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: t } },
-    vertexShader: 'varying vec2 u; void main(){ u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }',
-    fragmentShader: `uniform sampler2D t; varying vec2 u; void main(){ vec3 c = texture2D(t, u).rgb; gl_FragColor = vec4(${srgb ? 'mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c))' : 'c'}, 1.); }` }));
-  q.frustumCulled = false; const s = new Scene(); s.add(q);
-  try { renderer.setRenderTarget(rt); renderer.render(s, new Camera()); renderer.readRenderTargetPixels(rt, 0, 0, n, n, px); }
-  finally { renderer.setRenderTarget(null); rt.dispose(); g.dispose(); q.material.dispose(); }
-  const d = new DataTexture(px, n, n); if (srgb) d.colorSpace = SRGBColorSpace; d.wrapS = t.wrapS; d.wrapT = t.wrapT; d.channel = t.channel; d.anisotropy = 4;
-  d.magFilter = LinearFilter; d.minFilter = LinearMipmapLinearFilter; d.generateMipmaps = true; d.needsUpdate = true; return d;
-}
-async function islet(model, mat) {
-  const cv = document.querySelector('.islet'); if (!cv || cv.dataset.on) return;
-  cv.dataset.on = 1;
-  try {
-    const r = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.outputColorSpace = SRGBColorSpace; r.setClearColor(0x000000, 0);
-    const sc = new Scene(); sc.add(new HemisphereLight(0x9fd6c4, 0x2a1a2c, 1.25));
-    const a = sun.clone(), b = rim.clone(); sc.add(a, b);
-    const skin = mat.clone();
-    const n = cv.clientHeight * Math.min(devicePixelRatio, 1.75) > 640 ? 2048 : 1024;   // sharp on a big screen, light on a phone
-    if (mat.map) skin.map = smaller(mat.map, n, true);
-    if (mat.normalMap) skin.normalMap = smaller(mat.normalMap, n);
-    if (mat.roughnessMap) skin.roughnessMap = skin.metalnessMap = smaller(mat.roughnessMap, 512);
-    const m = model.clone(); m.traverse((o) => { if (o.isMesh) o.material = skin; }); m.updateMatrixWorld(true);
-    const box = new Box3().setFromObject(m), z = box.getSize(new Vector3()), c = box.getCenter(new Vector3());
-    m.position.sub(c); const h = new Group(); h.add(m); sc.add(h);
-    const D = z.y * 2.6, cam = new PerspectiveCamera(2 * Math.atan(z.y * .6 / D) * 180 / Math.PI, 1, .1, D * 3);
-    cam.position.set(0, D * .1, D); cam.lookAt(0, 0, 0);
-    let fw = 0, fh = 0, on = false, drag = null, dx = 0, rot = .12, tt = 0, lt = performance.now();
-    const fit = () => { const w = cv.clientWidth, H = cv.clientHeight; if (!w || !H || (w === fw && H === fh)) return; fw = w; fh = H;
-      r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, H, false); cam.aspect = w / H; cam.updateProjectionMatrix(); };
-    const draw = () => { h.rotation.y = rot + (reduce ? 0 : Math.sin(tt * .32) * .16); h.rotation.z = reduce ? 0 : Math.sin(tt * .47) * .012; h.position.y = reduce ? 0 : Math.sin(tt * .7) * z.y * .016; r.render(sc, cam); };
-    fit(); try { await r.compileAsync(sc, cam); } catch (e) { /* it compiles at the first frame */ }
-    draw(); cv.classList.add('ready');
-    new IntersectionObserver((es) => { on = es[0].isIntersecting; if (on) fit(); }, { rootMargin: '80px' }).observe(cv); addEventListener('resize', fit);
-    cv.addEventListener('pointerdown', (e) => { drag = e.clientX; }); addEventListener('pointerup', () => { drag = null; }); addEventListener('pointercancel', () => { drag = null; });
-    cv.addEventListener('pointermove', (e) => { if (drag != null) { dx += (e.clientX - drag) * .012; drag = e.clientX; } });
-    (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.05, (now - lt) / 1000); lt = now;
-      if (!on || document.hidden) return;
-      tt += dt; const q = cv.getBoundingClientRect(), sp = MathUtils.clamp(1 - (q.top + q.height / 2) / vh, 0, 1);
-      rot += (.42 - sp * .6 + dx - rot) * Math.min(1, dt * 5); draw(); })(lt);
-  } catch (e) { cv.classList.add('fb'); }                       // no room for it: its still picture
-}
 /* ---------- glow sprites (soft halos) ---------- */
 const glowMat = new ShaderMaterial({
   transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false,
@@ -324,32 +278,36 @@ const fly = new BufferGeometry();
     const c = rnd() < .75 ? C('#ffd27a') : C('#9ff5d8'); col.push(c.r, c.g, c.b); size.push(R(.12, .3)); ph.push(R(0, 60)); }
   fly.setAttribute('position', new Float32BufferAttribute(pos, 3)); fly.setAttribute('col', new Float32BufferAttribute(col, 3));
   fly.setAttribute('size', new Float32BufferAttribute(size, 1)); fly.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
-const flyMat = glowMat.clone();
-flyMat.vertexShader = `attribute float size; attribute vec3 col; attribute float ph; varying vec3 vC; varying float vA; uniform float uTime; uniform float uPix;
+const flyMat = glowMat.clone(); flyMat.uniforms.uFar = { value: new Vector3() }; flyMat.uniforms.uAsp = { value: 1 };   // where the island is on screen while it goes away: around it they are far too, so they look small
+flyMat.vertexShader = `uniform vec3 uFar; uniform float uAsp; attribute float size; attribute vec3 col; attribute float ph; varying vec3 vC; varying float vA; uniform float uTime; uniform float uPix;
   void main(){ vec3 p = position; float t = uTime * .35 + ph;
     p += vec3(sin(t) * .6 + sin(t * 2.3) * .2, sin(t * .7) * .5, cos(t * .9) * .6);
     vec4 mv = modelViewMatrix * vec4(p,1.); gl_Position = projectionMatrix * mv;
-    gl_PointSize = size * uPix * 300. / -mv.z; vC = col; vA = pow(.5 + .5 * sin(uTime * 2.2 + ph * 3.), 2.); }`;
+    gl_PointSize = size * uPix * 300. / -mv.z * mix(1., .14 + .86 * smoothstep(.12, 1., length((gl_Position.xy / gl_Position.w - uFar.xy) * vec2(uAsp, 1.))), uFar.z); vC = col; vA = pow(.5 + .5 * sin(uTime * 2.2 + ph * 3.), 2.); }`;
 const flies = new Points(fly, flyMat); world.add(flies);
 
-/* ---------- a swarm that leaves the small island and goes down, past the words, towards the mailbox ---------- */
-const SWARM = 64, swarm = { k: [], v: [], a: [], b: [], y: null }, trail = new BufferGeometry(), bye = document.querySelector('.bye'), small = document.querySelector('.islet'), post = document.querySelector('.mbox');
-{ const size = [], ph = [], hue = [];
-  for (let i = 0; i < SWARM; i++) { swarm.k.push(rnd()); swarm.v.push(R(.035, .075)); swarm.a.push(R(-1, 1)); swarm.b.push(R(0, 60)); size.push(.45 + rnd() * rnd() * 1.35); ph.push(R(0, 60)); hue.push(rnd() < .8 ? [.5, 1, .38] : [1, .82, .45]); }
-  swarm.hue = hue; trail.setAttribute('position', new BufferAttribute(new Float32Array(SWARM * 3), 3)); trail.setAttribute('col', new BufferAttribute(new Float32Array(SWARM * 3), 3));
+/* ---------- a swarm that comes from the island, further and further away, to the mailbox ---------- */
+const SWARM = 84, swarm = { k: [], v: [], a: [], b: [], hue: [] }, trail = new BufferGeometry(), post = document.querySelector('.mbox'), head = document.querySelector('#contact h2');
+{ const size = [], ph = [];
+  for (let i = 0; i < SWARM; i++) { swarm.k.push(rnd()); swarm.v.push(R(.035, .075)); swarm.a.push(R(-1, 1)); swarm.b.push(R(0, 60)); size.push(.7 + rnd() * .5); ph.push(R(0, 60)); swarm.hue.push(rnd() < .8 ? [.5, 1, .38] : [1, .82, .45]); }
+  trail.setAttribute('position', new BufferAttribute(new Float32Array(SWARM * 3), 3)); trail.setAttribute('col', new BufferAttribute(new Float32Array(SWARM * 3), 3));
   trail.setAttribute('size', new Float32BufferAttribute(size, 1)); trail.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
 const swarmPts = new Points(trail, glowMat); swarmPts.frustumCulled = false; swarmPts.visible = false; scene.add(swarmPts);
-function stepSwarm(dt) {
-  const q = bye && !reduce && shown > .004 ? bye.getBoundingClientRect() : null, e = q && q.height > 0 ? post.getBoundingClientRect() : null, up = e && e.bottom > 0 && q.top < H;
-  swarmPts.visible = !!up; if (!up) { swarm.y = null; return; }
-  swarm.y = swarm.y === null || Math.abs(q.top - swarm.y) > H ? q.top : swarm.y + (q.top - swarm.y) * Math.min(1, dt * 14);   // they follow the page a little late, as things in the air do
-  const ox = camera.view?.offsetX || 0, oy = camera.view?.offsetY || 0;   // the picture is framed off centre on wide screens
-  const D = 14, u = 2 * D * Math.tan(camera.fov * Math.PI / 360) / H, p = trail.attributes.position, c = trail.attributes.col, i0 = small.getBoundingClientRect(), x0 = i0.left + i0.width / 2 - W / 2, x1 = e.left + e.width / 2 - W / 2, ww = x1 - x0 > W * .1 ? Math.min(W * .3, H * .48) : W, from = i0.top - q.top + i0.height * .55, len = e.top + e.height * .42 - q.top - from;   // from the foot of the island to the slot of the mailbox
+// at: where the island is on screen and how tall, in pixels
+function stepSwarm(dt, at, n, ox, oy) {
+  swarmPts.visible = !!at && !reduce && shown > .004; if (!swarmPts.visible) return;
+  const D = 14, u = 2 * D * Math.tan(camera.fov * Math.PI / 360) / H, p = trail.attributes.position, c = trail.attributes.col;
+  const e = post.getBoundingClientRect(), x1 = e.left + e.width / 2, y1 = e.top + e.height * .42, txt = head.getBoundingClientRect().top;
+  const s0 = .05 + .3 * Math.min(1, at.h / (.45 * vh)), wide = n ? W : Math.min(W * .34, H * .5), many = SWARM * MathUtils.clamp((y1 - at.y) / (.9 * H), .4, 1);
   for (let i = 0; i < SWARM; i++) {
     let k = swarm.k[i] += swarm.v[i] * dt; if (k > 1) k = swarm.k[i] = 0;
-    const w = 1 - k * k * .92, x = x0 + (x1 - x0) * MathUtils.smoothstep(k, .12, .8) + (Math.sin(k * 9 + 2.4) * .3 * w + swarm.a[i] * .16 * w + Math.sin(t * .9 + swarm.b[i]) * .025) * ww;
-    const y = swarm.y + from + k * len + Math.sin(t * 1.3 + swarm.b[i] * 2) * 7, f = Math.min(1, k * 7) * Math.min(1, (1 - k) * 9);
-    p.setXYZ(i, (x + ox) * u, (H / 2 - y - oy) * u, -D); c.setXYZ(i, swarm.hue[i][0] * f, swarm.hue[i][1] * f, swarm.hue[i][2] * f);
+    // the island is far and the mailbox is close: at first they are specks that hardly move, then they come nearer, larger and faster
+    const g = Math.pow(k, 1.45), s = s0 + 2.2 * Math.pow(g, 1.5), m = u / s, amp = (at.h * .7 * (1 - g) + wide * Math.min(1, g * 1.7) * Math.min(1, (y1 - at.y) / (.7 * H))) * (1 - Math.pow(g, 4) * .92);
+    const x = at.x + (x1 - at.x) * MathUtils.smoothstep(g, 0, .84) + (Math.sin(g * 8 + 2.6) * .3 + swarm.a[i] * .17 + Math.sin(t * .9 + swarm.b[i]) * .03) * amp;
+    const y = at.y + g * (y1 - at.y) + Math.sin(t * 1.3 + swarm.b[i] * 2) * 8 * s;
+    let f = i < many ? Math.min(1, k * 7) * Math.min(1, (1 - k) * 12) * (2.6 - 1.6 * Math.min(1, g * 2)) : 0;
+    if (n) f *= 1 - .62 * MathUtils.smoothstep(y, txt - 30, txt) * (1 - MathUtils.smoothstep(y, e.top - 20, e.top + 10));   // on phones they pass behind the words: dimmer there
+    p.setXYZ(i, (x + ox - W / 2) * m, (H / 2 - y - oy) * m, -D / s); c.setXYZ(i, swarm.hue[i][0] * f, swarm.hue[i][1] * f, swarm.hue[i][2] * f);
   }
   p.needsUpdate = c.needsUpdate = true; swarmPts.position.copy(camera.position); swarmPts.quaternion.copy(camera.quaternion);
 }
@@ -376,10 +334,13 @@ addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clie
 
 // where the contact section sits in the page (measured again whenever the page changes height)
 const contact = document.querySelector('.last');           // where the contacts begin, the pause before them included
-let cTop = 1e9;
-const measure = () => { cTop = contact.getBoundingClientRect().top + scrollY; };
+const bye = document.querySelector('.bye'), words = bye.querySelector('p:last-child');
+let cTop = 1e9, pause = 1, hTop = 0, mLeft = 0;            // hTop, mLeft: where title and mailbox stand once the contacts are in place
+const measure = () => { cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
+  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; mLeft = post.getBoundingClientRect().left; };
 measure(); new ResizeObserver(measure).observe(document.body);
-let shown = 1;
+let shown = 1, wasFin = 0;
+const away = new Vector3();
 
 const look = new Vector3();
 let last = performance.now(), t = 0, visible = true;
@@ -399,12 +360,12 @@ function frame(now) {
   const max = Math.max(1, document.documentElement.scrollHeight - vh), deep = cs / max; // whole page 0 → 1
   const n = W <= 860 && W < H;                     // same switch as the page: centred layout on upright phones and tablets
 
-  // the contact section opens on the sky alone, with the mailbox. The island fades out under the dark sections
-  // and is not there when the sky returns, so it is never seen going away
+  // after the skills the sky opens again on the same island, large and close; scrolling on leaves it behind,
+  // smaller and smaller towards the horizon, until the contacts are in place
   const A = cTop - vh, fin = cs > A - .3 * vh ? 1 : 0;
   const veil = Math.max(1 - MathUtils.smoothstep(cs, A - .8 * vh, A - .5 * vh), MathUtils.smoothstep(cs, A - .08 * vh, A + .25 * vh));
   if (Math.abs(veil - shown) > .004 || (veil !== shown && (veil === 0 || veil === 1))) { shown = veil; canvas.style.opacity = veil; }
-  if (isle.visible === !!fin) { isle.visible = !fin; distant.forEach((g) => { g.visible = !fin; }); }
+  if (fin !== wasFin) { wasFin = fin; distant.forEach((g) => { g.visible = !fin; }); if (!fin) { isle.position.set(0, 0, 0); scene.fog.near = 22; scene.fog.far = 60; } }
 
   // camera: starts wide on the island, swings round and down as you scroll
   const ang = (fin ? -.1 + Math.sin(t * .22) * .07 : -.25 + ap * .75 + deep * .5) + cmx * .12;
@@ -429,7 +390,23 @@ function frame(now) {
   distant.forEach((g) => { g.position.y = g.userData.y + Math.sin(t * .4 + g.userData.bob) * .5; });
   glowMat.uniforms.uTime.value = flyMat.uniforms.uTime.value = sky.material.uniforms.uTime.value = t;
 
-  stepSwarm(dt);
+  let at = null;
+  if (fin) {
+    const come = MathUtils.clamp((cTop - cs) / vh, 0, 1.3), q = MathUtils.clamp((cs - cTop) / pause, 0, 1);
+    const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = n ? MathUtils.clamp((hTop - 70) * .6, 14, .06 * vh) : .085 * vh;
+    const h = h0 * Math.pow(h1 / h0, q), z = (h - h1) / (h0 - h1);                       // z: 1 close → 0 far, it slides towards the vanishing point as it shrinks
+    const x0 = n ? W / 2 : .7 * W, y0 = (n ? .58 : .53) * vh, x1 = n ? W / 2 : mLeft - .03 * W, y1 = n ? (72 + hTop) / 2 : Math.max(.2 * vh, 78 + h1 / 2);
+    at = { x: x1 + (x0 - x1) * z, y: y1 + (y0 - y1) * z + come * .85 * vh, h };
+    if (n) at.y = Math.max(at.y, words.getBoundingClientRect().bottom + 14 + h / 2);     // on phones always under the words, even when scrolling back fast
+    const u1 = 2 * Math.tan(camera.fov * Math.PI / 360) / H, d = isleTall / (h * u1), f = q * (n ? .8 : .55);
+    camera.updateMatrixWorld(); world.updateMatrixWorld();
+    away.set((at.x + ox - W / 2) * u1 * d, (H / 2 - at.y - oy) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
+    isle.position.copy(world.worldToLocal(away)).sub(isleMid);
+    scene.fog.near = d - f * d; scene.fog.far = scene.fog.near + d;                      // the haze of distance
+    flyMat.uniforms.uFar.value.set(at.x / W * 2 - 1, 1 - at.y / H * 2, 1 - come); flyMat.uniforms.uAsp.value = W / H;
+  } else flyMat.uniforms.uFar.value.z = 0;
+  window.__isle = at;                                                                    // the fireflies of the page look at it too
+  stepSwarm(dt, at, n, ox, oy);
   if (shown > .004) renderer.render(scene, camera);   // nothing to draw while it is covered
 }
 requestAnimationFrame(frame);

@@ -151,12 +151,11 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 .no-world canvas.desk,canvas.desk.fb{background-image:url(img/fallback/desk.webp)}
 .no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp?v=2)}
 
-/* between the skills and the contacts: the island in small and a goodbye. Side by side, one above the other on upright phones */
-.bye{--isle:min(33vw,44svh);display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,72px);padding:7svh var(--pad) 0}
-.islet{display:block;flex:none;width:calc(var(--isle)*1.26);aspect-ratio:.82;opacity:0;transition:opacity .8s;touch-action:pan-y;cursor:grab}
-.islet.ready,.islet.fb,.no-world .islet{opacity:1}
-.islet.fb,.no-world .islet{background:url(img/fallback/isle.webp) center/contain no-repeat}
+/* between the skills and the contacts: a goodbye, while the island of the 3D world goes away (world.src.js) */
+.bye{height:100vh;height:100svh;display:flex;align-items:center}
+.bye .wrap{width:100%}
 .bye p{font:400 clamp(23px,min(3.1vw,5.6svh),48px)/1.36 var(--pen);opacity:var(--soft)}
+.no-world .bye{background:url(img/fallback/isle.webp) 78% 55%/auto 62svh no-repeat}
 /* contact: the text, and the mailbox beside it; on upright phones the mailbox comes after the phrase, with address and links below */
 /* text and mailbox fill a screen of their own; the footer comes after it. On upright phones they share the last screen */
 .last{display:flex;flex-direction:column;margin-top:-1px;min-height:100vh;min-height:100svh;background:linear-gradient(rgb(7,14,12) 2px,rgba(7,14,12,.92) 8svh,rgba(7,14,12,.72) 20svh,rgba(7,14,12,.38) 36svh,rgba(7,14,12,.12) 50svh,rgba(7,14,12,0) 62svh)}
@@ -239,10 +238,10 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .role{font-size:clamp(27px,8.4vw,44px);margin-top:clamp(18px,3.2vh,34px)}
   /* contact: the last screen of the page, text and mailbox in the middle of it. The text stays compact, also in the small windows of Instagram and the like */
   /* after the skills a pause, where the dark slowly opens on the sky: a new section, with no line between the two */
-  .last{--in:calc(100vw - 2*var(--pad));--isle:min(52vw,30svh);--gap:calc(var(--isle)*1.3 + 7svh + 74px);min-height:calc(100svh + var(--gap))}
+  .last{--in:calc(100vw - 2*var(--pad));--gap:100svh;min-height:calc(100svh + var(--gap))}
   #contact{flex:1;min-height:0;padding:84px 0 14px}
-  .bye{--isle:inherit;display:block;flex:none;height:var(--gap);padding:3svh 0 0;text-align:center}
-  .islet{margin:calc(var(--isle)*-.11) auto calc(2svh - var(--isle)*.11)}
+  .bye{flex:none;display:block;padding-top:max(84px,13svh);text-align:center}
+  .no-world .bye{background-position:50% 74%;background-size:auto 48svh}
   .bye p{font-size:clamp(23px,calc(var(--in)/13.4),40px);line-height:1.32}
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
   .mbox{--w:clamp(130px,min(64vw,36svh,100svh - 500px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(1.8svh - var(--w)*.06) auto calc(64px - var(--w)*.1 + clamp(8px,2.9svh,34px))}
@@ -437,7 +436,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   </section>
 
   <div class="last">
-  <div class="bye"><canvas class="islet" aria-hidden="true"></canvas><div><p role="note">Leaving the island?</p><p role="note">Leave me a letter before you go.</p></div></div>
+  <div class="bye"><div class="wrap"><p role="note">Leaving the island?</p><p role="note">Leave me a letter before you go.</p></div></div>
   <section id="contact">
     <div class="wrap"><div class="in">
       <h2>Have a character, creature or asset in mind?</h2>
@@ -641,7 +640,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=20" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=21" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
@@ -662,6 +661,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     size();x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);if(off)return;
     if(!started){started=true;F.forEach(function(f){f.x=rnd(.05,.95)*W;f.y=rnd(.1,.9)*H;aim(f)})}
     t+=dt;var ds=scrollY-sy;sy=scrollY;
+    var is=window.__isle;   // the island while it goes away: around it the air is far, and they are specks
     F.forEach(function(f){var k=f.k;
       if(t>f.next||Math.hypot(f.tx-f.x,f.ty-f.y)<20)aim(f);
       // steer gently towards a wandering target, with a little flutter
@@ -671,7 +671,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
       f.y-=ds*k.d;f.ty-=ds*k.d;                         // drift with the scroll, nearer ones more
       if(f.y<-40){f.y+=H+80;f.ty=rnd(.5,.9)*H}if(f.y>H+40){f.y-=H+80;f.ty=rnd(.1,.5)*H}
       f.a=Math.min(1,f.a+dt*.5);
-      var b=(.55+.45*Math.pow(.5+.5*Math.sin(t*k.bl+f.ph),2))*f.a,R=k.r,c=k.c;
+      var b=(.55+.45*Math.pow(.5+.5*Math.sin(t*k.bl+f.ph),2))*f.a,R=k.r*(is?.2+.8*Math.min(1,Math.hypot(f.x-is.x,f.y-is.y)/(H*.5)):1),c=k.c;
       var g=x.createRadialGradient(f.x,f.y,0,f.x,f.y,R);
       g.addColorStop(0,'rgba(255,255,235,'+b+')');g.addColorStop(.2,'rgba('+c[0]+','+c[1]+','+c[2]+','+b*.85+')');g.addColorStop(1,'rgba('+c[0]+','+c[1]+','+c[2]+',0)');
       x.fillStyle=g;x.beginPath();x.arc(f.x,f.y,R,0,6.283);x.fill()});
