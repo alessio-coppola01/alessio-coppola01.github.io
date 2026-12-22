@@ -144,7 +144,15 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center}
-.about img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--round);filter:grayscale(1)}
+.about img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:12px;filter:grayscale(1)}
+.pf,.mail,nav ul a{position:relative}
+.jot{position:absolute;font:400 clamp(25px,2.1vw,30px)/.9 var(--pen);white-space:nowrap;transition:opacity .3s}
+.wait:not(.go)>.jot{opacity:0}
+.mail.up{margin-top:54px}   /* no room beside the address: the note goes above it */
+/* the menu: the section you are in is underlined */
+nav .mat{transition:opacity .25s}
+nav a:not([aria-current]) .mat{opacity:0}
+nav a[aria-current] .mat path{animation:draw var(--t) cubic-bezier(.45,.1,.4,1) both;animation-delay:var(--d)}
 .bio{font-size:clamp(17px,1.35vw,19px);line-height:1.65;opacity:var(--soft);margin-top:30px;max-width:60ch}
 .bio + .bio{margin-top:18px}
 
@@ -154,8 +162,8 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 .soft{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 10px;margin-top:6px}
 .soft li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:15px;line-height:1.25}
 .soft img{width:76px;height:76px;margin:-12px}   /* the icon images carry a wide empty margin */
-.skillset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.sk{padding:26px 26px 30px;border-radius:20px;background:var(--bg2)}
+.skillset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.sk{position:relative;padding:26px 26px 30px;transform:rotate(-.7deg)}   /* framed in pencil, none of them quite straight */\n.sk:nth-child(2){transform:rotate(.6deg)}.sk:nth-child(3){transform:rotate(.5deg)}.sk:nth-child(4){transform:rotate(-.8deg)}
 .sk h3{font-size:32px;line-height:1;color:#fff;filter:var(--mint)}
 .sk ul{list-style:none;margin-top:16px;display:grid;gap:9px;font-size:16px;line-height:1.35;opacity:var(--soft)}
 canvas.prop{display:block;width:100%;aspect-ratio:1;opacity:0;transform:translateY(20px);transition:opacity 1s,transform 1s;cursor:grab;touch-action:pan-y}
@@ -182,7 +190,7 @@ html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is 
 #contact h2{font-size:clamp(40px,min(5.2vw,8.4svh),76px)}
 .mbox{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;width:min(30vw,50svh,420px);aspect-ratio:1;min-height:0;border-radius:12px}
 /* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
-.mbox canvas.prop{width:160%;margin:-30%;pointer-events:none}
+.mbox canvas.prop{width:160%;margin:-30%;pointer-events:none;transform-origin:50% 25%}
 /* a note scribbled beside the mailbox, its arrow pointing at the letter; under it, what happens */
 .mbox .say{position:absolute;left:calc(83.5% + 26px);bottom:10%;width:min-content;font:400 clamp(28px,2.4vw,36px)/.82 var(--pen);text-align:center;transform:rotate(-12deg);transition:opacity .3s}
 .mbox .mat{left:0;top:0;transition:opacity .25s}
@@ -193,7 +201,7 @@ html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is 
 #contact p{margin-top:22px;font-size:18px;opacity:var(--soft)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:26px}
 /* the address is plain text: a tap copies it, holding or dragging selects it */
-.mail span{font-size:clamp(17px,5.2vw,27px);line-height:44px;font-weight:500;cursor:pointer;-webkit-user-select:text;user-select:text}
+.mail #addr{font-size:clamp(17px,5.2vw,27px);line-height:44px;font-weight:500;cursor:pointer;-webkit-user-select:text;user-select:text}
 .links{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:22px}
 .links a{display:inline-flex;align-items:center;gap:10px;min-height:44px;opacity:var(--soft);font-size:16px}
 .links a[hidden]{display:none}
@@ -240,7 +248,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 @media (hover:hover) and (pointer:fine){
   nav ul a:hover,.links a:hover,footer a:hover{color:var(--text)}
   .btn:hover{filter:var(--mint)}
-  .work:hover h3,.m-next a:hover,.mail span:hover{color:var(--accent-lt)}
+  .work:hover h3,.m-next a:hover,.mail #addr:hover{color:var(--accent-lt)}
   .m-close:hover{background:var(--panel-hi)}
   .m-arrow:hover{background:var(--panel-hi)}
   .m-thumbs button:hover{opacity:1}
@@ -265,11 +273,11 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .no-world .bye{background-position:50% 19%;background-size:auto 48svh}
   .bye p{font-size:clamp(23px,calc(var(--in)/13.4),40px);line-height:1.32}
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
-  .mbox{--w:clamp(130px,min(64vw,36svh,100svh - 500px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(1.8svh - var(--w)*.06) auto calc(54px - var(--w)*.1 + clamp(8px,2.9svh,34px))}
+  .mbox{--w:clamp(130px,min(62vw,34svh,100svh - 530px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(1.8svh + var(--w)*.13 + 8px) auto calc(54px - var(--w)*.1 + clamp(8px,2.9svh,34px))}
   .mbox .note{max-width:var(--in);font-size:clamp(13px,calc(var(--in)/24),14px)}
   #contact p{margin-top:clamp(12px,1.9svh,22px);text-wrap:balance;font-size:clamp(15px,calc(var(--in)/28.8),18px)}
   .mail{margin-top:clamp(8px,1.8svh,24px);gap:4px 14px}
-  .mail span{font-size:clamp(17px,calc(var(--in)/16.5),27px)}
+  .mail #addr{font-size:clamp(17px,calc(var(--in)/16.5),27px)}
   
   .links{margin-top:clamp(2px,1.2svh,18px)}
   #contact h2{font-size:min(calc(var(--in)/9.7),60px)}   /* always two lines */
@@ -279,8 +287,8 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .mail,.links{justify-content:center}
 }
 @media (max-width:860px){
-  .about{grid-template-columns:1fr;gap:36px}
-  .about img{max-width:360px;margin:0 auto}   /* centred; on narrow phones as wide as the works */
+  .about{grid-template-columns:1fr;gap:46px}
+  .pf{width:100%;max-width:min(360px,100% - 38px);margin:0 auto}   /* centred; on narrow phones the frame is as wide as the works */
   .m-inner{display:block}
   .m-gal{position:relative;height:auto}
   .m-stage{flex:none;aspect-ratio:var(--ar);max-height:72svh;width:100%}
@@ -289,13 +297,13 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .m-next{padding-top:36px}
   .links{gap:4px 20px}
 }
-@media (max-width:860px) and (orientation:landscape){footer{padding:14px 0 6px}#contact{padding-bottom:30px}#contact .in{max-width:56%}#contact h2{font-size:34px}#contact p{margin-top:12px;font-size:16px}.mail{margin-top:12px}.mail span{font-size:20px}.links{margin-top:8px}.hero{min-height:290px}.hero .wrap{padding-bottom:22px}h1{font-size:76px}.role{font-size:30px;margin-top:22px}.hero .btn{margin-top:14px}}
+@media (max-width:860px) and (orientation:landscape){footer{padding:14px 0 6px}#contact{padding-bottom:30px}#contact .in{max-width:56%}#contact h2{font-size:34px}#contact p{margin-top:12px;font-size:16px}.mail{margin-top:12px}.mail #addr{font-size:20px}.links{margin-top:8px}.hero{min-height:290px}.hero .wrap{padding-bottom:22px}h1{font-size:76px}.role{font-size:30px;margin-top:22px}.hero .btn{margin-top:14px}}
 @media (max-width:640px){.work{flex:1 1 100%}.strip .frame{aspect-ratio:862/900}.strip .pane:not(.live){display:none}}
 @media (max-width:560px){
   .soft{gap:20px 6px}.soft li{font-size:14px}
-  .skillset{gap:10px}.sk{padding:20px 16px 22px}.sk h3{font-size:28px}.sk ul{font-size:15px;gap:8px;margin-top:12px}
+  .skillset{gap:18px 16px}.sk{padding:20px 14px 22px}.sk h3{font-size:clamp(17px,5.7vw,28px);white-space:nowrap}.sk ul{font-size:15px;gap:8px;margin-top:12px}
 }
-@media (max-width:460px) and (orientation:portrait){footer .wrap{justify-content:center;gap:0 24px}}
+@media (max-width:620px) and (orientation:portrait){footer .wrap{justify-content:center;text-align:center;gap:0 24px}}
 @media (max-width:430px){.brand{font-size:23px}nav ul{font-size:20px;margin-right:-8px}nav ul a{padding:0 8px}}
 @media (max-width:380px){.links{gap:4px 14px}.links a{gap:8px;font-size:15px}}
 @media (max-width:345px){nav{gap:6px}.brand{font-size:20px}nav ul{font-size:18px;margin-right:-6px}nav ul a{padding:0 6px}.sk{padding:18px 13px 20px}}
@@ -308,7 +316,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 .hw.go .ch{animation:pen .24s cubic-bezier(.4,.1,.3,1) forwards;animation-delay:calc(var(--i) * 55ms)}
 .bye .hw.go .ch{animation-delay:calc(var(--i) * 20ms)}   /* there is a journey going on: quick to write, long to read */
 @keyframes pen{to{clip-path:inset(0)}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.hw .ch{clip-path:none}.hw.go .ch{animation:none}canvas.prop{transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.hw .ch{clip-path:none}.hw.go .ch,nav .mat path{animation:none!important}canvas.prop{transform:none}}
 /* ---- loading: the carved runes fill with light, one per real loading phase ---- */
 #loader{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,#10221b,var(--bg) 75%);transition:opacity .8s ease}
 #loader.out{opacity:0;pointer-events:none}
@@ -421,7 +429,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 
   <section id="about">
     <div class="wrap about">
-      <img src="alessio.webp" alt="Portrait of Alessio Coppola" width="600" height="900" loading="lazy">
+      <div class="pf"><img src="alessio.webp" alt="Portrait of Alessio Coppola" width="600" height="900" loading="lazy"><span class="jot" aria-hidden="true">that's me</span></div>
       <div>
         <h2>Hi, I'm Alessio.</h2>
         <p class="bio">I've loved video games since I was a kid, and I've always wanted to be on the other side of the screen, creating them. I'm a curious person who never stops learning: what I enjoy most is bringing to life something I imagined, and seeing it become part of a game or a film that people can enjoy.</p>
@@ -464,7 +472,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
       <h2>Have a character, creature or asset in mind?</h2>
       <p>I'm open to studio positions, collaborations and commissions.</p>
       <a href="mailto:alessiocoppola001@gmail.com" class="mbox" draggable="false"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" data-turn="-.3" aria-hidden="true"></canvas><span class="say" aria-live="polite">Click here</span><span class="note">It opens your mail app and copies my address</span></a>
-      <div class="mail"><span id="addr" role="button" tabindex="0" aria-live="polite" title="Copy">alessiocoppola001@gmail.com</span></div>
+      <div class="mail"><span id="addr" role="button" tabindex="0" aria-live="polite" title="Copy">alessiocoppola001@gmail.com</span><span class="jot" aria-hidden="true">or just copy it</span></div>
       <div class="links">
         <a id="linkedin" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></svg>LinkedIn</a>
         <a href="https://www.artstation.com/vireon_lab" target="_blank" rel="noopener"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M2 377.4l43 74.3A51.35 51.35 0 0 0 90.9 480h285.4l-59.2-102.6zM501.8 350L335.6 59.3A51.38 51.38 0 0 0 290.2 32h-88.4l257.3 447.6 40.7-70.5c1.9-3.2 21-29.7 2-59.1zM275 304.5l-115.5-200L44 304.5z"/></svg>ArtStation</a>
@@ -473,7 +481,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
     </div></div>
   </section>
 <footer role="contentinfo">
-  <div class="wrap"><span>© 2026 Alessio Coppola</span><span>All artwork is my own. <a href="privacy.html">Privacy and credits</a></span></div>
+  <div class="wrap"><span>© 2026 Alessio Coppola</span><span>All portfolio works are my own. <a href="privacy.html">Privacy and credits</a></span></div>
 </footer>
   </div>
 </main>
@@ -685,6 +693,9 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     out.push(curve([[a,l],[a+.05,l*.5],[a+.12,len*.09],[dir,1],[b-.12,len*.09],[b-.05,r*.5],[b,r]].map(function(v){return[X+Math.cos(v[0])*v[1],Y+Math.sin(v[0])*v[1]]})))}return out}
   function ring(w,h,k,from){var out=[];while(k--){var c=R(.95,1.01),x=w/2+R(-3,3),y=h/2+R(-2,2),f=from+R(-.3,.3),g=R(1.02,1.09),q=[];
     for(var i=0;i<23;i++){var t=f+i/22*Math.PI*2*g,z=c+i/22*.05;q.push([x+Math.cos(t)*(w/2+4)*z+R(-.8,.8),y+Math.sin(t)*(h/2+2)*z+R(-.7,.7)])}out.push(curve(q))}return out}
+  // four sides that cross at the corners
+  function frame(x,y,w,h,k,sp,o){return[line([[x-o,y+2],[x+w*.35,y-2],[x+w*.7,y+1],[x+w+o,y-1]],k,sp,.01,.01),line([[x+w,y-o],[x+w+2,y+h*.4],[x+w-1,y+h*.75],[x+w+1,y+h+o]],k,sp,.01,.01),
+    line([[x+w+o,y+h],[x+w*.6,y+h+2],[x+w*.3,y+h-1],[x-o,y+h+1]],k,sp,.01,.01),line([[x,y+h+o],[x-2,y+h*.6],[x+1,y+h*.3],[x,y-o]],k,sp,.01,.01)]}
   // groups: [strokes, milliseconds for each]; one stroke starts a little before the one before it ends
   function draw(el,w,h,width,groups,css){var old=el.querySelector('.mat');if(old)old.remove();var t=0,s='';
     groups.forEach(function(g){g[0].forEach(function(d){s+='<path pathLength="1" d="'+d+'" stroke-width="'+(width*R(.85,1.15)).toFixed(2)+'" style="--o:'+R(.82,1).toFixed(2)+';--t:'+g[1]+'ms;--d:'+Math.round(t)+'ms"/>';t+=g[1]*.72})});
@@ -706,13 +717,30 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     var x=say.offsetLeft+say.offsetWidth*.66,y=say.offsetTop-6,Y=Math.min(w*.5,y-36),X=w*(Y<w*.42?.875:.835)+5,W=x+say.offsetWidth*.42;seed=29;
     var P=[[x,y],[W,y-(y-Y)*.38],[W-(W-X)*.22,Y+(y-Y)*.1],[X,Y]];
     draw(box,w,w,1.3,[[line(P,5,Math.min(3.6,w*.013),.07,.03),190],[head(X,Y,Math.PI+.12,Math.max(17,w*.085),4,Math.min(2.8,w*.01),.56),140]],'width:'+w+'px;height:'+w+'px')}
-  function start(){button();titles();hint();arrow();seen(box,.6,700);new ResizeObserver(arrow).observe(box);
+  function full(w,h){return 'left:0;top:0;width:'+w+'px;height:'+h+'px'}
+  // draws again when the size changes, never when only the height of the screen does
+  function keep(el,f){var k='';function g(){var n=el.offsetWidth+' '+el.offsetHeight;if(n===k||!el.offsetWidth)return;k=n;f(el,el.offsetWidth,el.offsetHeight)}g();new ResizeObserver(g).observe(el)}
+  function tall(){return matchMedia('(max-width:860px) and (orientation:portrait)').matches}
+  function portrait(el,w,h){seed=5;var o=Math.min(16,w*.045),n=el.querySelector('.jot'),t=tall(),x=t?w-n.offsetWidth+8:w*.58,y=h+(t?22:28);n.style.cssText='left:'+x+'px;top:'+y+'px;transform:rotate(-7deg)';
+    var a=x-10,b=y+14,X=a-(t?56:48),g=frame(-9,-9,w+18,h+18,3,2.4,o).map(function(d){return[d,130]});
+    draw(el,w,h,1.4,g.concat([[line([[a,b],[a-26,b+3],[X+6,b-14],[X,h-12]],4,2,.06,.03),150],[head(X,h-14,-Math.PI/2-.05,14,3,1.7,.55),120]]),full(w,h))}
+  function card(el,w,h){seed=211+31*[].indexOf.call(el.parentNode.children,el);draw(el,w,h,1.25,frame(0,0,w,h,3,2.1,w<230?6:9).map(function(d){return[d,120]}),full(w,h))}
+  function address(el,w,h){seed=91;var a=el.querySelector('#addr'),n=el.querySelector('.jot'),l=a.offsetLeft,W=a.offsetWidth,up=tall()||el.getBoundingClientRect().left+l+W+66+n.offsetWidth>box.getBoundingClientRect().left,y,x,t;el.classList.toggle('up',up&&!tall());y=a.offsetTop+a.offsetHeight/2+15;var g=[[line([[l,y+2],[l+W*.4,y-1],[l+W*.7,y+1],[l+W,y-2]],3,2,.01,.02),170],[line([[l+W*.96,y+6],[l+W*.6,y+7],[l+W*.25,y+10]],2,1.7,.02,.04),150]];
+    if(up){x=l+W-n.offsetWidth-2;t=y-61;n.style.cssText='left:'+x+'px;top:'+t+'px;transform:rotate(-5deg)';g.push([line([[x-8,t+17],[x-26,t+18],[x-34,t+23],[x-36,t+31]],4,1.5,.05,.03),110],[head(x-36,t+33,Math.PI/2,11,3,1.3,.6),100])}
+    else{x=l+W+58;t=y-10;n.style.cssText='left:'+x+'px;top:'+t+'px;transform:rotate(-6deg)';g.push([line([[x-7,t+16],[x-24,t+20],[x-37,t+8],[x-45,t-5]],4,1.7,.05,.03),110],[head(x-46,t-7,-2.2,12,3,1.5,.55),100])}
+    draw(el,w,h,1.3,g,full(w,h))}
+  function menu(){var L=[].slice.call(document.querySelectorAll('nav ul a')),on={};L.forEach(function(a,k){seed=307+k*17;keep(a,function(el,w,h){var p=parseFloat(getComputedStyle(el).paddingLeft),y=h/2;draw(el,w,h,1.2,[[line([[p-2,y+15],[w*.5,y+13],[w-p+3,y+14]],3,1.5,.02,.04),160]],full(w,h))})});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){on[e.target.id||'contact']=e.isIntersecting});var now=on.contact?2:on.about||on.toolkit?1:on.work?0:-1;L.forEach(function(a,k){k===now?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})},{rootMargin:'-45% 0px -54% 0px'});
+    ['#work','#about','#toolkit','.last'].forEach(function(q){io.observe(document.querySelector(q))})}
+  function notes(){var p=document.querySelector('.pf'),m=document.querySelector('.mail');keep(p,portrait);seen(p,.55,250);keep(m,address);seen(m,1,1500);
+    [].forEach.call(document.querySelectorAll('.sk'),function(el,k){keep(el,card);seen(el,.4,(k%2)*180)});menu()}
+  function start(){button();titles();hint();arrow();seen(box,.6,700);notes();new ResizeObserver(arrow).observe(box);
     if(still)return;var b=document.querySelector('.hero .btn');b.classList.add('wait');function ready(){setTimeout(function(){b.classList.add('go')},1100)}
     if(window.__revealed)ready();else addEventListener('world-reveal',ready,{once:true})}
-  document.fonts&&document.fonts.load?document.fonts.load('25px "Hand Pen"').then(start,start):start();
+  document.fonts&&document.fonts.load?Promise.all([document.fonts.load('25px "Hand Pen"'),document.fonts.load('16px "DM Sans"')]).then(start,start):start();
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=32" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=33" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

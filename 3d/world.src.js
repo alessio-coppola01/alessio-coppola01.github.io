@@ -286,12 +286,28 @@ flyMat.vertexShader = `uniform vec3 uFar; uniform float uAsp; attribute float si
 const flies = new Points(fly, flyMat); world.add(flies);
 
 /* ---------- a swarm that comes from the island, further and further away, to the mailbox ---------- */
-const SWARM = 84, swarm = { k: [], v: [], a: [], b: [], hue: [] }, trail = new BufferGeometry(), post = document.querySelector('.mbox'), head = document.querySelector('#contact h2');
+const SWARM = 84, swarm = { k: [], v: [], a: [], b: [], hue: [] }, trail = new BufferGeometry(), post = document.querySelector('.mbox'), head = document.querySelector('#contact h2'), lines = document.querySelector('#contact p');
 { const size = [], ph = [];
   for (let i = 0; i < SWARM; i++) { swarm.k.push(rnd()); swarm.v.push(R(.035, .075)); swarm.a.push(R(-1, 1)); swarm.b.push(R(0, 60)); size.push(.7 + rnd() * .5); ph.push(R(0, 60)); swarm.hue.push(rnd() < .8 ? [.5, 1, .38] : [1, .82, .45]); }
   trail.setAttribute('position', new BufferAttribute(new Float32Array(SWARM * 3), 3)); trail.setAttribute('col', new BufferAttribute(new Float32Array(SWARM * 3), 3));
   trail.setAttribute('size', new Float32BufferAttribute(size, 1)); trail.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
 const swarmPts = new Points(trail, glowMat); swarmPts.frustumCulled = false; swarmPts.visible = false; scene.add(swarmPts);
+/* ---------- the air the camera backs away through: specks come in from beside the eye and are drawn towards the island ---------- */
+const WAKE = PHONE ? 46 : 70, wake = [], air = new BufferGeometry(), airPts = new Points(air, swarmPts.material); airPts.frustumCulled = false; airPts.visible = false; scene.add(airPts);
+{ const size = [], ph = []; for (let i = 0; i < WAKE; i++) { wake.push([R(0, Math.PI * 2), R(.35, 1.5), i / WAKE, rnd() < .3 ? [.85, .7, .42] : [.5, .72, .5]]); size.push(.5 + rnd() * .6); ph.push(R(0, 60)); }
+  for (const k of ['position', 'col']) air.setAttribute(k, new BufferAttribute(new Float32Array(WAKE * 3), 3)); air.setAttribute('size', new Float32BufferAttribute(size, 1)); air.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
+// gone: how far back we are, in screens: it follows the scroll, so when the hand stops the camera stops too
+function stepAir(gone, x, y, ox, oy, o) {
+  airPts.visible = o > .01 && !reduce; if (!airPts.visible) return;
+  const u = 2 * Math.tan(camera.fov * Math.PI / 360) / H, half = Math.hypot(W, H) / 2, p = air.attributes.position, c = air.attributes.col;
+  for (let i = 0; i < WAKE; i++) {
+    const [a, far, from, hue] = wake[i], k = (from + gone * .55 + 9) % 1, z = 3.2 * Math.pow(14, k), d = half * far * 5.2 / z;      // k: 0 beside the eye, 1 far away
+    const f = o * Math.min(1, k * 5) * (1 - MathUtils.smoothstep(k, .7, 1)) * .75;
+    p.setXYZ(i, (x + Math.cos(a) * d + ox - W / 2) * u * z, (H / 2 - y - Math.sin(a) * d - oy) * u * z, -z); c.setXYZ(i, hue[0] * f, hue[1] * f, hue[2] * f);
+  }
+  p.needsUpdate = c.needsUpdate = true; airPts.position.copy(camera.position); airPts.quaternion.copy(camera.quaternion);
+}
+
 // at: where the island is on screen and how tall, in pixels
 // came: 0 → 1 while the mailbox comes into place; txt: where the title is now; bye1: the goodbye, top and bottom
 function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
@@ -340,9 +356,9 @@ addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clie
 const contact = document.querySelector('.last');           // where the contacts begin, the pause before them included
 const bye = document.querySelector('.bye'), words = bye.querySelector('.wrap'); let said = -1;
 const bench = document.querySelector('#toolkit canvas.prop'); let bTop = 1e9, bEnd = 0;                 // from where to where the workbench is on the page
-let workTop = 1e9, cTop = 1e9, pause = 1, hTop = 0, wTop = 0, wH = 0, pTop = 0, pH = 0, pX = 0;            // hTop, pTop: where title and mailbox stand once the contacts are in place
+let workTop = 1e9, cTop = 1e9, pause = 1, hTop = 0, tEnd = 0, wTop = 0, wH = 0, pTop = 0, pH = 0, pX = 0;            // hTop, pTop: where title and mailbox stand once the contacts are in place
 const measure = () => { workTop = document.getElementById('work').getBoundingClientRect().top + scrollY; cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
-  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; const m = post.getBoundingClientRect(); pX = m.left + m.width / 2; pH = m.height; pTop = m.top + scrollY - cTop - pause; wTop = parseFloat(getComputedStyle(words).top) || 0; wH = words.offsetHeight;
+  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; tEnd = lines.getBoundingClientRect().bottom + scrollY - cTop - pause; const m = post.getBoundingClientRect(); pX = m.left + m.width / 2; pH = m.height; pTop = m.top + scrollY - cTop - pause; wTop = parseFloat(getComputedStyle(words).top) || 0; wH = words.offsetHeight;
   if (bench) { const b = bench.getBoundingClientRect(); bTop = b.top + scrollY; bEnd = Math.min(b.bottom + scrollY - 60, cTop - 1.02 * vh); } };
 measure(); new ResizeObserver(measure).observe(document.body);
 const away = new Vector3(), mix = MathUtils.lerp; const PACE = .8;                            // screens per second, going away; it comes into place much faster
@@ -369,6 +385,7 @@ function braking(now, dt) {
   brake.set = brake.from + brake.d * (1 - Math.pow(1 - k, 3)); if (k < 1 || Math.abs(y - brake.set) > 1) scrollTo({ top: brake.set, behavior: 'instant' });
   if (k === 1 && (now - wheel > 140 || now - brake.t0 > 1500)) free();           // the wheel may still be pushing: wait for it to end
 }
+const box3d = post.querySelector('canvas'); let close = 1;
 let leaving = false, pace = null, was = scrollY;
 
 const look = new Vector3();
@@ -398,7 +415,7 @@ function frame(now) {
   const real = Math.min(.25, took), most = (raw > pace && pace < 0 ? 4 : 1) * PACE * real;
   pace = reduce || pace === null ? raw : MathUtils.clamp(pace + MathUtils.clamp((raw - pace) * Math.min(1, real * (pace < 0 ? 12 : 6)), -most, most), raw - .9, raw + .9);
   const title = hTop + (end - sr) * vh;                                                  // where the title of the contacts is on screen now
-  const s = pace, back = MathUtils.smoothstep(s, -1.25, 0), leave = Math.pow(MathUtils.clamp(s / end, 0, 1), 1.4);
+  const s = pace, back = MathUtils.smoothstep(s, -1.25, 0), leave = Math.pow(MathUtils.clamp(s / end, 0, 1), 1.25);   // leave: how far the camera has backed away, 0 → 1
   const lens = (ang, dist, ht, ly, ox, oy) => { camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist); look.set(0, ly, 0); camera.lookAt(look); camera.setViewOffset(W, H, ox, oy, W, H); camera.updateMatrixWorld(); };
 
   // camera: starts wide on the island, swings round and down as you scroll
@@ -423,11 +440,11 @@ function frame(now) {
     // where it is now on screen, and how tall
     isle.position.set(0, 0, 0); world.updateMatrixWorld(); away.copy(isleMid); world.localToWorld(away); away.applyMatrix4(camera.matrixWorldInverse);
     const zb = -away.z, hb = isleTall / (u1 * zb), xb = W / 2 - ox + away.x / (u1 * zb), yb = H / 2 - oy - away.y / (u1 * zb);
-    // first back to a size that can be seen whole, then away, sliding towards the vanishing point as it shrinks
-    // it does not vanish: it stops far behind the mailbox, small and in the haze, the roof covering a corner of it
-    const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = pH * .36;
-    const h = h0 * Math.pow(h1 / h0, leave), z = (h - h1) / (h0 - h1);
-    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = pX - pH * .45, y1 = pTop + pH * .25 + Math.min(0, title - hTop);   // where the page goes on a little, it goes with it
+    // first back to a size that can be seen whole, then away as things get smaller when one walks backwards: one over the distance
+    // it does not vanish: it stops far behind the mailbox, small and in the haze. On upright screens it never leaves the axis: it hangs between the words and the ridge of the roof
+    const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), ridge = pTop + pH * .13, h1 = n ? Math.max(24, Math.min(pH * .36, ridge - tEnd - 8)) : pH * .36;
+    const h = h0 / (1 + (h0 / h1 - 1) * leave), z = (h - h1) / (h0 - h1);
+    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? pX : pX - pH * .45, y1 = (n ? ridge - h1 / 2 : pTop + pH * .27) + Math.min(0, title - hTop);   // where the page goes on a little, it goes with it
     at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1), x1, y1, h1 };
     // the goodbye comes up with the page and is already being written while it does; it is gone before the title arrives
     const say = MathUtils.smoothstep(s, -.85, -.6) * MathUtils.smoothstep(sr, -.34, -.24) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
@@ -437,8 +454,8 @@ function frame(now) {
     // the sky turns to the view of the contacts, and the island is put where it has to be
     bx = n ? ox : mix(ox, -.25 * W, back); by = n ? oy : mix(oy, H * .05, back);
     lens(mix(ang, -.1 + Math.sin(t * .22) * .07 + cmx * .12, back), mix(dist, 16, back), mix(ht, 2.8 - cmy * .6, back), mix(ly, 1.2, back), bx, by);
-    const over = Math.min(at.y + at.h / 2, title + pTop - hTop) - Math.max(at.y - at.h / 2, title);          // on phones the title passes in front of it: the haze thickens meanwhile
-    const d = isleTall / (at.h * u1), f = Math.max(leave * .55, n ? .72 * MathUtils.clamp(over / 60, 0, 1) : 0), fog = scene.fog;
+    const over = Math.min(at.y + at.h / 2, title + tEnd - hTop) - Math.max(at.y - at.h / 2, title);          // on phones the title passes in front of it: the haze thickens meanwhile
+    const d = isleTall / (at.h * u1), f = Math.max(leave * (n ? .48 : .55), n ? .72 * MathUtils.clamp(over / 60, 0, 1) : 0), fog = scene.fog;
     away.set((at.x + bx - W / 2) * u1 * d, (H / 2 - at.y - by) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
     isle.position.copy(world.worldToLocal(away)).sub(isleMid);
     fog.color.copy(night).lerp(haze, leave * back); fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance, thicker if the title has got there first
@@ -446,6 +463,9 @@ function frame(now) {
   } else if (leaving) { leaving = false; isle.position.set(0, 0, 0); scene.fog.color.copy(night); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
   window.__isle = at;                                                                    // the fireflies of the page look at it too
   const wy = wTop + Math.max(0, -sr) * vh;
+  stepAir(Math.min(s, 0) * .5 + leave * 1.6, at ? at.x : 0, at ? at.y : 0, bx, by, at ? MathUtils.smoothstep(s, -.7, 0) * (1 - MathUtils.smoothstep(sr, end - .35, end)) : 0);
+  // backing away, the mailbox comes in from beside the eye: large at first, then it finds its place
+  const big = reduce ? 1 : 1 + (n ? .5 : .32) * (1 - MathUtils.smoothstep(sr, end - .95, end - .06)); if (big !== close) { close = big; box3d.style.scale = big === 1 ? '' : big.toFixed(3); }
   stepSwarm(dt, at, n, bx, by, MathUtils.smoothstep(sr, end - .8, end - .05), title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
   // behind the dark sections only a hint of it comes through: there one frame in four is enough, and the phone keeps its strength for the scrolling
   rests4 = sy > workTop + 260 && sy + vh < cTop - .9 * vh ? (rests4 + 1) % 4 : 0;
@@ -543,7 +563,7 @@ function mountProp(cv) {
     transparent: true, depthWrite: false, depthTest: false, blending: AdditiveBlending, uniforms: { uPix: { value: 1 } },
     vertexShader: `attribute float a; attribute float size; varying float vA; uniform float uPix;
       void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv;
-        gl_PointSize = size * uPix * 60. / -mv.z; vA = a; }`,
+        gl_PointSize = size * uPix * 60. / -mv.z; vec2 e = abs(gl_Position.xy / gl_Position.w); vA = a * (1. - smoothstep(.7, .9, max(e.x, e.y))); }`,   // out before the edge of the canvas cuts it
     fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - .5);
         float g = 1. - smoothstep(0., .5, d); g *= g; float core = 1. - smoothstep(0., .12, d);
         vec3 c = mix(vec3(.62, 1., .45), vec3(1., 1., .85), core) * (g + core) * vA;

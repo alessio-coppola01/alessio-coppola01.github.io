@@ -18,4 +18,4 @@ ZBrush · Maya · Substance 3D Painter · Substance 3D Stager · Photoshop · Ho
 
 ---
 
-© Alessio Coppola. All artwork in this repository is my own and may not be reused without permission.
+© Alessio Coppola. All portfolio works are my own and may not be reused without permission.
