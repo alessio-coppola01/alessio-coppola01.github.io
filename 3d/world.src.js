@@ -4,7 +4,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Points, SphereGeometry, BufferGeometry,
   Float32BufferAttribute, ShaderMaterial, HemisphereLight, DirectionalLight, BackSide, AdditiveBlending,
   Vector3, MathUtils, SRGBColorSpace, Box3, FileLoader, Texture, DataTexture, LinearFilter,
-  LinearMipmapLinearFilter, BufferAttribute
+  LinearMipmapLinearFilter, BufferAttribute, BoxGeometry, MeshStandardMaterial
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -366,6 +366,28 @@ requestAnimationFrame(frame);
 document.documentElement.classList.add('world-on');
 
 /* ---------- props: small 3D pieces inside sections (desk, mailbox) ---------- */
+// a letter for the mailbox: a slightly bent sheet; the paper and its folds are computed here, no picture to download
+function letter(W, H) {
+  const w = 512, h = Math.round(w * H / W), px = new Uint8Array(w * h * 4), tip = .4;
+  const grid = Float32Array.from({ length: 4096 }, () => Math.random()), at = (x, y) => grid[(y & 63) * 64 + (x & 63)];
+  const soft = (x, y) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b;
+    return (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v; };
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const u = i / (w - 1), v = j / (h - 1), k = (j * w + i) * 4;
+    const m = Math.sqrt((2 * u - 1) ** 2 + .004), f = v - (tip + (1 - tip) * Math.min(1, m));   // above 0: the flap, its tip rounded
+    let l = .9 + (soft(i / 46, j / 46) - .5) * .09 + (soft(i / 5, j / 9) - .5) * .05 + (Math.random() - .5) * .035;
+    if (f > 0) l += .05 - .1 * Math.exp(-f * 60); else l -= .42 * Math.exp(f * 26);             // light on the fold, shadow under it
+    const low = Math.abs(v - tip * 1.12 * (1 - Math.abs(2 * u - 1)) - .02); if (f < 0) l -= .07 * Math.exp(-low * 90);   // the lower folds
+    const edge = Math.min(u, 1 - u, (1 - v) * H / W); l -= .16 * Math.exp(-edge * 42);
+    px[k] = 255 * Math.min(1, l * 1.0); px[k + 1] = 255 * Math.min(1, l * .93); px[k + 2] = 255 * Math.min(1, l * .78); px[k + 3] = 255;
+  }
+  const t = new DataTexture(px, w, h); t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
+  t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  const g = new BoxGeometry(W, H, W * .012, 1, 14, 1).translate(0, H / 2, 0), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + (p.getY(i) / H) ** 2 * H * .07);
+  g.computeVertexNormals();
+  return new Mesh(g, new MeshStandardMaterial({ map: t, roughness: .95, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22 }));
+}
 function mountProp(cv) {
   const r = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
   r.outputColorSpace = SRGBColorSpace; r.setClearColor(0x000000, 0);
@@ -415,6 +437,8 @@ function mountProp(cv) {
   const haloMat = auraMat.clone(); haloMat.uniforms.uW.value = .075; haloMat.uniforms.uS.value = 2.2;
   // fireflies slipping out of the mailbox slot, a few at a time, rising and fading around it
   let sw = null;
+  // the letter waits half out of the slot: it peeks out now and then, comes up under the pointer and drops in with a click
+  let env = null, lift = 0, gone = 0, IN = 0;
   const SW = 28, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
   const swV = [], swLife = new Float32Array(SW), swAge = new Float32Array(SW).fill(1e9), swPh = new Float32Array(SW);
   for (let i = 0; i < SW; i++) swV.push(new Vector3());
@@ -441,6 +465,11 @@ function mountProp(cv) {
     if (cv.dataset.aura) m.traverse((o) => { if (o.isMesh && !aura) { aura = new Mesh(o.geometry, auraMat); o.add(aura); o.add(new Mesh(o.geometry, haloMat)); } });
     if (cv.dataset.flies && !reduce) { sw = { size, mouth: new Vector3(0, size.y * .11, size.z * .5) };
       const pts = new Points(swGeo, swMat); pts.frustumCulled = false; sc.add(pts); }
+    if (name === 'mailbox') {
+      // the slot is a real opening: the letter rests on its lower lip and leans out in front of the bar above
+      const W = size.x * .42, H = W * .66, lip = new Group(); lip.position.set(-size.x * .004, size.y * .074, size.z * .35); lip.rotation.set(.3, 0, -.03);
+      env = letter(W, H); env.userData.y = -H * .24; IN = -H * .84; env.position.y = env.userData.y; lip.add(env); holder.add(lip);
+    }
     const d = size.length() * (+cv.dataset.dist || 1.55);
     cam.position.set(0, size.y * .22, d); cam.lookAt(0, 0, 0);
     // drawn once behind the loading screen, so it does not stutter when the page reaches it
@@ -459,7 +488,7 @@ function mountProp(cv) {
   hit.addEventListener('pointerleave', () => { hover = 0; drag = null; });
   let from = 0;                                    // a drag turns it, only a real click opens the mail
   hit.addEventListener('pointerdown', (e) => { drag = from = e.clientX; wig = 1; });
-  hit.addEventListener('click', (e) => { if (e.detail && Math.abs(e.clientX - from) > 6) e.preventDefault(); });
+  hit.addEventListener('click', (e) => { if (e.detail && Math.abs(e.clientX - from) > 6) e.preventDefault(); else if (env && !reduce) gone = 3.2; });
   addEventListener('pointerup', () => { drag = null; });
   hit.addEventListener('pointermove', (e) => { if (drag != null) { dragX += (e.clientX - drag) * .012; drag = e.clientX; } });
   let lt = performance.now(), tt = 0;
@@ -476,6 +505,12 @@ function mountProp(cv) {
     holder.rotation.z = Math.sin(tt * 18) * .04 * wig;
     holder.position.y = Math.sin(tt * 1.1) * .03 + hv * .04;
     if (aura) { const I = .8 + hv * .7 + Math.sin(tt * 2.3) * .08; auraMat.uniforms.uT.value = haloMat.uniforms.uT.value = tt; auraMat.uniforms.uI.value = I; haloMat.uniforms.uI.value = I; }
+    if (env) {
+      const u = tt % 5.5, peek = u < 1.1 ? Math.abs(Math.sin(u / 1.1 * Math.PI * 2)) * (1 - u / 1.6) * -IN * .13 : 0;
+      gone = Math.max(0, gone - dt);
+      lift += ((gone ? IN : hv > .02 ? hv * -IN * .16 : peek) - lift) * Math.min(1, dt * (gone ? 11 : 7));
+      env.position.y = env.userData.y + lift; env.visible = lift > IN * .97;
+    }
     if (sw) {
       holder.updateMatrixWorld(true);
       const free = []; for (let i = 0; i < SW; i++) if (swAge[i] > swLife[i]) free.push(i);

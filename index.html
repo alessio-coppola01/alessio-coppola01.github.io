@@ -148,7 +148,7 @@ canvas.prop.ready{opacity:1;transform:none}
 canvas.desk{width:112%;margin:-9% -6% -4%}
 .no-world canvas.prop,canvas.prop.fb{opacity:1;transform:none;cursor:auto;background:center/contain no-repeat}   /* no WebGL: stills of the props */
 .no-world canvas.desk,canvas.desk.fb{background-image:url(img/fallback/desk.webp)}
-.no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp)}
+.no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp?v=2)}
 
 /* contact: the text, and the mailbox beside it; on upright phones below it */
 /* text, mailbox and footer share the last screen */
@@ -160,6 +160,9 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 .mbox{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;width:min(30vw,50svh,420px);aspect-ratio:1;border-radius:12px}
 /* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
 .mbox canvas.prop{width:160%;margin:-30%;pointer-events:none}
+/* under the mailbox, underlined like the other links */
+.mbox .say{position:absolute;left:0;right:0;top:90%;text-align:center;font:400 clamp(23px,2vw,30px)/1.3 var(--pen);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.mbox.sent .say{text-decoration:none}
 .no-world .last{background:rgba(7,14,12,.95)}   /* no WebGL: the still of the island stays out of this screen too */
 #contact p{margin-top:22px;font-size:18px;opacity:var(--soft)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:26px}
@@ -228,7 +231,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   /* contact: the last screen of the page, text and mailbox in the middle of it. The text stays compact, also in the small windows of Instagram and the like */
   .last{--in:calc(100vw - 2*var(--pad));background:rgba(7,14,12,.95)}   /* one background for text and footer: no line between them */
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
-  .mbox{--w:clamp(130px,min(64vw,36svh,100svh - 470px),380px);position:static;transform:none;width:var(--w);margin:calc(1.8svh - var(--w)*.06) auto calc(var(--w)*-.14)}
+  .mbox{--w:clamp(130px,min(64vw,36svh,100svh - 500px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(1.8svh - var(--w)*.06) auto calc(34px - var(--w)*.1)}
   #contact p{margin-top:clamp(12px,1.9svh,22px);text-wrap:balance;font-size:clamp(15px,calc(var(--in)/28.8),18px)}
   .mail{margin-top:clamp(8px,1.8svh,24px);gap:4px 14px}
   .mail a{font-size:clamp(16px,calc((var(--in) - 92px)/14.3),27px)}
@@ -427,7 +430,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
         <a href="https://www.artstation.com/vireon_lab" target="_blank" rel="noopener"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M2 377.4l43 74.3A51.35 51.35 0 0 0 90.9 480h285.4l-59.2-102.6zM501.8 350L335.6 59.3A51.38 51.38 0 0 0 290.2 32h-88.4l257.3 447.6 40.7-70.5c1.9-3.2 21-29.7 2-59.1zM275 304.5l-115.5-200L44 304.5z"/></svg>ArtStation</a>
         <a href="https://www.instagram.com/vireon.lab/" target="_blank" rel="noopener"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>Instagram</a>
       </div>
-      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" aria-label="Write to me" draggable="false"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" data-turn="-.3" aria-hidden="true"></canvas></a>
+      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" draggable="false"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" data-turn="-.3" aria-hidden="true"></canvas><span class="say" aria-live="polite">Write to me</span></a>
     </div></div>
   </section>
 <footer role="contentinfo">
@@ -530,6 +533,14 @@ PROJECTS.forEach((p,idx)=>{
 const li=document.getElementById('linkedin');if(LINKEDIN){li.href=LINKEDIN;li.hidden=false}
 const bar=document.getElementById('bar'),workS=document.getElementById('work'),setBar=()=>bar.classList.toggle('on',scrollY>(innerWidth>860?workS.offsetTop-68:20));addEventListener('scroll',setBar,{passive:true});setBar();
 document.getElementById('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('alessiocoppola001@gmail.com');b.textContent='Copied'}catch(_){b.textContent='Select the address to copy it'}setTimeout(()=>b.textContent='Copy',2000)};
+// the mailbox: on a computer it opens a new Gmail message with the address already in, on phones the mail app.
+// It also copies the address, for those who use neither. On a computer the letter drops in first
+{const a=document.querySelector('.mbox'),say=a.querySelector('.say'),pc=matchMedia('(hover:hover) and (pointer:fine)').matches;let t;
+if(pc){a.href='https://mail.google.com/mail/?view=cm&fs=1&to=alessiocoppola001@gmail.com';a.target='_blank';a.rel='noopener'}
+document.addEventListener('click',e=>{if(e.defaultPrevented||!e.target.closest('.mbox'))return;
+navigator.clipboard?.writeText('alessiocoppola001@gmail.com').then(()=>{say.textContent='Address copied';a.classList.add('sent');clearTimeout(t);t=setTimeout(()=>{say.textContent='Write to me';a.classList.remove('sent')},4000)}).catch(()=>{});
+if(!pc||e.ctrlKey||e.metaKey||e.shiftKey||!document.documentElement.classList.contains('world-on')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+e.preventDefault();setTimeout(()=>{const w=open(a.href,'_blank');if(w)w.opener=null;else location.href=a.href},480)})}
 
 /* project view: each project has its own address (#name), so it can be linked, and the phone's back button closes it */
 const modal=document.getElementById('modal'),track=document.getElementById('m-track'),thumbs=document.getElementById('m-thumbs'),
@@ -608,7 +619,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=16" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=17" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
