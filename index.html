@@ -271,7 +271,8 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 
 /* titles write themselves in, letter by letter, like a pen */
 .hw .w{white-space:nowrap}
-.hw .ch{display:inline-block;clip-path:inset(-.6em 100% -.6em -.3em)}
+/* before it is written a letter is clipped to nothing: 100% alone would leave .3em of its glow in sight */
+.hw .ch{display:inline-block;clip-path:inset(-.6em calc(100% + .3em) -.6em -.3em)}
 .hw.go .ch{animation:pen .24s cubic-bezier(.4,.1,.3,1) forwards;animation-delay:calc(var(--i) * 55ms)}
 @keyframes pen{to{clip-path:inset(-.6em -.3em -.6em -.3em)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.hw .ch{clip-path:none}.hw.go .ch{animation:none}canvas.prop{transform:none}}
