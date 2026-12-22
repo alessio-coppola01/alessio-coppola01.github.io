@@ -315,14 +315,14 @@ function stepSwarm(dt, at, n, ox, oy, far, txt, bye1) {
 let W = 0, H = 0, vh = innerHeight;
 // size to the canvas itself (100lvh): on phones the address bar hiding fires resize events
 // but the canvas keeps its size, so nothing jumps or stretches while scrolling
-let rests4 = 0;                                    // frames skipped while the island is hidden: see the end of frame()
+let rests4 = 0, fresh = false;                                    // frames skipped while the island is hidden: see the end of frame()
 function resize() {
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
   if (w === W && h === H) return;
   if (w !== W) vh = innerHeight;                   // scroll pacing changes only on rotation/real resizes
   W = w; H = h;
   const pr = Math.min(devicePixelRatio || 1, narrow() ? 1.5 : 1.75);
-  renderer.setPixelRatio(pr); renderer.setSize(W, H, false); rests4 = 3;
+  renderer.setPixelRatio(pr); renderer.setSize(W, H, false); rests4 = 3; fresh = true;
   glowMat.uniforms.uPix.value = flyMat.uniforms.uPix.value = pr * H / 900;
   camera.aspect = W / H; camera.fov = W < H ? 58 : 40; camera.updateProjectionMatrix();
 }
@@ -335,9 +335,11 @@ addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clie
 // where the contact section sits in the page (measured again whenever the page changes height)
 const contact = document.querySelector('.last');           // where the contacts begin, the pause before them included
 const bye = document.querySelector('.bye'), words = bye.querySelector('.wrap'); let said = -1;
+const bench = document.querySelector('#toolkit canvas.prop'); let bTop = 1e9, bEnd = 0;                 // from where to where the workbench is on the page
 let workTop = 1e9, cTop = 1e9, pause = 1, hTop = 0, mLeft = 0, wTop = 0, wH = 0, pTop = 0, pH = 0, pX = 0;            // hTop, mLeft: where title and mailbox stand once the contacts are in place
 const measure = () => { workTop = document.getElementById('work').getBoundingClientRect().top + scrollY; cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
-  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; const m = post.getBoundingClientRect(); mLeft = m.left; pX = m.left + m.width / 2; pH = m.height; pTop = m.top + scrollY - cTop - pause; wTop = parseFloat(getComputedStyle(words).top) || 0; wH = words.offsetHeight; };
+  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; const m = post.getBoundingClientRect(); mLeft = m.left; pX = m.left + m.width / 2; pH = m.height; pTop = m.top + scrollY - cTop - pause; wTop = parseFloat(getComputedStyle(words).top) || 0; wH = words.offsetHeight;
+  if (bench) { const b = bench.getBoundingClientRect(); bTop = b.top + scrollY; bEnd = Math.min(b.bottom + scrollY - 60, cTop - 1.02 * vh); } };
 measure(); new ResizeObserver(measure).observe(document.body);
 const away = new Vector3(), mix = MathUtils.lerp; const PACE = .8;                            // screens per second, going away; it comes into place much faster
 // Whoever flicks fast towards the goodbye would miss it: there, and only there, the page brakes. It takes over at the speed it has and lets it
@@ -374,6 +376,8 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (!visible) return;
   const took = (now - last) / 1000, dt = Math.min(.05, took); if (!reduce) braking(now, took); last = now;
+  // on phones two 3D scenes at once are too many: while the workbench goes by, the island behind it holds its breath, then takes up again from where it was
+  if (W <= 860 && W < H && !fresh && sy + vh > bTop && sy < bEnd && (pace === null || pace < -1.05)) return;
   if (!reduce) t += dt;
   cs += (sy - cs) * Math.min(1, dt * 6);           // smoothed scroll
   cmx += (mx - cmx) * Math.min(1, dt * 2.5); cmy += (my - cmy) * Math.min(1, dt * 2.5);
@@ -439,7 +443,7 @@ function frame(now) {
   stepSwarm(dt, at, n, bx, by, (end - s) * vh, title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
   // behind the dark sections only a hint of it comes through: there one frame in four is enough, and the phone keeps its strength for the scrolling
   rests4 = sy > workTop + 260 && sy + vh < cTop - .9 * vh ? (rests4 + 1) % 4 : 0;
-  if (!rests4) renderer.render(scene, camera);
+  if (!rests4) { renderer.render(scene, camera); fresh = false; }
 }
 requestAnimationFrame(frame);
 document.documentElement.classList.add('world-on');
