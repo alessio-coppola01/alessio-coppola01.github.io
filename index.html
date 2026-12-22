@@ -161,13 +161,13 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 /* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
 .mbox canvas.prop{width:160%;margin:-30%;pointer-events:none}
 /* under the mailbox, underlined like the other links */
-.mbox .say{position:absolute;left:0;right:0;top:90%;text-align:center;font:400 clamp(23px,2vw,30px)/1.3 var(--pen);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.mbox .say{position:absolute;left:50%;top:90%;transform:translateX(-50%);white-space:nowrap;font:400 clamp(23px,2vw,30px)/1.3 var(--pen);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .mbox.sent .say{text-decoration:none}
 .no-world .last{background:rgba(7,14,12,.95)}   /* no WebGL: the still of the island stays out of this screen too */
 #contact p{margin-top:22px;font-size:18px;opacity:var(--soft)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:26px}
 .mail a{font-size:clamp(17px,5.2vw,27px);line-height:44px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
-.mail button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--panel);font-size:15px}
+.mail button{flex:none;width:70px;min-height:44px;padding:0;text-align:center;white-space:nowrap;border-radius:10px;background:var(--panel);font-size:15px}
 .links{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:22px}
 .links a{display:inline-flex;align-items:center;gap:10px;min-height:44px;opacity:var(--soft);font-size:16px}
 .links a[hidden]{display:none}
@@ -235,7 +235,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   #contact p{margin-top:clamp(12px,1.9svh,22px);text-wrap:balance;font-size:clamp(15px,calc(var(--in)/28.8),18px)}
   .mail{margin-top:clamp(8px,1.8svh,24px);gap:4px 14px}
   .mail a{font-size:clamp(16px,calc((var(--in) - 92px)/14.3),27px)}
-  .mail button{padding:0 14px}
+  
   .links{margin-top:clamp(2px,1.2svh,18px)}
   #contact h2{font-size:min(calc(var(--in)/9.7),60px)}   /* always two lines */
   #contact .in{margin:0 auto;text-align:center}
@@ -532,7 +532,10 @@ PROJECTS.forEach((p,idx)=>{
 });
 const li=document.getElementById('linkedin');if(LINKEDIN){li.href=LINKEDIN;li.hidden=false}
 const bar=document.getElementById('bar'),workS=document.getElementById('work'),setBar=()=>bar.classList.toggle('on',scrollY>(innerWidth>860?workS.offsetTop-68:20));addEventListener('scroll',setBar,{passive:true});setBar();
-document.getElementById('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('alessiocoppola001@gmail.com');b.textContent='Copied'}catch(_){b.textContent='Select the address to copy it'}setTimeout(()=>b.textContent='Copy',2000)};
+// the button keeps its width whatever it says, so nothing around it moves. Where copying is not allowed, the address gets selected instead
+document.getElementById('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('alessiocoppola001@gmail.com');b.textContent='Copied'}
+catch(_){getSelection().selectAllChildren(document.querySelector('.mail a'));let ok=false;try{ok=document.execCommand('copy')}catch(_){}b.textContent=ok?'Copied':'Selected'}
+clearTimeout(b.t);b.t=setTimeout(()=>b.textContent='Copy',2000)};
 // the mailbox: on a computer it opens a new Gmail message with the address already in, on phones the mail app.
 // It also copies the address, for those who use neither. On a computer the letter drops in first
 {const a=document.querySelector('.mbox'),say=a.querySelector('.say'),pc=matchMedia('(hover:hover) and (pointer:fine)').matches;let t;
