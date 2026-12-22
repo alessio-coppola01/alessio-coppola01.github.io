@@ -69,7 +69,7 @@ const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const MODELS = new URL('models/', import.meta.url).href;
 const world = new Group(); scene.add(world);
 const isle = new Group(); world.add(isle);
-const distant = [], isleMid = new Vector3(); let isleTall = 10;   // its centre and height
+const isleMid = new Vector3(); let isleTall = 10;   // its centre and height
 let isleIn = -1;                                   // time the island appeared (pop-in)
 // the island arrives in pieces, one after the other, so each rune of the loading screen is one real piece:
 // shape → colour + roughness → relief (normal map); the textures are applied to the shape as they land
@@ -230,10 +230,6 @@ fetched(loader, 'island-shape.glb', 'shape').then((g) => {
   part('shape', 1);
   const m = g.scene; m.scale.setScalar(5); m.position.y = .5; m.updateMatrixWorld(true);
   const box = new Box3().setFromObject(m); box.getCenter(isleMid); isleTall = box.max.y - box.min.y; isle.add(m);
-  [[-19, 8, -24, .3, 1], [15, 6, -26, .24, 2.2], [22, -3, -14, .2, 4], [-24, -5, -10, .22, 5.5]].forEach(([x, y, z, s, r]) => {
-    const c = m.clone(); c.position.set(0, 0, 0); const h = new Group(); h.add(c); h.scale.setScalar(s); h.rotation.y = r;
-    h.position.set(x, y, z); h.userData = { y, bob: r }; scene.add(h); distant.push(h);
-  });
   isle.scale.setScalar(.001);
   // the island rises once the loading screen has opened
   if (window.__revealed) isleIn = 0; else addEventListener('world-reveal', () => { isleIn = 0; }, { once: true });
@@ -295,7 +291,7 @@ const SWARM = 84, swarm = { k: [], v: [], a: [], b: [], hue: [] }, trail = new B
 const swarmPts = new Points(trail, glowMat); swarmPts.frustumCulled = false; swarmPts.visible = false; scene.add(swarmPts);
 // at: where the island is on screen and how tall, in pixels
 function stepSwarm(dt, at, n, ox, oy) {
-  swarmPts.visible = !!at && !reduce && shown > .004; if (!swarmPts.visible) return;
+  swarmPts.visible = !!at && at.o > 0 && !reduce; if (!swarmPts.visible) return;
   const D = 14, u = 2 * D * Math.tan(camera.fov * Math.PI / 360) / H, p = trail.attributes.position, c = trail.attributes.col;
   const e = post.getBoundingClientRect(), x1 = e.left + e.width / 2, y1 = e.top + e.height * .42, txt = head.getBoundingClientRect().top;
   const s0 = .05 + .3 * Math.min(1, at.h / (.45 * vh)), wide = n ? W : Math.min(W * .34, H * .5), many = SWARM * MathUtils.clamp((y1 - at.y) / (.9 * H), .4, 1);
@@ -305,7 +301,7 @@ function stepSwarm(dt, at, n, ox, oy) {
     const g = Math.pow(k, 1.45), s = s0 + 2.2 * Math.pow(g, 1.5), m = u / s, amp = (at.h * .7 * (1 - g) + wide * Math.min(1, g * 1.7) * Math.min(1, (y1 - at.y) / (.7 * H))) * (1 - Math.pow(g, 4) * .92);
     const x = at.x + (x1 - at.x) * MathUtils.smoothstep(g, 0, .84) + (Math.sin(g * 8 + 2.6) * .3 + swarm.a[i] * .17 + Math.sin(t * .9 + swarm.b[i]) * .03) * amp;
     const y = at.y + g * (y1 - at.y) + Math.sin(t * 1.3 + swarm.b[i] * 2) * 8 * s;
-    let f = i < many ? Math.min(1, k * 7) * Math.min(1, (1 - k) * 12) * (2.6 - 1.6 * Math.min(1, g * 2)) : 0;
+    let f = i < many ? Math.min(1, k * 7) * Math.min(1, (1 - k) * 12) * (2.6 - 1.6 * Math.min(1, g * 2)) * at.o : 0;
     if (n) f *= 1 - .62 * MathUtils.smoothstep(y, txt - 30, txt) * (1 - MathUtils.smoothstep(y, e.top - 20, e.top + 10));   // on phones they pass behind the words: dimmer there
     p.setXYZ(i, (x + ox - W / 2) * m, (H / 2 - y - oy) * m, -D / s); c.setXYZ(i, swarm.hue[i][0] * f, swarm.hue[i][1] * f, swarm.hue[i][2] * f);
   }
@@ -334,13 +330,12 @@ addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clie
 
 // where the contact section sits in the page (measured again whenever the page changes height)
 const contact = document.querySelector('.last');           // where the contacts begin, the pause before them included
-const bye = document.querySelector('.bye'), words = bye.querySelector('p:last-child');
-let cTop = 1e9, pause = 1, hTop = 0, mLeft = 0;            // hTop, mLeft: where title and mailbox stand once the contacts are in place
+const bye = document.querySelector('.bye'), words = bye.querySelector('.wrap'); let said = -1;
+let cTop = 1e9, pause = 1, hTop = 0, mLeft = 0, wBottom = 0;            // hTop, mLeft: where title and mailbox stand once the contacts are in place
 const measure = () => { cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
-  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; mLeft = post.getBoundingClientRect().left; };
+  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; mLeft = post.getBoundingClientRect().left; wBottom = (parseFloat(getComputedStyle(words).top) || 0) + words.offsetHeight; };
 measure(); new ResizeObserver(measure).observe(document.body);
-let shown = 1, wasFin = 0;
-const away = new Vector3();
+const away = new Vector3(), mix = MathUtils.lerp; let leaving = false;
 
 const look = new Vector3();
 let last = performance.now(), t = 0, visible = true;
@@ -357,57 +352,57 @@ function frame(now) {
 
   const hero = MathUtils.clamp(cs / vh, 0, 1.4);   // 0 → 1 while leaving the hero
   const ap = MathUtils.smoothstep(cs / vh, 0, 1.8);  // approach: 0 at top → 1 close to the island
-  const max = Math.max(1, document.documentElement.scrollHeight - vh), deep = cs / max; // whole page 0 → 1
+  const deep = MathUtils.clamp(cs / Math.max(1, cTop + pause), 0, 1);                    // whole page 0 → 1
   const n = W <= 860 && W < H;                     // same switch as the page: centred layout on upright phones and tablets
 
-  // after the skills the sky opens again on the same island, large and close; scrolling on leaves it behind,
-  // smaller and smaller towards the horizon, until the contacts are in place
-  const A = cTop - vh, fin = cs > A - .3 * vh ? 1 : 0;
-  const veil = Math.max(1 - MathUtils.smoothstep(cs, A - .8 * vh, A - .5 * vh), MathUtils.smoothstep(cs, A - .08 * vh, A + .25 * vh));
-  if (Math.abs(veil - shown) > .004 || (veil !== shown && (veil === 0 || veil === 1))) { shown = veil; canvas.style.opacity = veil; }
-  if (fin !== wasFin) { wasFin = fin; distant.forEach((g) => { g.visible = !fin; }); if (!fin) { isle.position.set(0, 0, 0); scene.fog.near = 22; scene.fog.far = 60; } }
+  // one island and one journey. It stays where it is, behind the dark sections; while the skills go by, the dark thins out
+  // and it starts to move back; under the goodbye it goes away slowly, until the contacts are in place
+  const s = (cs - cTop) / vh, end = pause / vh, back = MathUtils.smoothstep(s, -1.25, 0), leave = Math.pow(MathUtils.clamp(s / end, 0, 1), 1.4);
+  const lens = (ang, dist, ht, ly, ox, oy) => { camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist); look.set(0, ly, 0); camera.lookAt(look); camera.setViewOffset(W, H, ox, oy, W, H); camera.updateMatrixWorld(); };
 
   // camera: starts wide on the island, swings round and down as you scroll
-  const ang = (fin ? -.1 + Math.sin(t * .22) * .07 : -.25 + ap * .75 + deep * .5) + cmx * .12;
+  const ang = -.25 + ap * .75 + deep * .5 + cmx * .12;
   // phones with a short visible area (Safari bars) get the island a little further away, below the button
   const short = n ? MathUtils.clamp((2.05 - H / W) * 7, 0, 5) : 0;
   const near = n ? 13 : 10, far = n ? (W > 600 ? 17 : 23) + short : 17.5;
-  const dist = fin ? 16 : far - ap * (far - near);
-  const ht = (fin ? 2.8 : 2.8 + ap * .6 - deep * 3) - cmy * .6;
-  camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist);
-  look.set(0, fin ? 1.2 : 1.2 + ap * 1.4 - deep * 1.5, 0);
-  camera.lookAt(look);
-  // on wide screens keep the island to the right of the text, at both ends of the page
-  const open = Math.max(1 - ap, fin);
-  const ox = n ? 0 : open * -.25 * W, oy = n ? -H * (.108 + short * .012) * (1 - ap) : H * .05 * open;
-  camera.setViewOffset(W, H, ox, oy, W, H);
+  const dist = far - ap * (far - near), ht = 2.8 + ap * .6 - deep * 3 - cmy * .6, ly = 1.2 + ap * 1.4 - deep * 1.5;
+  // on wide screens keep the island to the right of the text
+  const ox = n ? 0 : (1 - ap) * -.25 * W, oy = n ? -H * (.108 + short * .012) * (1 - ap) : H * .05 * (1 - ap);
+  lens(ang, dist, ht, ly, ox, oy);
 
   // life
   world.position.y = Math.sin(t * .6) * .25;
-  world.rotation.y = t * .03;
+  world.rotation.y = Math.sin(t * .11) * .27;         // it sways, and always shows the side you met it from
   if (isleIn >= 0 && isleIn < 1) { isleIn = Math.min(1, isleIn + dt / 1.4); const e = 1 - Math.pow(1 - isleIn, 3); isle.scale.setScalar(.6 + .4 * e); isle.position.y = (1 - e) * -3; }
-  if (distant[3]) distant[3].scale.setScalar(Math.max(.001, .22 * (1 - open)));   // this one would drift behind the text at both ends of the page
-  distant.forEach((g) => { g.position.y = g.userData.y + Math.sin(t * .4 + g.userData.bob) * .5; });
   glowMat.uniforms.uTime.value = flyMat.uniforms.uTime.value = sky.material.uniforms.uTime.value = t;
 
-  let at = null;
-  if (fin) {
-    const come = MathUtils.clamp((cTop - cs) / vh, 0, 1.3), q = MathUtils.clamp((cs - cTop) / pause, 0, 1);
+  let at = null, bx = ox, by = oy;
+  if (s > -1.25) {
+    leaving = true; const u1 = 2 * Math.tan(camera.fov * Math.PI / 360) / H;
+    // where it is now on screen, and how tall
+    isle.position.set(0, 0, 0); world.updateMatrixWorld(); away.copy(isleMid); world.localToWorld(away); away.applyMatrix4(camera.matrixWorldInverse);
+    const zb = -away.z, hb = isleTall / (u1 * zb), xb = W / 2 - ox + away.x / (u1 * zb), yb = H / 2 - oy - away.y / (u1 * zb);
+    // first back to a size that can be seen whole, then away, sliding towards the vanishing point as it shrinks
     const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = n ? MathUtils.clamp((hTop - 70) * .6, 14, .06 * vh) : .085 * vh;
-    const h = h0 * Math.pow(h1 / h0, q), z = (h - h1) / (h0 - h1);                       // z: 1 close → 0 far, it slides towards the vanishing point as it shrinks
+    const h = h0 * Math.pow(h1 / h0, leave), z = (h - h1) / (h0 - h1);
     const x0 = n ? W / 2 : .7 * W, y0 = (n ? .58 : .53) * vh, x1 = n ? W / 2 : mLeft - .03 * W, y1 = n ? (72 + hTop) / 2 : Math.max(.2 * vh, 78 + h1 / 2);
-    at = { x: x1 + (x0 - x1) * z, y: y1 + (y0 - y1) * z + come * .85 * vh, h };
-    if (n) at.y = Math.max(at.y, words.getBoundingClientRect().bottom + 14 + h / 2);     // on phones always under the words, even when scrolling back fast
-    const u1 = 2 * Math.tan(camera.fov * Math.PI / 360) / H, d = isleTall / (h * u1), f = q * (n ? .8 : .55);
-    camera.updateMatrixWorld(); world.updateMatrixWorld();
-    away.set((at.x + ox - W / 2) * u1 * d, (H / 2 - at.y - oy) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
+    at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1) };
+    // the goodbye is written once the island stands clear, and is gone before the title arrives
+    const sr = (sy - cTop) / vh, say = MathUtils.smoothstep(Math.min(s, sr), -.06, .05) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
+    if (say !== said) { said = say; words.style.opacity = say; }
+    if (n) at.y = mix(at.y, Math.max(at.y, wBottom + 14 + at.h / 2), 1 - MathUtils.smoothstep(Math.max(s, sr), end - .6, end - .3));   // on phones always under the words, until they are gone
+    // the sky turns to the view of the contacts, and the island is put where it has to be
+    bx = n ? ox : mix(ox, -.25 * W, back); by = n ? oy : mix(oy, H * .05, back);
+    lens(mix(ang, -.1 + Math.sin(t * .22) * .07 + cmx * .12, back), mix(dist, 16, back), mix(ht, 2.8 - cmy * .6, back), mix(ly, 1.2, back), bx, by);
+    const d = isleTall / (at.h * u1), f = leave * (n ? .8 : .55), fog = scene.fog;
+    away.set((at.x + bx - W / 2) * u1 * d, (H / 2 - at.y - by) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
     isle.position.copy(world.worldToLocal(away)).sub(isleMid);
-    scene.fog.near = d - f * d; scene.fog.far = scene.fog.near + d;                      // the haze of distance
-    flyMat.uniforms.uFar.value.set(at.x / W * 2 - 1, 1 - at.y / H * 2, 1 - come); flyMat.uniforms.uAsp.value = W / H;
-  } else flyMat.uniforms.uFar.value.z = 0;
+    fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance
+    flyMat.uniforms.uFar.value.set(at.x / W * 2 - 1, 1 - at.y / H * 2, at.o); flyMat.uniforms.uAsp.value = W / H;
+  } else if (leaving) { leaving = false; isle.position.set(0, 0, 0); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
   window.__isle = at;                                                                    // the fireflies of the page look at it too
-  stepSwarm(dt, at, n, ox, oy);
-  if (shown > .004) renderer.render(scene, camera);   // nothing to draw while it is covered
+  stepSwarm(dt, at, n, bx, by);
+  renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
 document.documentElement.classList.add('world-on');
