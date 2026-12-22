@@ -330,10 +330,10 @@ function frame(now) {
   const max = Math.max(1, document.documentElement.scrollHeight - vh), deep = cs / max; // whole page 0 → 1
   const n = W <= 860 && W < H;                     // same switch as the page: centred layout on upright phones and tablets
 
-  // wide screens: the contact section opens on the sky alone, with the mailbox beside the text. The island fades out under the dark sections
-  // and is not there when the sky returns, so it is never seen going away. On upright phones it all stays behind the dark sections
-  const A = cTop - vh, fin = !n && cs > A - .3 * vh ? 1 : 0;
-  const veil = n ? 1 : Math.max(1 - MathUtils.smoothstep(cs, A - .8 * vh, A - .5 * vh), MathUtils.smoothstep(cs, A - .08 * vh, A + .25 * vh));
+  // the contact section opens on the sky alone, with the mailbox. The island fades out under the dark sections
+  // and is not there when the sky returns, so it is never seen going away
+  const A = cTop - vh, fin = cs > A - .3 * vh ? 1 : 0;
+  const veil = Math.max(1 - MathUtils.smoothstep(cs, A - .8 * vh, A - .5 * vh), MathUtils.smoothstep(cs, A - .08 * vh, A + .25 * vh));
   if (Math.abs(veil - shown) > .004 || (veil !== shown && (veil === 0 || veil === 1))) { shown = veil; canvas.style.opacity = veil; }
   if (isle.visible === !!fin) { isle.visible = !fin; distant.forEach((g) => { g.visible = !fin; }); }
 
