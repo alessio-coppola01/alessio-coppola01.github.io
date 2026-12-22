@@ -145,7 +145,7 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center}
 .about img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:12px;filter:grayscale(1)}
-.pf,.mail,.bio,nav ul a{position:relative}
+.pf,.mail,nav ul a{position:relative}
 .jot{position:absolute;font:400 clamp(25px,2.1vw,30px)/.9 var(--pen);white-space:nowrap;transition:opacity .3s}
 .wait:not(.go)>.jot{opacity:0}
 .mail.up{margin-top:54px}   /* no room beside the address: the note goes above it */
@@ -162,8 +162,8 @@ nav a[aria-current] .mat path{animation:draw var(--t) cubic-bezier(.45,.1,.4,1) 
 .soft{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 10px;margin-top:6px}
 .soft li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:15px;line-height:1.25}
 .soft img{width:76px;height:76px;margin:-12px}   /* the icon images carry a wide empty margin */
-.skillset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
-.sk{position:relative;padding:26px 26px 30px;transform:rotate(-.7deg)}   /* framed in pencil, none of them quite straight */\n.sk:nth-child(2){transform:rotate(.6deg)}.sk:nth-child(3){transform:rotate(.5deg)}.sk:nth-child(4){transform:rotate(-.8deg)}
+.skillset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 40px}   /* no boxes and no lines: the space between them is enough */
+.sk{padding:0}
 .sk h3{font-size:32px;line-height:1;color:#fff;filter:var(--mint)}
 .sk ul{list-style:none;margin-top:16px;display:grid;gap:9px;font-size:16px;line-height:1.35;opacity:var(--soft)}
 canvas.prop{display:block;width:100%;aspect-ratio:1;opacity:0;transform:translateY(20px);transition:opacity 1s,transform 1s;cursor:grab;touch-action:pan-y}
@@ -301,12 +301,12 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 @media (max-width:640px){.work{flex:1 1 100%}.strip .frame{aspect-ratio:862/900}.strip .pane:not(.live){display:none}}
 @media (max-width:560px){
   .soft{gap:20px 6px}.soft li{font-size:14px}
-  .skillset{gap:18px 16px}.sk{padding:20px 14px 22px}.sk h3{font-size:clamp(17px,5.7vw,28px);white-space:nowrap}.sk ul{font-size:15px;gap:8px;margin-top:12px}
+  .skillset{gap:44px 26px}.sk h3{font-size:clamp(19px,6.5vw,28px);white-space:nowrap}.sk ul{font-size:15px;gap:8px;margin-top:12px}
 }
 @media (max-width:620px) and (orientation:portrait){footer .wrap{justify-content:center;text-align:center;gap:0 24px}}
 @media (max-width:430px){.brand{font-size:23px}nav ul{font-size:20px;margin-right:-8px}nav ul a{padding:0 8px}}
 @media (max-width:380px){.links{gap:4px 14px}.links a{gap:8px;font-size:15px}}
-@media (max-width:345px){nav{gap:6px}.brand{font-size:20px}nav ul{font-size:18px;margin-right:-6px}nav ul a{padding:0 6px}.sk{padding:18px 13px 20px}}
+@media (max-width:345px){nav{gap:6px}.brand{font-size:20px}nav ul{font-size:18px;margin-right:-6px}nav ul a{padding:0 6px}}
 
 /* titles write themselves in, letter by letter, like a pen */
 .hw .w{white-space:nowrap}
@@ -354,15 +354,18 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;   // nothing is stored on the device, so every visit gets the same short loader
   // the page opens when everything in it is ready, not before: nothing pops in while you look around. One rune per real phase:
   // 1 fonts + 3D engine · 2 island shape · 3 island colour + roughness · 4 island relief (normal map)
-  // 5 every picture of the page, the desk, the mailbox, the colour check for forced dark modes, GPU warm-up and first frame
-  var got={font:0,engine:0,shape:0,color:0,rough:0,normal:0,pics:0,desk:0,post:0,light:0,gpu:0,frame:0};
-  function runes(){return[(got.font+got.engine)/2,got.shape,(got.color*356+got.rough*123)/479,got.normal,got.pics*.25+got.desk*.3+got.post*.1+got.light*.1+got.gpu*.15+got.frame*.1]}
+  // 5 every picture of the page, the desk, the mailbox, the colour check for forced dark modes, GPU warm-up, first frame and a quick look at how fast the phone is
+  var got={font:0,engine:0,shape:0,color:0,rough:0,normal:0,pics:0,desk:0,post:0,light:0,gpu:0,frame:0,test:0},asked=false;
+  function runes(){return[(got.font+got.engine)/2,got.shape,(got.color*356+got.rough*123)/479,got.normal,got.pics*.25+got.desk*.3+got.post*.1+got.light*.1+got.gpu*.15+got.frame*.05+got.test*.05]}
   var shown=0,t0=performance.now(),tp=t0,minT=seen?0:500,done=false;
   function show(){tab.classList.add('in')}if(ti.complete)show();else{ti.onload=show;ti.onerror=show}setTimeout(show,1200);
   function set(k,v){v=v==null?1:v;if(v>got[k]){got[k]=v;tp=performance.now()}}   // tp: last time something arrived
   function all(){for(var k in got)got[k]=1}
+  // everything is in: how heavy can the 3D be here? Under half a second on most phones, never more than two and a half. The answer stays on the phone, and goes with the page
+  function ask(){if(asked)return;for(var k in got)if(k!=='test'&&got[k]<1)return;asked=true;setTimeout(function(){set('test')},2500);dispatchEvent(new Event('world-try'))}
+  addEventListener('world-tried',function(){set('test')});
   function island(){'engine shape color rough normal'.split(' ').forEach(function(k){set(k)})}
-  function no3d(){H.classList.add('no-world');island();'desk post light gpu frame'.split(' ').forEach(function(k){set(k)})}
+  function no3d(){H.classList.add('no-world');island();'desk post light gpu frame test'.split(' ').forEach(function(k){set(k)})}
   var F=document.fonts;(F&&F.load?Promise.all([F.load("400 26px 'Hand Pen'"),F.load("400 16px 'DM Sans'")]):Promise.resolve()).then(function(){set('font')},function(){set('font')});
   addEventListener('world-engine',function(){set('engine')});
   addEventListener('world-part',function(e){tp=performance.now();set('engine');set(e.detail.k,e.detail.p)});
@@ -388,7 +391,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
     setTimeout(function(){home();L.classList.add('out');document.documentElement.classList.remove('loading');window.__revealed=true;dispatchEvent(new Event('world-reveal'))},reduce?0:420);
     setTimeout(function(){L.remove()},1500)}
   var lt=t0;(function tick(now){if(done)return;var dt=Math.min(.1,(now-lt)/1000);lt=now;
-    var r=runes(),target=0;for(var i=0;i<5;i++)target+=Math.min(1,r[i])/5;
+    ask();var r=runes(),target=0;for(var i=0;i<5;i++)target+=Math.min(1,r[i])/5;
     if(target>.999)target=1;if(target>=1&&now-t0<minT)target=.99;
     shown+=(target-shown)*(1-Math.exp(-dt*9));if(target>=1&&shown>.97)shown=1;
     for(var i=0;i<5;i++){var f=Math.max(0,Math.min(1,shown*5-i));rn[i].style.setProperty('--f',f);rn[i].classList.toggle('full',f>=1)}
@@ -724,26 +727,22 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   function portrait(el,w,h){seed=5;var o=Math.min(16,w*.045),n=el.querySelector('.jot'),t=tall(),x=t?w-n.offsetWidth+8:w*.58,y=h+(t?22:28);n.style.cssText='left:'+x+'px;top:'+y+'px;transform:rotate(-7deg)';
     var a=x-10,b=y+14,X=a-(t?56:48),g=frame(-9,-9,w+18,h+18,3,2.4,o).map(function(d){return[d,130]});
     draw(el,w,h,1.4,g.concat([[line([[a,b],[a-26,b+3],[X+6,b-14],[X,h-12]],4,2,.06,.03),150],[head(X,h-14,-Math.PI/2-.05,14,3,1.7,.55),120]]),full(w,h))}
-  function card(el,w,h){seed=211+31*[].indexOf.call(el.parentNode.children,el);draw(el,w,h,1.25,frame(0,0,w,h,3,2.1,w<230?6:9).map(function(d){return[d,120]}),full(w,h))}
   function address(el,w,h){seed=91;var a=el.querySelector('#addr'),n=el.querySelector('.jot'),l=a.offsetLeft,W=a.offsetWidth,up=tall()||el.getBoundingClientRect().left+l+W+66+n.offsetWidth>box.getBoundingClientRect().left,y,x,t;el.classList.toggle('up',up&&!tall());y=a.offsetTop+a.offsetHeight/2+15;var g=[[line([[l,y+2],[l+W*.4,y-1],[l+W*.7,y+1],[l+W,y-2]],3,2,.01,.02),170],[line([[l+W*.96,y+6],[l+W*.6,y+7],[l+W*.25,y+10]],2,1.7,.02,.04),150]];
     if(up){x=l+W-n.offsetWidth-2;t=y-61;n.style.cssText='left:'+x+'px;top:'+t+'px;transform:rotate(-5deg)';g.push([line([[x-8,t+17],[x-26,t+18],[x-34,t+23],[x-36,t+31]],4,1.5,.05,.03),110],[head(x-36,t+33,Math.PI/2,11,3,1.3,.6),100])}
     else{x=l+W+58;t=y-10;n.style.cssText='left:'+x+'px;top:'+t+'px;transform:rotate(-6deg)';g.push([line([[x-7,t+16],[x-24,t+20],[x-37,t+8],[x-45,t-5]],4,1.7,.05,.03),110],[head(x-46,t-7,-2.2,12,3,1.5,.55),100])}
     draw(el,w,h,1.3,g,full(w,h))}
-  // two phrases of the text, one stroke for each line they take
-  function phrase(el,text,n){var t=el.firstChild,i=t.nodeValue.indexOf(text);if(i<0)return;keep(el,function(el,w,h){seed=n;var g=document.createRange(),o=el.getBoundingClientRect();g.setStart(t,i);g.setEnd(t,i+text.length);
-    draw(el,w,h,1.2,[].filter.call(g.getClientRects(),function(q){return q.width>8}).map(function(q){var x=q.left-o.left,y=q.bottom-o.top-1,W=q.width;return[line([[x-2,y+1],[x+W*.4,y-1.5],[x+W*.7,y+1],[x+W+2,y-1]],2,1.4,.01,.02),190]}),full(w,h))});seen(el,.75,450)}
   function menu(){var L=[].slice.call(document.querySelectorAll('nav ul a')),on={};L.forEach(function(a,k){seed=307+k*17;keep(a,function(el,w,h){var p=parseFloat(getComputedStyle(el).paddingLeft),y=h/2;draw(el,w,h,1.2,[[line([[p-2,y+15],[w*.5,y+13],[w-p+3,y+14]],3,1.5,.02,.04),160]],full(w,h))})});
     var io=new IntersectionObserver(function(es){es.forEach(function(e){on[e.target.id||'contact']=e.isIntersecting});var now=on.contact?2:on.about||on.toolkit?1:on.work?0:-1;L.forEach(function(a,k){k===now?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})},{rootMargin:'-45% 0px -54% 0px'});
     ['#work','#about','#toolkit','.last'].forEach(function(q){io.observe(document.querySelector(q))})}
-  function notes(){var p=document.querySelector('.pf'),m=document.querySelector('.mail');keep(p,portrait);seen(p,.55,250);var B=document.querySelectorAll('.bio');phrase(B[0],'bringing to life something I imagined',61);phrase(B[1],'from sculpting to texturing and the final render',67);keep(m,address);seen(m,1,1500);
-    [].forEach.call(document.querySelectorAll('.sk'),function(el,k){keep(el,card);seen(el,.4,(k%2)*180)});menu()}
+  function notes(){var p=document.querySelector('.pf'),m=document.querySelector('.mail');keep(p,portrait);seen(p,.55,250);keep(m,address);seen(m,1,1500);
+    menu()}
   function start(){button();titles();hint();arrow();seen(box,.6,700);notes();new ResizeObserver(arrow).observe(box);
     if(still)return;var b=document.querySelector('.hero .btn');b.classList.add('wait');function ready(){setTimeout(function(){b.classList.add('go')},1100)}
     if(window.__revealed)ready();else addEventListener('world-reveal',ready,{once:true})}
   document.fonts&&document.fonts.load?Promise.all([document.fonts.load('25px "Hand Pen"'),document.fonts.load('16px "DM Sans"')]).then(start,start):start();
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=34" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=35" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

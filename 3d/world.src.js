@@ -338,22 +338,29 @@ function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
 // An iPhone saving its battery holds every page at 30 even frames: nothing here could change that, so there the picture stays as sharp as ever
 const eco = { dots: 9, skip: false, beat: 0 }, LESS = { dots: [1.1, 9], skip: [true, false] };
 let tries = !reduce && matchMedia('(pointer:coarse)').matches ? ['dots', 'skip'] : [], trial = null, place = 0, times = [], sum = 0, calm = 1.5, lost = 0;
-const sheet = document.getElementById('modal');
+// The first judgement is made behind the loading screen, when every piece is in and the phone has nothing else to do: the site opens already at the right weight.
+// After that it keeps an ear out, because a phone can slow down later too
+let proof = 0;                                     // seconds left for it
+const sheet = document.getElementById('modal'), judged = () => { proof = 0; if (isleIn < 0) isle.scale.setScalar(.001); stage('tried'); };
+addEventListener('world-try', () => { if (gone || !tries.length || window.__revealed) return stage('tried'); proof = 1.5; calm = .05; place = 9; isle.scale.setScalar(1); });
 function pulse(took, where) {
-  if (!tries.length || !window.__revealed) return;
-  if (took > .25 || sheet.classList.contains('open')) where = 0;                       // the phone was doing something else
+  if (!tries.length || !(window.__revealed || proof)) return;
   const set = (k, on) => { eco[k] = LESS[k][on ? 0 : 1]; if (k === 'dots') dots(); }, again = (s) => { times = []; sum = 0; calm = s; };
+  if (proof) { if (window.__revealed || (proof -= took) <= 0) return judged(); if (took > .25) return; where = 9; }
+  else if (took > .25 || sheet.classList.contains('open')) where = 0;                   // the phone was doing something else
   if (where !== place || !where) {                                                      // another scene weighs differently: start again there
-    place = where; if (trial) { set(trial.k, false); trial = null; if (++lost > 5) tries = []; } return again(.4); }
+    if (trial) { set(trial.k, false); trial = null; if (place !== 9 && ++lost > 5) tries = []; }
+    again(place === 9 ? 1.5 : .4); place = where; return; }
   if (calm > 0) { calm -= took; return; }
-  times.push(took * 1000); sum += took; if (sum < 1.4 || times.length < 24) return;
-  const t = times.sort((a, b) => a - b), at = (k) => t[Math.floor(t.length * k)], mid = at(.5), held = Math.abs(mid - 33.3) < 2.5 && at(.85) - at(.15) < 6;
+  times.push(took * 1000); sum += took; if (sum < (proof ? .25 : 1.4) || times.length < (proof ? 8 : 24)) return;
+  const t = times.sort((a, b) => a - b), at = (k) => t[Math.floor(t.length * k)], held = Math.abs(at(.5) - 33.3) < 2.5 && at(.85) - at(.15) < 6; let mid = at(.5);
+  again(0);
   if (trial) {
-    if (mid > trial.mid * .88) set(trial.k, false);                                     // no better: as before
-    tries.shift(); trial = null; if (held && mid > 30) tries = []; return again(.4); }
-  if (mid < 22.5) return again(0);
-  if (held && (/^Apple/.test(navigator.vendor) || tries[0] === 'skip')) { tries = []; return; }
-  trial = { k: tries[0], mid }; set(trial.k, true); again(.25);
+    if (mid > trial.mid * .88) { set(trial.k, false); mid = trial.mid; }                // no better: as before
+    tries.shift(); trial = null; }
+  if (mid >= 22.5 && held && (/^Apple/.test(navigator.vendor) || tries[0] === 'skip')) tries = [];
+  if (mid < 22.5 || !tries.length) { if (proof) judged(); return; }
+  trial = { k: tries[0], mid }; set(trial.k, true); calm = proof ? .08 : .25;
 }
 
 let W = 0, H = 0, vh = innerHeight;
