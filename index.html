@@ -143,16 +143,16 @@ canvas.prop.ready{opacity:1;transform:none}
 canvas.desk{width:112%;margin:-9% -6% -4%}
 .no-world canvas.prop,canvas.prop.fb{opacity:1;transform:none;cursor:auto;background:center/contain no-repeat}   /* no WebGL: stills of the props */
 .no-world canvas.desk,canvas.desk.fb{background-image:url(img/fallback/desk.webp)}
-.no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp)}
 
-/* contact: the veil lifts and the island comes back, whole */
+/* contact: the veil lifts on the island, and the mailbox hangs on its tree */
 #contact{background:linear-gradient(rgba(7,14,12,.95),rgba(7,14,12,0) 420px);min-height:100vh;display:flex;align-items:center;padding-bottom:60px}
 #contact .wrap{width:100%}
 #contact .in{max-width:640px}
 #contact h2{font-size:clamp(46px,5.2vw,76px)}
-.mbox{display:block;width:180px;margin:0 0 14px -12px;border-radius:12px}
-/* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
-.mbox canvas.prop{width:160%;margin:-30%}
+.mbox{display:none}
+.no-world .mbox{display:block;width:170px;aspect-ratio:1;background:url(img/fallback/mailbox.webp) center/contain no-repeat}   /* no WebGL: a still */
+#post{position:fixed;left:0;top:0;z-index:5;border-radius:12px}
+#post[hidden]{display:none}
 #contact p{margin-top:22px;font-size:18px;color:var(--soft)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:26px}
 .mail a{font-size:clamp(17px,5.2vw,27px);line-height:44px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
@@ -162,7 +162,6 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 .links a[hidden]{display:none}
 .links svg{height:18px;width:auto}
 /* Icons: Font Awesome Free 6.5.2, CC BY 4.0, fontawesome.com */
-.end{display:none}
 footer{padding:26px 0;font-size:15px;color:var(--soft);background:linear-gradient(rgba(7,14,12,0),rgba(7,14,12,.8))}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 24px}
 footer a{display:inline-block;line-height:44px;text-decoration:underline;text-underline-offset:4px}
@@ -217,6 +216,14 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   h1{font-size:clamp(78px,min(30vw,18.5vh),190px);margin:0 auto}
   h1 .w{margin:0 auto}
   .role{font-size:clamp(27px,8.4vw,44px);margin-top:clamp(18px,3.2vh,34px)}
+  /* contact: first the tree with its mailbox, alone on the screen; then the text comes up below it */
+  #contact{--sky:min(94svh,1120px);min-height:0;padding-top:var(--sky);padding-bottom:26px;scroll-margin-top:calc(236px - var(--sky));background:linear-gradient(rgba(7,14,12,.95),rgba(7,14,12,0) 26svh,rgba(7,14,12,0) calc(var(--sky) - 90px),rgba(7,14,12,.93) calc(var(--sky) + 6px))}
+  #contact h2{font-size:min(calc((100vw - 2*var(--pad))/9.7),60px)}   /* always two lines, so the mailbox stays in view */
+  #contact .in{margin:0 auto;text-align:center}
+  footer{padding:20px 0;background:rgba(7,14,12,.93)}
+  .mail,.links{justify-content:center}
+  .no-world #contact{padding-top:72px;scroll-margin-top:0;background:rgba(7,14,12,.95)}
+  .no-world .mbox{margin:0 auto 14px}
 }
 @media (max-width:860px){
   .about{grid-template-columns:1fr;gap:36px}
@@ -227,20 +234,13 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .m-thumbs{justify-content:flex-start;padding:10px var(--pad)}
   .m-body{padding:26px var(--pad) 28px}
   .m-next{padding-top:36px}
-  /* phones: text first, then the island with nothing over it */
-  #contact{min-height:0;background:linear-gradient(rgba(7,14,12,.95) 75%,rgba(7,14,12,0))}
-  #contact .in{margin:0 auto;text-align:center}
-  .mbox{margin:0 auto 14px}
-  .mail,.links{justify-content:center}
   .links{gap:4px 20px}
-  .end{display:block;height:62vh;height:62svh}
 }
-@media (max-width:860px) and (orientation:landscape){.hero{min-height:290px}.hero .wrap{padding-bottom:22px}h1{font-size:76px}.role{font-size:30px;margin-top:22px}.hero .btn{margin-top:14px}}
+@media (max-width:860px) and (orientation:landscape){#contact .in{max-width:56%}#contact h2{font-size:34px}.hero{min-height:290px}.hero .wrap{padding-bottom:22px}h1{font-size:76px}.role{font-size:30px;margin-top:22px}.hero .btn{margin-top:14px}}
 @media (max-width:640px){.work{flex:1 1 100%}.strip .frame{aspect-ratio:862/900}.strip .pane:not(.live){display:none}}
 @media (max-width:560px){
   .soft{gap:20px 6px}.soft li{font-size:14px}
   .skillset{gap:10px}.sk{padding:20px 16px 22px}.sk h3{font-size:28px}.sk ul{font-size:15px;gap:8px;margin-top:12px}
-  .mbox{width:170px}
 }
 @media (max-width:400px){.brand{font-size:23px}nav ul{font-size:20px;margin-right:-8px}nav ul a{padding:0 8px}}
 @media (max-width:380px){.links{gap:4px 14px}.links a{gap:8px;font-size:15px}}
@@ -393,7 +393,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 
   <section id="contact">
     <div class="wrap"><div class="in">
-      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" aria-label="Write to me"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" aria-hidden="true"></canvas></a>
+      <div class="mbox" aria-hidden="true"></div>
       <h2>Have a character, creature or asset in mind?</h2>
       <p>I'm open to studio positions, collaborations and commissions.</p>
       <div class="mail"><a href="mailto:alessiocoppola001@gmail.com">alessiocoppola001@gmail.com</a><button id="copy" type="button">Copy</button></div>
@@ -404,8 +404,10 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
       </div>
     </div></div>
   </section>
-  <div class="end" aria-hidden="true"></div>
 </main>
+
+<!-- the mailbox on the tree is a shortcut to the email: this link follows it on screen -->
+<a id="post" href="mailto:alessiocoppola001@gmail.com" tabindex="-1" aria-hidden="true" hidden></a>
 
 <footer>
   <div class="wrap"><span>© 2026 Alessio Coppola</span><span>All artwork is my own. <a href="privacy.html">Privacy and credits</a></span></div>
@@ -579,7 +581,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=8"></script>
+<script type="module" src="3d/world.min.js?v=9"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

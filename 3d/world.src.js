@@ -1,8 +1,8 @@
 // Stylized floating-island world, rendered behind the portfolio.
-// Alessio's island model floats in a night sky with fireflies; small props (desk, mailbox) live in the sections.
+// Alessio's island model floats in a night sky with fireflies; the mailbox hangs on its tree. The desk lives in the toolkit section.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Points, SphereGeometry, BufferGeometry,
-  Float32BufferAttribute, ShaderMaterial, HemisphereLight, DirectionalLight, BackSide, AdditiveBlending,
+  Float32BufferAttribute, ShaderMaterial, HemisphereLight, DirectionalLight, PointLight, BackSide, AdditiveBlending,
   Vector3, MathUtils, SRGBColorSpace, Box3, FileLoader, Texture, BufferAttribute
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -68,6 +68,8 @@ const MODELS = new URL('models/', import.meta.url).href;
 const world = new Group(); scene.add(world);
 const isle = new Group(); world.add(isle);
 const distant = [];
+const post = new Group(); isle.add(post);         // the mailbox, on the trunk between the branches
+const lamp = new PointLight(0xffe2a0, 0, 2.1, 1.3); lamp.position.set(.05, .02, 1.05); post.add(lamp);   // the light of its fireflies on box and bark
 let isleIn = -1;                                   // time the island appeared (pop-in)
 // the island arrives in pieces, one after the other, so each rune of the loading screen is one real piece:
 // shape → colour + roughness → relief (normal map); the textures are applied to the shape as they land
@@ -97,11 +99,20 @@ loader.load(MODELS + 'island-shape.glb', (g) => {
   let mat; m.traverse((o) => { if (o.isMesh) mat = o.material; });
   // until its textures land the shape must not look like bare metal: plain, matte, earthy
   mat.color.set(0x6b6a52); mat.metalness = 0;
+  const hung = new Promise((ok) => loader.load(MODELS + 'mailbox.glb', (g) => {
+    const b = g.scene; b.updateMatrixWorld(true);
+    const box = new Box3().setFromObject(b), size = box.getSize(new Vector3());
+    b.position.sub(box.getCenter(new Vector3())); post.add(b);
+    post.position.set(.1, 2.15, .13); post.scale.setScalar(.94);
+    if (!reduce) letters(size);
+    ok();
+  }, undefined, ok));
   (async () => {
     const color = await tex('color'); if (color) { color.colorSpace = SRGBColorSpace; mat.map = color; mat.color.set(0xffffff); }
     const rough = await tex('rough'); if (rough) { mat.roughnessMap = mat.metalnessMap = rough; mat.metalness = 1; }
     const normal = await tex('normal'); if (normal) mat.normalMap = normal;
     mat.needsUpdate = true;
+    await hung;
   })().catch(() => {}).then(() => {
     stage('island');
     // warm the GPU before the reveal: compile every shader and upload every texture now,
@@ -140,6 +151,44 @@ flyMat.vertexShader = `attribute float size; attribute vec3 col; attribute float
     gl_PointSize = size * uPix * 300. / -mv.z; vC = col; vA = pow(.5 + .5 * sin(uTime * 2.2 + ph * 3.), 2.); }`;
 const flies = new Points(fly, flyMat); world.add(flies);
 
+/* ---------- the mailbox's fireflies: they live inside and slip out of the slot, a few at a time ---------- */
+const SW = 32, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
+const swV = Array.from({ length: SW }, () => new Vector3()), swLife = new Float32Array(SW), swAge = new Float32Array(SW).fill(1e9), swPh = new Float32Array(SW);
+const swGeo = new BufferGeometry();
+swGeo.setAttribute('position', new BufferAttribute(swPos, 3)); swGeo.setAttribute('a', new BufferAttribute(swA, 1)); swGeo.setAttribute('size', new BufferAttribute(swS, 1));
+const swMat = new ShaderMaterial({
+  transparent: true, depthWrite: false, depthTest: false, fog: false, blending: AdditiveBlending, uniforms: { uPix: { value: 1 }, uOn: { value: 1 } },
+  vertexShader: `attribute float a; attribute float size; varying float vA; uniform float uPix;
+    void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv;
+      gl_PointSize = size * uPix * 300. / -mv.z; vA = a; }`,
+  fragmentShader: `varying float vA; uniform float uOn; void main(){ float d = length(gl_PointCoord - .5);
+      float g = 1. - smoothstep(0., .5, d); g *= g; float core = 1. - smoothstep(0., .12, d);
+      gl_FragColor = vec4(mix(vec3(.62, 1., .45), vec3(1., 1., .85), core) * (g + core) * vA * uOn, 1.); }`
+});
+let box = null, burst = 0;
+function letters(size) { box = size; const p = new Points(swGeo, swMat); p.frustumCulled = false; post.add(p); }
+function stepLetters(dt) {
+  if (!box) return;
+  for (let i = 0; i < SW; i++) {
+    if (swAge[i] > swLife[i]) {
+      swA[i] = 0;
+      if (burst < 1 && Math.random() > dt * 2.6 / 8) continue;                    // a steady trickle; a tap lets a handful out at once
+      if (burst >= 1) burst--;
+      swPos.set([R(-.28, .28) * box.x, (.11 + R(-.02, .02)) * box.y, box.z * .5], i * 3);
+      swV[i].set(R(-.08, .08) * box.x, R(.18, .3) * box.y, R(.12, .22) * box.z);
+      swAge[i] = 0; swLife[i] = R(2.4, 3.8); swPh[i] = R(0, 60); swS[i] = R(.17, .3);
+      continue;
+    }
+    swAge[i] += dt; const a = swAge[i], ph = swPh[i], k = i * 3, life = swLife[i];
+    swV[i].z *= Math.exp(-dt * 1.5);                                              // pushed out of the slot, then drifting
+    swPos[k] += (swV[i].x + Math.sin(a * 2.1 + ph) * .12 * box.x) * dt;
+    swPos[k + 1] += swV[i].y * dt;
+    swPos[k + 2] += (swV[i].z + Math.cos(a * 1.7 + ph) * .06 * box.z) * dt;
+    swA[i] = Math.min(1, a / .35) * Math.min(1, (life - a) / 1.1) * (.6 + .4 * Math.sin(a * 5 + ph));
+  }
+  swGeo.attributes.position.needsUpdate = swGeo.attributes.a.needsUpdate = swGeo.attributes.size.needsUpdate = true;
+}
+
 /* ---------- layout, scroll and pointer ---------- */
 let W = 0, H = 0, vh = innerHeight;
 // size to the canvas itself (100lvh): on phones the address bar hiding fires resize events
@@ -151,7 +200,7 @@ function resize() {
   W = w; H = h;
   const pr = Math.min(devicePixelRatio || 1, narrow() ? 1.5 : 1.75);
   renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
-  glowMat.uniforms.uPix.value = flyMat.uniforms.uPix.value = pr * H / 900;
+  glowMat.uniforms.uPix.value = flyMat.uniforms.uPix.value = swMat.uniforms.uPix.value = pr * H / 900;
   camera.aspect = W / H; camera.fov = W < H ? 58 : 40; camera.updateProjectionMatrix();
 }
 resize(); addEventListener('resize', resize);
@@ -159,6 +208,15 @@ resize(); addEventListener('resize', resize);
 let sy = scrollY, mx = 0, my = 0, cmx = 0, cmy = 0, cs = scrollY;
 addEventListener('scroll', () => { sy = scrollY; }, { passive: true });
 addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; }, { passive: true });
+
+// the last scene: where the contact section and its text sit in the page (measured again whenever the page changes height)
+const contact = document.getElementById('contact'), words = contact.querySelector('.in'), tap = document.getElementById('post');
+let cTop = 1e9, wTop = 1e9;
+const measure = () => { cTop = contact.getBoundingClientRect().top + scrollY; wTop = words.getBoundingClientRect().top + scrollY; };
+measure(); new ResizeObserver(measure).observe(document.body);
+const HOOK = new Vector3(.1, 2.15, .45), v = new Vector3();      // the front of the mailbox
+let shown = 1;
+if (tap) { tap.addEventListener('click', () => { burst = 9; }); tap.addEventListener('pointerenter', () => { burst = 4; }); }
 
 const look = new Vector3();
 let last = performance.now(), t = 0, visible = true;
@@ -175,37 +233,66 @@ function frame(now) {
   const hero = MathUtils.clamp(cs / vh, 0, 1.4);   // 0 → 1 while leaving the hero
   const ap = MathUtils.smoothstep(cs / vh, 0, 1.8);  // approach: 0 at top → 1 close to the island
   const max = Math.max(1, document.documentElement.scrollHeight - vh), deep = cs / max; // whole page 0 → 1
-  const end = MathUtils.smoothstep(cs, max - vh * 1.1, max - vh * .1);   // the last screen: the island comes back whole
   const n = W <= 860 && W < H;                     // same switch as the page: centred layout on upright phones and tablets
 
+  // before the contact scene the island fades out under the dark sections, moves to its last place unseen, and comes back
+  const A = cTop - vh, fin = cs > A - .3 * vh ? 1 : 0;
+  const veil = Math.max(1 - MathUtils.smoothstep(cs, A - .8 * vh, A - .5 * vh), MathUtils.smoothstep(cs, A - .08 * vh, A + .25 * vh));
+  if (Math.abs(veil - shown) > .004 || (veil !== shown && (veil === 0 || veil === 1))) { shown = veil; canvas.style.opacity = veil; }
+  const p = MathUtils.smoothstep(cs, A + .35 * vh, max);              // last scene: a slow walk up to the mailbox
+
   // camera: starts wide on the island, swings round and down as you scroll
-  const ang = (-.25 + ap * .75 + deep * .5) * (1 - end) - .1 * end + cmx * .12;
+  const ang = (fin ? -.12 + p * .1 + Math.sin(t * .22) * .07 : -.25 + ap * .75 + deep * .5) + cmx * .12;
   // phones with a short visible area (Safari bars) get the island a little further away, below the button
   const short = n ? MathUtils.clamp((2.05 - H / W) * 7, 0, 5) : 0;
   const near = n ? 13 : 10, far = n ? (W > 600 ? 17 : 23) + short : 17.5;
-  const dist = MathUtils.lerp(far - ap * (far - near), n ? 20 : 17.5, end);
-  const ht = 2.8 + ap * .6 - deep * 3 * (1 - end) - cmy * .6;
+  const dist = fin ? MathUtils.lerp(n ? 14 : 16, n ? 6 : 10.5, p) : far - ap * (far - near);
+  const ht = (fin ? 2.8 - p * .2 : 2.8 + ap * .6 - deep * 3) - cmy * .6 * (1 - .7 * p);
   camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist);
-  look.set(0, 1.2 + (ap * 1.4 - deep * 1.5) * (1 - end), 0);
+  look.set(0, fin ? 1.2 + p * .95 : 1.2 + ap * 1.4 - deep * 1.5, 0);
   camera.lookAt(look);
   // on wide screens keep the island to the right of the text, at both ends of the page
-  const open = Math.max(1 - ap, end), shift = n ? 0 : open * -.25;
-  camera.setViewOffset(W, H, shift * W, n ? -H * (.108 + short * .012) * (1 - ap) - H * .01 * end : H * .05 * open, W, H);
+  const open = Math.max(1 - ap, fin);
+  let ox = n ? 0 : open * -.25 * W, oy = n ? -H * (.108 + short * .012) * (1 - ap) : H * .05 * open;
+  if (fin) {
+    // the mailbox waits in the middle of the screen until the text comes up and carries it along
+    camera.clearViewOffset(); camera.updateMatrixWorld(); v.copy(HOOK).project(camera);
+    const rest = n ? .47 * vh : .46 * vh, lift = n ? wTop - sy - 106 : rest, k = 40;
+    const at = n ? rest - k * Math.log(1 + Math.exp((rest - lift) / k)) : rest;      // soft minimum of the two
+    oy = (.5 - v.y * .5) * H - at; if (n) ox = (.5 + v.x * .5) * W - W / 2;
+  }
+  camera.setViewOffset(W, H, ox, oy, W, H);
 
   // life
   world.position.y = Math.sin(t * .6) * .25;
-  world.rotation.y = t * .03;
+  world.rotation.y = fin ? 0 : t * .03;             // the last scene always faces the mailbox
   if (isleIn >= 0 && isleIn < 1) { isleIn = Math.min(1, isleIn + dt / 1.4); const e = 1 - Math.pow(1 - isleIn, 3); isle.scale.setScalar(.6 + .4 * e); isle.position.y = (1 - e) * -3; }
   if (distant[3]) distant[3].scale.setScalar(Math.max(.001, .22 * (1 - open)));   // this one would drift behind the text at both ends of the page
   distant.forEach((g) => { g.position.y = g.userData.y + Math.sin(t * .4 + g.userData.bob) * .5; });
+  if (box && shown > .01) {
+    stepLetters(dt);
+    lamp.intensity = 2.1 + Math.sin(t * 1.9) * .25 + Math.sin(t * 5.3 + 1) * .12;
+    // seen from behind the tree they stay hidden
+    swMat.uniforms.uOn.value = MathUtils.smoothstep(Math.cos(ang - world.rotation.y), .1, .5);
+  }
+  if (tap) {
+    const on = fin && shown > .6 && box !== null;
+    if (on) {
+      camera.updateMatrixWorld(); v.set(HOOK.x, HOOK.y + world.position.y, HOOK.z).project(camera);
+      const s = Math.max(56, H / (2 * Math.tan(camera.fov * Math.PI / 360) * dist) * 1.05);
+      tap.style.width = tap.style.height = s.toFixed(1) + 'px';
+      tap.style.transform = `translate(${((.5 + v.x * .5) * W - s / 2).toFixed(1)}px,${((.5 - v.y * .5) * H - s / 2).toFixed(1)}px)`;
+    }
+    if (tap.hidden === !!on) tap.hidden = !on;
+  }
   glowMat.uniforms.uTime.value = flyMat.uniforms.uTime.value = sky.material.uniforms.uTime.value = t;
 
-  renderer.render(scene, camera);
+  if (shown > .004) renderer.render(scene, camera);   // nothing to draw while it is covered
 }
 requestAnimationFrame(frame);
 document.documentElement.classList.add('world-on');
 
-/* ---------- props: small 3D pieces inside sections (desk, mailbox) ---------- */
+/* ---------- props: small 3D pieces inside sections (the desk) ---------- */
 function mountProp(cv) {
   const r = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
   r.outputColorSpace = SRGBColorSpace; r.setClearColor(0x000000, 0);
@@ -251,25 +338,6 @@ function mountProp(cv) {
         gl_FragColor = vec4(c / a, a); }`
   });
   const haloMat = auraMat.clone(); haloMat.uniforms.uW.value = .075; haloMat.uniforms.uS.value = 2.2;
-  // fireflies slipping out of the mailbox slot, a few at a time, rising and fading around it
-  let sw = null;
-  const SW = 28, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
-  const swV = [], swLife = new Float32Array(SW), swAge = new Float32Array(SW).fill(1e9), swPh = new Float32Array(SW);
-  for (let i = 0; i < SW; i++) swV.push(new Vector3());
-  const swGeo = new BufferGeometry();
-  swGeo.setAttribute('position', new BufferAttribute(swPos, 3)); swGeo.setAttribute('a', new BufferAttribute(swA, 1));
-  swGeo.setAttribute('size', new BufferAttribute(swS, 1));
-  const swMat = new ShaderMaterial({
-    transparent: true, depthWrite: false, depthTest: false, blending: AdditiveBlending, uniforms: { uPix: { value: 1 } },
-    vertexShader: `attribute float a; attribute float size; varying float vA; uniform float uPix;
-      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv;
-        gl_PointSize = size * uPix * 60. / -mv.z; vA = a; }`,
-    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - .5);
-        float g = 1. - smoothstep(0., .5, d); g *= g; float core = 1. - smoothstep(0., .12, d);
-        vec3 c = mix(vec3(.62, 1., .45), vec3(1., 1., .85), core) * (g + core) * vA;
-        float al = clamp(max(c.r, max(c.g, c.b)), .001, 1.);   // transparent canvas: alpha follows brightness
-        gl_FragColor = vec4(c / al, al); }`
-  });
   loader.load(MODELS + cv.dataset.model, (g) => {
     const m = g.scene; m.updateMatrixWorld(true);
     const box = new Box3().setFromObject(m), size = box.getSize(new Vector3()), c = box.getCenter(new Vector3());
@@ -277,15 +345,13 @@ function mountProp(cv) {
     if (cv.dataset.aura) m.traverse((o) => { if (o.isMesh && !aura) { aura = new Mesh(o.geometry, auraMat); o.add(aura); o.add(new Mesh(o.geometry, haloMat)); } });
     const d = size.length() * (+cv.dataset.dist || 1.55);
     cam.position.set(0, size.y * .22, d); cam.lookAt(0, 0, 0);
-    if (cv.dataset.flies && !reduce) { sw = { size, mouth: new Vector3(0, size.y * .11, size.z * .5) };
-      const pts = new Points(swGeo, swMat); pts.frustumCulled = false; sc.add(pts); }
     ready = true; cv.classList.add('ready');
   }, undefined, () => cv.classList.add('fb'));   // model missing: show the still
   // resize only when the canvas really changes size: phone address bars fire resize events while scrolling,
   // and resetting the canvas each time blanks it for a frame (flicker)
   let fw = 0, fh = 0;
   function fit() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (w === fw && h === fh)) return; fw = w; fh = h;
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); swMat.uniforms.uPix.value = r.getPixelRatio() * h / 240; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   new IntersectionObserver((es) => { on = es[0].isIntersecting; if (on) fit(); }, { rootMargin: '100px' }).observe(cv);
   addEventListener('resize', fit);
   cv.addEventListener('pointerenter', () => { hover = 1; wig = 1; });
@@ -307,29 +373,6 @@ function mountProp(cv) {
     holder.rotation.z = Math.sin(tt * 18) * .04 * wig;
     holder.position.y = Math.sin(tt * 1.1) * .03 + hv * .04;
     if (aura) { const I = .8 + hv * .7 + Math.sin(tt * 2.3) * .08; auraMat.uniforms.uT.value = haloMat.uniforms.uT.value = tt; auraMat.uniforms.uI.value = I; haloMat.uniforms.uI.value = I; }
-    if (sw) {
-      holder.updateMatrixWorld(true);
-      const free = []; for (let i = 0; i < SW; i++) if (swAge[i] > swLife[i]) free.push(i);
-      // a steady trickle, two or three a second
-      if (free.length && Math.random() < dt * 2.6) {
-        const i = free[0], z = sw.size;
-        const p = new Vector3(R(-.28, .28) * z.x, sw.mouth.y + R(-.02, .02) * z.y, sw.mouth.z).applyMatrix4(holder.matrixWorld);
-        swPos.set([p.x, p.y, p.z], i * 3);
-        swV[i].set(R(-.08, .08) * z.x, R(.18, .3) * z.y, R(.12, .22) * z.z).applyQuaternion(holder.quaternion);
-        swAge[i] = 0; swLife[i] = R(2.4, 3.8); swPh[i] = R(0, 60); swS[i] = R(.8, 1.4);
-      }
-      for (let i = 0; i < SW; i++) {
-        if (swAge[i] > swLife[i]) { swA[i] = 0; continue; }
-        swAge[i] += dt; const t = swAge[i], ph = swPh[i], k = i * 3, z = sw.size;
-        swV[i].z *= Math.exp(-dt * 1.5);                                          // pushed out of the slot, then drifting
-        swPos[k] += (swV[i].x + Math.sin(t * 2.1 + ph) * .12 * z.x) * dt;
-        swPos[k + 1] += swV[i].y * dt;
-        swPos[k + 2] += (swV[i].z + Math.cos(t * 1.7 + ph) * .06 * z.z) * dt;
-        const life = swLife[i], blink = .6 + .4 * Math.sin(t * 5 + ph);
-        swA[i] = Math.min(1, t / .35) * Math.min(1, (life - t) / 1.1) * blink;
-      }
-      swGeo.attributes.position.needsUpdate = swGeo.attributes.a.needsUpdate = swGeo.attributes.size.needsUpdate = true;
-    }
     r.render(sc, cam);
   })(lt);
 }
