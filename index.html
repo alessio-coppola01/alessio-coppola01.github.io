@@ -77,8 +77,8 @@ nav ul a{display:block;padding:0 12px;line-height:44px}
 .hero .wrap{width:100%;padding-bottom:clamp(36px,8vh,84px)}
 h1{font-size:clamp(104px,min(16.5vw,31vh),290px);line-height:.74;max-width:4.6em;margin-left:-.03em}
 h1 .w{display:table}
-.hero .row{display:flex;align-items:center;gap:28px;margin-top:clamp(30px,5.4vh,56px)}
-.role{font-size:32px;line-height:1}
+.role{font-size:clamp(38px,3.4vw,52px);line-height:1;margin-top:clamp(30px,5vh,52px)}
+.hero .btn{margin-top:clamp(20px,3.4vh,34px)}
 .btn,.role{white-space:nowrap}
 .btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;border-radius:12px;background:var(--text);color:var(--bg);font-size:25px;line-height:1;transition:background .2s}
 .btn svg{height:15px;width:auto}
@@ -195,11 +195,15 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 }
 
 @media (max-width:1080px){.work{flex-basis:calc(var(--ar)*215px)}.tk{grid-template-columns:1fr}.bench{max-width:520px;margin:0 auto}}
+@media (max-width:860px) and (orientation:portrait){
+  /* phones: name and role together, then the island, then the button, all on one axis */
+  .hero .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding-top:1.5vh;padding-bottom:26px}
+  .hero .btn{margin-top:0}
+  h1{font-size:clamp(78px,min(30vw,18.5vh),190px);margin:0 auto}
+  h1 .w{margin:0 auto}
+  .role{font-size:clamp(27px,8.4vw,44px);margin-top:clamp(18px,3.2vh,34px)}
+}
 @media (max-width:860px){
-  .hero .wrap{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:3vh;padding-bottom:28px}
-  h1{font-size:clamp(84px,min(29vw,19vh),190px)}
-  .hero .row{justify-content:space-between;margin:0;gap:16px}
-  .role{font-size:28px}
   .about{grid-template-columns:1fr;gap:36px}
   .about img{max-width:320px}
   .m-inner{display:block}
@@ -216,6 +220,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .links{gap:4px 20px}
   .end{display:block;height:62vh;height:62svh}
 }
+@media (max-width:860px) and (orientation:landscape){.hero{min-height:290px}.hero .wrap{padding-bottom:22px}h1{font-size:76px}.role{font-size:30px;margin-top:22px}.hero .btn{margin-top:14px}}
 @media (max-width:640px){.work{flex:1 1 100%}.strip .frame{aspect-ratio:862/900}.strip .pane:not(.live){display:none}}
 @media (max-width:560px){
   .soft{gap:20px 6px}.soft li{font-size:14px}
@@ -223,8 +228,8 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .mbox{width:170px}
 }
 @media (max-width:400px){.brand{font-size:23px}nav ul{font-size:20px;margin-right:-8px}nav ul a{padding:0 8px}}
-@media (max-width:380px){.hero .row{gap:12px}.btn{padding:0 18px}.role{font-size:25px}.links{gap:4px 14px}.links a{gap:8px;font-size:15px}}
-@media (max-width:345px){nav{gap:6px}.brand{font-size:20px}nav ul{font-size:18px;margin-right:-6px}nav ul a{padding:0 6px}.hero .row{gap:12px}.btn{padding:0 15px;font-size:22px}.role{font-size:23px}.sk{padding:18px 13px 20px}}
+@media (max-width:380px){.links{gap:4px 14px}.links a{gap:8px;font-size:15px}}
+@media (max-width:345px){nav{gap:6px}.brand{font-size:20px}nav ul{font-size:18px;margin-right:-6px}nav ul a{padding:0 6px}.sk{padding:18px 13px 20px}}
 
 /* titles write themselves in, letter by letter, like a pen */
 .hw .w{white-space:nowrap}
@@ -319,11 +324,11 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 <main id="top">
   <div class="hero">
     <div class="wrap">
-      <h1>Alessio Coppola</h1>
-      <div class="row">
-        <a class="btn" href="#work">Explore works <svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M169.4 470.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 370.8 224 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 306.7L54.6 265.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg></a>
+      <div>
+        <h1>Alessio Coppola</h1>
         <div class="role">3D Generalist</div>
       </div>
+      <a class="btn" href="#work">Explore works <svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M169.4 470.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 370.8 224 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 306.7L54.6 265.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg></a>
     </div>
   </div>
 
@@ -563,7 +568,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=7"></script>
+<script type="module" src="3d/world.min.js?v=8"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
