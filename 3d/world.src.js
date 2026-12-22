@@ -77,14 +77,38 @@ const part = (k, p) => dispatchEvent(new CustomEvent('world-part', { detail: { k
 const SIZE = { shape: 820600, color: 356514, rough: 123274, normal: 1270510 };   // bytes, used when the server sends no length
 const prog = (k) => (e) => part(k, Math.min(1, e.loaded / (e.total || SIZE[k])));
 const fileLoader = new FileLoader(); fileLoader.setResponseType('blob');
-// decode through an <img>, the same way three's TextureLoader does: it works in every browser and
-// leaves data textures (roughness, normals) untouched
-const tex = (k) => new Promise((ok) => fileLoader.load(MODELS + 'island-' + k + '.webp', (b) => {
+// Samsung Internet's dark mode recolours every picture that reaches WebGL through an <img>: the relief and roughness maps came out
+// wrong and the tree looked like polished metal. Bitmaps are not touched, so Chromium browsers use those (as three's GLTFLoader does);
+// the others keep the <img>, which works everywhere
+const bitmaps = 'createImageBitmap' in window && /Chrom(e|ium)\//.test(navigator.userAgent);
+const viaImg = (b) => new Promise((ok) => {
   const img = new Image(), url = URL.createObjectURL(b);
-  img.onload = () => { URL.revokeObjectURL(url); const t = new Texture(img); t.flipY = false; t.needsUpdate = true; part(k, 1); ok(t); };
-  img.onerror = () => { URL.revokeObjectURL(url); part(k, 1); ok(null); };
+  img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+  img.onerror = () => { URL.revokeObjectURL(url); ok(null); };
   img.src = url;
+});
+const tex = (k) => new Promise((ok) => fileLoader.load(MODELS + 'island-' + k + '.webp', async (b) => {
+  let pic = null;
+  if (bitmaps) try { pic = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { /* use the <img> */ }
+  pic = pic || await viaImg(b);
+  let t = null; if (pic) { t = new Texture(pic); t.flipY = false; t.needsUpdate = true; }
+  part(k, 1); ok(t);
 }, prog(k), () => { part(k, 1); ok(null); }));
+// last check, on the device itself: the average colour of a data map, read back from the GPU, must be the one of the file.
+// If a browser changed it anyway the map is left out: a plain matte tree is better than a shiny one
+const AVG = { normal: [127, 127, 228], rough: [254, 130, 1] };
+function intact(t, k) {
+  try {
+    renderer.initTexture(t);
+    const gl = renderer.getContext(), glt = renderer.properties.get(t).__webglTexture, fb = gl.createFramebuffer(), px = new Uint8Array(4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, glt, Math.log2(t.image.width));   // the 1×1 mipmap
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    if (ok) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); renderer.state.reset();
+    return !ok || AVG[k].every((a, i) => Math.abs(a - px[i]) < 22);
+  } catch (e) { return true; }
+}
 const failed = () => dispatchEvent(new Event('world-ready'));
 loader.load(MODELS + 'island-shape.glb', (g) => {
   part('shape', 1);
@@ -98,7 +122,7 @@ loader.load(MODELS + 'island-shape.glb', (g) => {
   if (window.__revealed) isleIn = 0; else addEventListener('world-reveal', () => { isleIn = 0; }, { once: true });
   let mat; m.traverse((o) => { if (o.isMesh) mat = o.material; });
   // until its textures land the shape must not look like bare metal: plain, matte, earthy
-  mat.color.set(0x6b6a52); mat.metalness = 0;
+  mat.color.set(0x6b6a52); mat.metalness = 0; mat.roughness = .85;
   const hung = new Promise((ok) => loader.load(MODELS + 'mailbox.glb', (g) => {
     const b = g.scene; b.updateMatrixWorld(true);
     const box = new Box3().setFromObject(b), size = box.getSize(new Vector3());
@@ -109,8 +133,8 @@ loader.load(MODELS + 'island-shape.glb', (g) => {
   }, undefined, ok));
   (async () => {
     const color = await tex('color'); if (color) { color.colorSpace = SRGBColorSpace; mat.map = color; mat.color.set(0xffffff); }
-    const rough = await tex('rough'); if (rough) { mat.roughnessMap = mat.metalnessMap = rough; mat.metalness = 1; }
-    const normal = await tex('normal'); if (normal) mat.normalMap = normal;
+    const rough = await tex('rough'); if (rough && intact(rough, 'rough')) { mat.roughnessMap = mat.metalnessMap = rough; mat.metalness = mat.roughness = 1; }
+    const normal = await tex('normal'); if (normal && intact(normal, 'normal')) mat.normalMap = normal;
     mat.needsUpdate = true;
     await hung;
   })().catch(() => {}).then(() => {
