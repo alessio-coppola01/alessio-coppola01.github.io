@@ -156,7 +156,7 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 .no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp?v=2)}
 
 /* between the skills and the contacts: a goodbye, while the island of the 3D world goes away (world.src.js) */
-.bye{height:185vh;height:185svh;padding-top:42svh}
+.bye{height:215vh;height:215svh;padding-top:42svh}
 html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is slowed down on the goodbye: world.src.js */
 .bye .wrap{position:sticky;top:42svh}
 .bye p{font:400 clamp(23px,min(3.1vw,5.6svh),48px)/1.36 var(--pen);opacity:var(--soft)}
@@ -244,12 +244,12 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .role{font-size:clamp(27px,8.4vw,44px);margin-top:clamp(18px,3.2vh,34px)}
   /* contact: the last screen of the page, text and mailbox in the middle of it. The text stays compact, also in the small windows of Instagram and the like */
   /* after the skills a pause, where the dark slowly opens on the sky: a new section, with no line between the two */
-  .last{--in:calc(100vw - 2*var(--pad));--gap:185svh;min-height:calc(100svh + var(--gap))}
+  .last{--in:calc(100vw - 2*var(--pad));--gap:215svh;min-height:calc(100svh + var(--gap))}
   #contact{flex:1;min-height:0;padding:84px 0 14px}
-  .bye{flex:none;padding-top:max(84px,13svh);text-align:center}
-  .bye .wrap{top:max(84px,13svh)}
+  .bye{flex:none;padding-top:62svh;text-align:center}
+  .bye .wrap{top:62svh}
   .no-world .last{--gap:100svh}
-  .no-world .bye{background-position:50% 74%;background-size:auto 48svh}
+  .no-world .bye{background-position:50% 19%;background-size:auto 48svh}
   .bye p{font-size:clamp(23px,calc(var(--in)/13.4),40px);line-height:1.32}
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
   .mbox{--w:clamp(130px,min(64vw,36svh,100svh - 500px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(1.8svh - var(--w)*.06) auto calc(64px - var(--w)*.1 + clamp(8px,2.9svh,34px))}
@@ -293,6 +293,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 /* before it is written a letter is clipped to nothing: 100% alone would leave .3em of its glow in sight */
 .hw .ch{display:inline-block;clip-path:inset(-.6em calc(100% + .3em) -.6em -.3em)}
 .hw.go .ch{animation:pen .24s cubic-bezier(.4,.1,.3,1) forwards;animation-delay:calc(var(--i) * 55ms)}
+.bye .hw.go .ch{animation-delay:calc(var(--i) * 20ms)}   /* there is a journey going on: quick to write, long to read */
 @keyframes pen{to{clip-path:inset(-.6em -.3em -.6em -.3em)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.hw .ch{clip-path:none}.hw.go .ch{animation:none}canvas.prop{transform:none}}
 /* ---- loading: the carved runes fill with light, one per real loading phase ---- */
@@ -638,7 +639,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   capC(document.body);
   if(!motion)return;
   var els=[].slice.call(document.querySelectorAll('h1,main h2,.bye p'));
-  els.forEach(function(el){var t=el.textContent,i=el.matches('.bye p+p')?24:0;el.setAttribute('aria-label',t);el.classList.add('hw');el.textContent='';
+  els.forEach(function(el){var t=el.textContent,i=el.matches('.bye p+p')?14:0;el.setAttribute('aria-label',t);el.classList.add('hw');el.textContent='';
     t.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){el.appendChild(document.createTextNode(' '));return}
       var ws=document.createElement('span');ws.className='w';ws.setAttribute('aria-hidden','true');
       for(var k=0;k<w.length;k++){var c=document.createElement('span');c.className=w[k]==='C'?'ch C':'ch';c.textContent=w[k];c.style.setProperty('--i',i++);if(el.tagName==='H1'){c.setAttribute('data-c',w[k]);var z=document.createElement('span');z.className='zap';z.setAttribute('data-c',w[k]);c.appendChild(z)}ws.appendChild(c)}
@@ -647,11 +648,11 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go(e.target);io.unobserve(e.target)}})},{threshold:.6});
   // the goodbye is written when the island has moved back to make room for it, one line after the other
   addEventListener('goodbye',function(){[].forEach.call(document.querySelectorAll('.bye p'),go)},{once:true});
-  var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&(window.__bye||document.documentElement.classList.contains('no-world'))){go(e.target);io2.unobserve(e.target)}})},{rootMargin:'0px 0px '+(matchMedia('(max-width:860px) and (orientation:portrait)').matches?'-66%':'-40%')+' 0px'});
+  var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&(window.__bye||document.documentElement.classList.contains('no-world'))){go(e.target);io2.unobserve(e.target)}})},{rootMargin:'0px 0px -20% 0px'});
   els.forEach(function(el){if(el.parentNode.parentNode.className==='bye')io2.observe(el);else if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=23" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=24" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

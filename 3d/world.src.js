@@ -293,7 +293,7 @@ const swarmPts = new Points(trail, glowMat); swarmPts.frustumCulled = false; swa
 function stepSwarm(dt, at, n, ox, oy) {
   swarmPts.visible = !!at && at.o > 0 && !reduce; if (!swarmPts.visible) return;
   const D = 14, u = 2 * D * Math.tan(camera.fov * Math.PI / 360) / H, p = trail.attributes.position, c = trail.attributes.col;
-  const e = post.getBoundingClientRect(), x1 = e.left + e.width / 2, y1 = e.top + e.height * .42, txt = head.getBoundingClientRect().top;
+  const e = post.getBoundingClientRect(), x1 = e.left + e.width / 2, y1 = e.top + e.height * .42, txt = head.getBoundingClientRect().top, bye1 = n && said > 0 ? words.getBoundingClientRect() : null;
   const s0 = .05 + .3 * Math.min(1, at.h / (.45 * vh)), wide = n ? W : Math.min(W * .34, H * .5), many = SWARM * MathUtils.clamp((y1 - at.y) / (.9 * H), .4, 1);
   for (let i = 0; i < SWARM; i++) {
     let k = swarm.k[i] += swarm.v[i] * dt; if (k > 1) k = swarm.k[i] = 0;
@@ -303,6 +303,7 @@ function stepSwarm(dt, at, n, ox, oy) {
     const y = at.y + g * (y1 - at.y) + Math.sin(t * 1.3 + swarm.b[i] * 2) * 8 * s;
     let f = i < many ? Math.min(1, k * 7) * Math.min(1, (1 - k) * 12) * (2.6 - 1.6 * Math.min(1, g * 2)) * at.o : 0;
     if (n) f *= 1 - .62 * MathUtils.smoothstep(y, txt - 30, txt) * (1 - MathUtils.smoothstep(y, e.top - 20, e.top + 10));   // on phones they pass behind the words: dimmer there
+    if (bye1) f *= 1 - .8 * said * MathUtils.smoothstep(y, bye1.top - 26, bye1.top - 2) * (1 - MathUtils.smoothstep(y, bye1.bottom + 2, bye1.bottom + 26));
     p.setXYZ(i, (x + ox - W / 2) * m, (H / 2 - y - oy) * m, -D / s); c.setXYZ(i, swarm.hue[i][0] * f, swarm.hue[i][1] * f, swarm.hue[i][2] * f);
   }
   p.needsUpdate = c.needsUpdate = true; swarmPts.position.copy(camera.position); swarmPts.quaternion.copy(camera.quaternion);
@@ -331,30 +332,30 @@ addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clie
 // where the contact section sits in the page (measured again whenever the page changes height)
 const contact = document.querySelector('.last');           // where the contacts begin, the pause before them included
 const bye = document.querySelector('.bye'), words = bye.querySelector('.wrap'); let said = -1;
-let cTop = 1e9, pause = 1, hTop = 0, mLeft = 0, wBottom = 0;            // hTop, mLeft: where title and mailbox stand once the contacts are in place
+let cTop = 1e9, pause = 1, hTop = 0, mLeft = 0, wTop = 0;            // hTop, mLeft: where title and mailbox stand once the contacts are in place
 const measure = () => { cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
-  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; mLeft = post.getBoundingClientRect().left; wBottom = (parseFloat(getComputedStyle(words).top) || 0) + words.offsetHeight; };
+  hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; mLeft = post.getBoundingClientRect().left; wTop = parseFloat(getComputedStyle(words).top) || 0; };
 measure(); new ResizeObserver(measure).observe(document.body);
-const away = new Vector3(), mix = MathUtils.lerp; const PACE = .8;                            // screens per second, going away; it comes into place twice as fast
+const away = new Vector3(), mix = MathUtils.lerp; const PACE = .8;                            // screens per second, going away; it comes into place much faster
 // Whoever flicks fast towards the goodbye would miss it: there, and only there, the page brakes. It takes over at the speed it has and lets it
-// die out on the goodbye; the next push goes on freely. Slow scrolling, menu links and a finger on the screen are never touched
-let push = -1e9, wheel = -1e9, finger = false, moved = false, armed = false, speed = 0, seen = 0, brake = null;
-const html = document.documentElement, free = () => { brake = null; armed = false; html.classList.remove('hold'); };
-addEventListener('wheel', (e) => { if (e.ctrlKey) return; wheel = performance.now(); push = e.deltaY > 0 ? wheel : -1e9; if (brake && e.deltaY < 0) free(); }, { passive: true });
+// die out on the goodbye. If the next pushes come before there was time to read, they glide less far; after that everything is free. Slow scrolling, menu links and a finger on the screen are never touched
+let push = -1e9, wheel = -1e9, finger = false, moved = false, armed = false, speed = 0, seen = 0, rests = 0, brake = null;
+const html = document.documentElement, free = (off) => { brake = null; if (off || rests > 2) armed = false; html.classList.remove('hold'); };
+addEventListener('wheel', (e) => { if (e.ctrlKey) return; wheel = performance.now(); push = e.deltaY > 0 ? wheel : -1e9; if (brake && e.deltaY < 0) free(true); }, { passive: true });
 addEventListener('touchstart', () => { finger = true; moved = false; push = -1e9; if (brake) free(); }, { passive: true });
 addEventListener('touchmove', () => { moved = true; }, { passive: true });
 for (const k of ['touchend', 'touchcancel']) addEventListener(k, (e) => { finger = e.touches.length > 0; if (!finger && moved) push = performance.now() + 2500; }, { passive: true });   // a flick glides for a while
-addEventListener('click', () => { push = -1e9; if (brake) free(); }, true);   // a link has been chosen: straight there
+addEventListener('click', () => { push = -1e9; if (brake) free(true); }, true);   // a link has been chosen: straight there
 function braking(now, dt) {
   const y = scrollY, at = (y - cTop) / vh;
   speed += ((y - was) / vh / Math.max(dt, .004) - speed) * .5; was = y;
-  if (at < -1.02) { armed = true; seen = 0; } else if (at > .8 || seen > .7) armed = false;
+  if (at < -1.02) { armed = true; seen = rests = 0; } else if (at > 1.2 || seen > 1.6) armed = false;
   if (!brake) {
     if (!armed || finger || now - push > 500 || speed < .9 || at < -MathUtils.clamp(speed * .15, .1, .9)) return;
-    const to = at < 0 ? cTop : y + .1 * speed * vh, d = to - y;
+    const to = at < 0 ? cTop : y + Math.max(.05, Math.min(.07 * speed, .24, 1.25 - at)) * vh, d = to - y; rests++;
     brake = { t0: now, from: y, d, ms: MathUtils.clamp(3000 * d / (speed * vh), 420, 900), set: y, lost: 0 }; html.classList.add('hold'); return;
   }
-  if (y - brake.set > 24 && ++brake.lost > 2) return free();                    // a browser that does not let go: never fight it
+  if (y - brake.set > 24 && ++brake.lost > 2) return free(true);                    // a browser that does not let go: never fight it
   const k = Math.min(1, (now - brake.t0) / brake.ms);
   brake.set = brake.from + brake.d * (1 - Math.pow(1 - k, 3)); if (k < 1 || Math.abs(y - brake.set) > 1) scrollTo({ top: brake.set, behavior: 'instant' });
   if (k === 1 && (now - wheel > 140 || now - brake.t0 > 1500)) free();           // the wheel may still be pushing: wait for it to end
@@ -383,8 +384,8 @@ function frame(now) {
   // and it starts to move back; under the goodbye it goes away slowly, until the contacts are in place
   const raw = (cs - cTop) / vh, sr = (sy - cTop) / vh, end = pause / vh;
   // it goes at its own pace: a fast flick does not make it vanish, it follows calmly (never more than .9 of a screen behind)
-  const real = Math.min(.25, took), most = (raw > pace && pace < 0 ? 2 : 1) * PACE * real;
-  pace = reduce || pace === null ? raw : MathUtils.clamp(pace + MathUtils.clamp((raw - pace) * Math.min(1, real * 6), -most, most), raw - .9, raw + .9);
+  const real = Math.min(.25, took), most = (raw > pace && pace < 0 ? 4 : 1) * PACE * real;
+  pace = reduce || pace === null ? raw : MathUtils.clamp(pace + MathUtils.clamp((raw - pace) * Math.min(1, real * (pace < 0 ? 12 : 6)), -most, most), raw - .9, raw + .9);
   const s = pace, back = MathUtils.smoothstep(s, -1.25, 0), leave = Math.pow(MathUtils.clamp(s / end, 0, 1), 1.4);
   const lens = (ang, dist, ht, ly, ox, oy) => { camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist); look.set(0, ly, 0); camera.lookAt(look); camera.setViewOffset(W, H, ox, oy, W, H); camera.updateMatrixWorld(); };
 
@@ -413,13 +414,13 @@ function frame(now) {
     // first back to a size that can be seen whole, then away, sliding towards the vanishing point as it shrinks
     const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = n ? MathUtils.clamp((hTop - 70) * .6, 14, .06 * vh) : .085 * vh;
     const h = h0 * Math.pow(h1 / h0, leave), z = (h - h1) / (h0 - h1);
-    const x0 = n ? W / 2 : .7 * W, y0 = (n ? .58 : .53) * vh, x1 = n ? W / 2 : mLeft - .03 * W, y1 = n ? (72 + hTop) / 2 : Math.max(.2 * vh, 78 + h1 / 2);
+    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? W / 2 : mLeft - .03 * W, y1 = n ? (72 + hTop) / 2 : Math.max(.2 * vh, 78 + h1 / 2);
     at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1) };
-    // the goodbye is written once the island stands clear, and is gone before the title arrives
-    const say = MathUtils.smoothstep(s, -.3, -.08) * MathUtils.smoothstep(sr, -.1, -.01) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
-    if (say > .5) seen += dt;
+    // the goodbye comes up with the page and is already being written while it does; it is gone before the title arrives
+    const say = MathUtils.smoothstep(s, -.85, -.6) * MathUtils.smoothstep(sr, -.34, -.24) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
+    if (say > .5 && sr > -.05) seen += took;
     if (say !== said) { said = say; words.style.opacity = say; if (say > .02 && !window.__bye) { window.__bye = 1; dispatchEvent(new Event('goodbye')); } }
-    if (n) at.y = mix(at.y, Math.max(at.y, wBottom + 14 + at.h / 2), (1 - MathUtils.smoothstep(Math.max(s, sr), end - .6, end - .3)) * MathUtils.smoothstep(back, 0, .5));   // on phones always under the words, until they are gone
+    if (n) at.y = mix(at.y, Math.min(at.y, wTop + Math.max(0, -sr) * vh - 14 - at.h / 2), MathUtils.smoothstep(back, 0, .5));   // on phones always above the words
     // the sky turns to the view of the contacts, and the island is put where it has to be
     bx = n ? ox : mix(ox, -.25 * W, back); by = n ? oy : mix(oy, H * .05, back);
     lens(mix(ang, -.1 + Math.sin(t * .22) * .07 + cmx * .12, back), mix(dist, 16, back), mix(ht, 2.8 - cmy * .6, back), mix(ly, 1.2, back), bx, by);
