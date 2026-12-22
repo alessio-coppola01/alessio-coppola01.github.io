@@ -148,16 +148,18 @@ canvas.prop.ready{opacity:1;transform:none}
 canvas.desk{width:112%;margin:-9% -6% -4%}
 .no-world canvas.prop,canvas.prop.fb{opacity:1;transform:none;cursor:auto;background:center/contain no-repeat}   /* no WebGL: stills of the props */
 .no-world canvas.desk,canvas.desk.fb{background-image:url(img/fallback/desk.webp)}
+.no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp)}
 
-/* contact: the veil lifts on the island, and the mailbox hangs on its tree */
-#contact{background:linear-gradient(rgba(7,14,12,.95),rgba(7,14,12,0) 420px);min-height:100vh;display:flex;align-items:center;padding-bottom:60px}
+/* contact: the mailbox above the text; on wide screens the island beside them */
+/* text, mailbox and footer share the last screen */
+.last{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;background:linear-gradient(rgba(7,14,12,.95),rgba(7,14,12,0) 420px)}
+#contact{flex:1;display:flex;align-items:center;padding:84px 0 14px}
 #contact .wrap{width:100%}
-#contact .in{max-width:640px}
-#contact h2{font-size:clamp(46px,5.2vw,76px)}
-.mbox{display:none}
-.no-world .mbox{display:block;width:170px;aspect-ratio:1;background:url(img/fallback/mailbox.webp) center/contain no-repeat}   /* no WebGL: a still */
-#post{position:fixed;left:0;top:0;z-index:5;border-radius:12px}
-#post[hidden]{display:none}
+#contact .in{max-width:760px}
+#contact h2{font-size:clamp(40px,min(5.2vw,8.4svh),76px)}
+.mbox{display:block;width:clamp(120px,22svh,200px);margin:0 0 14px -12px;border-radius:12px}
+/* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
+.mbox canvas.prop{width:160%;margin:-30%}
 #contact p{margin-top:22px;font-size:18px;opacity:var(--soft)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:26px}
 .mail a{font-size:clamp(17px,5.2vw,27px);line-height:44px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
@@ -222,23 +224,19 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   h1{font-size:clamp(78px,min(30vw,18.5vh),190px);margin:0 auto}
   h1 .w{margin:0 auto}
   .role{font-size:clamp(27px,8.4vw,44px);margin-top:clamp(18px,3.2vh,34px)}
-  /* contact: first the tree with its mailbox, alone on the screen; then the text comes up below it */
-  /* the text stays compact, so the tree keeps about two thirds of the screen also in the small windows of Instagram and the like */
-  .last{--sky:min(94svh,1120px);--in:calc(100vw - 2*var(--pad));background:linear-gradient(rgba(7,14,12,.95),rgba(7,14,12,0) 26svh,rgba(7,14,12,0) calc(var(--sky) - 90px),rgba(7,14,12,.93) calc(var(--sky) + 6px))}   /* one background for text and footer: no line between them */
-  #contact{min-height:0;padding-top:var(--sky);padding-bottom:0;scroll-margin-top:calc(236px - var(--sky));background:none}
+  /* contact: the last screen of the page, mailbox and text in the middle of it. The text stays compact, also in the small windows of Instagram and the like */
+  .last{--in:calc(100vw - 2*var(--pad));background:rgba(7,14,12,.95)}   /* one background for text and footer: no line between them */
+  .mbox{width:clamp(130px,26svh,270px);margin:0 auto clamp(10px,2.4svh,26px)}
   #contact p{margin-top:clamp(12px,1.9svh,22px);text-wrap:balance;font-size:clamp(15px,calc(var(--in)/28.8),18px)}
   .mail{margin-top:clamp(8px,1.8svh,24px);gap:4px 14px}
   .mail a{font-size:clamp(16px,calc((var(--in) - 92px)/14.3),27px)}
   .mail button{padding:0 14px}
   .links{margin-top:clamp(2px,1.2svh,18px)}
-  #contact h2{font-size:min(calc(var(--in)/9.7),60px)}   /* always two lines, so the mailbox stays in view */
+  #contact h2{font-size:min(calc(var(--in)/9.7),60px)}   /* always two lines */
   #contact .in{margin:0 auto;text-align:center}
   footer{padding:clamp(2px,1.2svh,18px) 0 clamp(8px,1.4svh,18px);font-size:clamp(13px,calc(var(--in)/31.8),15px);background:none}
   footer .wrap{gap:0 12px}
   .mail,.links{justify-content:center}
-  .no-world .last{background:rgba(7,14,12,.95)}
-  .no-world #contact{padding-top:72px;scroll-margin-top:0}
-  .no-world .mbox{margin:0 auto 14px}
 }
 @media (max-width:860px){
   .about{grid-template-columns:1fr;gap:36px}
@@ -251,7 +249,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .m-next{padding-top:36px}
   .links{gap:4px 20px}
 }
-@media (max-width:860px) and (orientation:landscape){#contact .in{max-width:56%}#contact h2{font-size:34px}.hero{min-height:290px}.hero .wrap{padding-bottom:22px}h1{font-size:76px}.role{font-size:30px;margin-top:22px}.hero .btn{margin-top:14px}}
+@media (max-width:860px) and (orientation:landscape){#contact .in{max-width:56%}#contact h2{font-size:34px}.mbox{width:104px;margin-bottom:6px}#contact p{margin-top:12px;font-size:16px}.mail{margin-top:12px}.mail a{font-size:20px}.links{margin-top:8px}.hero{min-height:290px}.hero .wrap{padding-bottom:22px}h1{font-size:76px}.role{font-size:30px;margin-top:22px}.hero .btn{margin-top:14px}}
 @media (max-width:640px){.work{flex:1 1 100%}.strip .frame{aspect-ratio:862/900}.strip .pane:not(.live){display:none}}
 @media (max-width:560px){
   .soft{gap:20px 6px}.soft li{font-size:14px}
@@ -419,7 +417,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   <div class="last">
   <section id="contact">
     <div class="wrap"><div class="in">
-      <div class="mbox" aria-hidden="true"></div>
+      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" aria-label="Write to me"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" aria-hidden="true"></canvas></a>
       <h2>Have a character, creature or asset in mind?</h2>
       <p>I'm open to studio positions, collaborations and commissions.</p>
       <div class="mail"><a href="mailto:alessiocoppola001@gmail.com">alessiocoppola001@gmail.com</a><button id="copy" type="button">Copy</button></div>
@@ -436,8 +434,6 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   </div>
 </main>
 
-<!-- the mailbox on the tree is a shortcut to the email: this link follows it on screen -->
-<a id="post" href="mailto:alessiocoppola001@gmail.com" tabindex="-1" aria-hidden="true" hidden></a>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
   <button class="m-close" id="m-close" aria-label="Close">×</button>
@@ -610,7 +606,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=13" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=14" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
