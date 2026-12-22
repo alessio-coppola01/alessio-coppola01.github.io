@@ -67,7 +67,8 @@ h2{font-size:clamp(46px,6vw,84px);line-height:.95;text-wrap:balance}
 
 /* 3D world, behind everything */
 #world{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;display:block}
-#trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}   /* fireflies: behind the content, above the 3D world */
+#trail{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#trail canvas{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;opacity:0;will-change:transform,opacity}   /* fireflies: behind the content, above the 3D world */
 .no-world #world{background:#07110f url(img/fallback/island-wide.webp) right center/cover no-repeat}   /* no WebGL: a still of the island */
 @media (max-aspect-ratio:4/5){.no-world #world{background-image:url(img/fallback/island-tall.webp);background-position:center 70%}}
 
@@ -95,6 +96,7 @@ h1 .ch::before{content:attr(data-c);position:absolute;left:0;top:0;z-index:-1;co
 h1 .zap{position:absolute;left:0;top:0;opacity:0;pointer-events:none}
 h1 .zap::before{content:attr(data-c);display:block;color:#eaf6dc;filter:drop-shadow(0 0 .015em #a3d6ab) drop-shadow(0 0 .05em #418955) drop-shadow(0 0 .11em rgba(54,121,73,.6))}
 h1.go .zap{animation:charge 8s linear infinite;animation-delay:calc(var(--i) * 75ms + .1s)}
+h1.far .zap{display:none}   /* out of sight, at rest */
 @keyframes charge{0%{opacity:0}3%{opacity:1}13%,100%{opacity:0}}
 .role{font-size:clamp(38px,3.4vw,52px);line-height:1;margin-top:clamp(30px,5vh,52px)}
 .hero .btn{margin-top:clamp(20px,3.4vh,34px)}
@@ -645,6 +647,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
       for(var k=0;k<w.length;k++){var c=document.createElement('span');c.className=w[k]==='C'?'ch C':'ch';c.textContent=w[k];c.style.setProperty('--i',i++);if(el.tagName==='H1'){c.setAttribute('data-c',w[k]);var z=document.createElement('span');z.className='zap';z.setAttribute('data-c',w[k]);c.appendChild(z)}ws.appendChild(c)}
       el.appendChild(ws)})});
   function go(el){el.classList.add('go')}
+  var h1=document.querySelector('h1');new IntersectionObserver(function(e){h1.classList.toggle('far',!e[e.length-1].isIntersecting)}).observe(h1);
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go(e.target);io.unobserve(e.target)}})},{threshold:.6});
   // the goodbye is written when the island has moved back to make room for it, one line after the other
   addEventListener('goodbye',function(){[].forEach.call(document.querySelectorAll('.bye p'),go)},{once:true});
@@ -652,25 +655,28 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.parentNode.parentNode.className==='bye')io2.observe(el);else if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=24" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
-<canvas id="trail" aria-hidden="true"></canvas>
+<script type="module" src="3d/world.min.js?v=25" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
 // They drift with the scroll a little, as if hanging in the air in front of the page.
 (function(){
   var cv=document.getElementById('trail'),md=document.querySelector('.modal');
-  if(!cv||!cv.getContext||matchMedia('(prefers-reduced-motion: reduce)').matches){if(cv)cv.remove();return}
-  var x=cv.getContext('2d'),W=0,H=0,dpr=1,t=0,lt=0,sy=scrollY;
-  function size(){var w=innerWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<120&&W)return;W=w;H=h;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr}
+  if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches){if(cv)cv.remove();return}
+  var W=0,H=0,t=0,lt=0,sy=scrollY;
+  function size(){var w=innerWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<120&&W)return;W=w;H=h}
   function rnd(a,b){return a+Math.random()*(b-a)}
   // each one different: radius, colour (warm gold, lime, mint, pale yellow), speed, blink rate, depth for the scroll drift
   var K=[{r:13,c:[255,214,120],v:26,bl:1.6,d:.35},{r:9,c:[170,255,120],v:38,bl:3.4,d:.6},{r:11,c:[150,245,210],v:20,bl:1.1,d:.2},{r:7,c:[240,255,170],v:46,bl:4.6,d:.8},{r:10,c:[200,255,140],v:30,bl:2.3,d:.45}];
-  var F=K.map(function(k){return{k:k,x:0,y:0,vx:0,vy:0,tx:0,ty:0,ph:rnd(0,9),a:0,next:0}});
+  // each is painted once on its own little canvas, then only moved and dimmed: a full-screen one redrawn at every frame weighed as much as the island
+  var F=K.map(function(k){var e=document.createElement('canvas'),x=e.getContext('2d'),c='rgba('+k.c.join()+',';e.width=e.height=60;
+    if(x){var g=x.createRadialGradient(30,30,0,30,30,k.r*2);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.2,c+'.85)');g.addColorStop(1,c+'0)');x.fillStyle=g;x.fillRect(0,0,60,60)}cv.appendChild(e);
+    return{k:k,e:e,x:0,y:0,vx:0,vy:0,tx:0,ty:0,ph:rnd(0,9),a:0,next:0}});
   function aim(f){f.tx=rnd(.04,.96)*W;f.ty=rnd(.08,.92)*H;f.next=t+rnd(3,8)}
-  var started=false;
+  var started=false,hid=false;
   function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-(lt||now))/1000);lt=now;
     var off=document.documentElement.classList.contains('loading')||document.hidden||(md&&md.classList.contains('open'));
-    size();x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);if(off)return;
+    if(off!==hid){hid=off;cv.style.visibility=off?'hidden':''}if(off)return;size();
     if(!started){started=true;F.forEach(function(f){f.x=rnd(.05,.95)*W;f.y=rnd(.1,.9)*H;aim(f)})}
     t+=dt;var ds=scrollY-sy;sy=scrollY;
     var is=window.__isle;if(is&&!is.o)is=0;   // the island while it goes away: around it the air is far, and they are specks
@@ -683,10 +689,8 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
       f.y-=ds*k.d;f.ty-=ds*k.d;                         // drift with the scroll, nearer ones more
       if(f.y<-40){f.y+=H+80;f.ty=rnd(.5,.9)*H}if(f.y>H+40){f.y-=H+80;f.ty=rnd(.1,.5)*H}
       f.a=Math.min(1,f.a+dt*.5);
-      var b=(.55+.45*Math.pow(.5+.5*Math.sin(t*k.bl+f.ph),2))*f.a,R=k.r*(is?1-is.o*.8*(1-Math.min(1,Math.hypot(f.x-is.x,f.y-is.y)/(H*.5))):1),c=k.c;
-      var g=x.createRadialGradient(f.x,f.y,0,f.x,f.y,R);
-      g.addColorStop(0,'rgba(255,255,235,'+b+')');g.addColorStop(.2,'rgba('+c[0]+','+c[1]+','+c[2]+','+b*.85+')');g.addColorStop(1,'rgba('+c[0]+','+c[1]+','+c[2]+',0)');
-      x.fillStyle=g;x.beginPath();x.arc(f.x,f.y,R,0,6.283);x.fill()});
+      var b=(.55+.45*Math.pow(.5+.5*Math.sin(t*k.bl+f.ph),2))*f.a,z=(is?1-is.o*.8*(1-Math.min(1,Math.hypot(f.x-is.x,f.y-is.y)/(H*.5))):1);
+      f.e.style.transform='translate3d('+f.x.toFixed(1)+'px,'+f.y.toFixed(1)+'px,0) scale('+z.toFixed(3)+')';f.e.style.opacity=b.toFixed(3)});
   }
   requestAnimationFrame(frame);
 })();

@@ -313,13 +313,14 @@ function stepSwarm(dt, at, n, ox, oy) {
 let W = 0, H = 0, vh = innerHeight;
 // size to the canvas itself (100lvh): on phones the address bar hiding fires resize events
 // but the canvas keeps its size, so nothing jumps or stretches while scrolling
+let rests4 = 0;                                    // frames skipped while the island is hidden: see the end of frame()
 function resize() {
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
   if (w === W && h === H) return;
   if (w !== W) vh = innerHeight;                   // scroll pacing changes only on rotation/real resizes
   W = w; H = h;
   const pr = Math.min(devicePixelRatio || 1, narrow() ? 1.5 : 1.75);
-  renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
+  renderer.setPixelRatio(pr); renderer.setSize(W, H, false); rests4 = 3;
   glowMat.uniforms.uPix.value = flyMat.uniforms.uPix.value = pr * H / 900;
   camera.aspect = W / H; camera.fov = W < H ? 58 : 40; camera.updateProjectionMatrix();
 }
@@ -332,8 +333,8 @@ addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clie
 // where the contact section sits in the page (measured again whenever the page changes height)
 const contact = document.querySelector('.last');           // where the contacts begin, the pause before them included
 const bye = document.querySelector('.bye'), words = bye.querySelector('.wrap'); let said = -1;
-let cTop = 1e9, pause = 1, hTop = 0, mLeft = 0, wTop = 0;            // hTop, mLeft: where title and mailbox stand once the contacts are in place
-const measure = () => { cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
+let workTop = 1e9, cTop = 1e9, pause = 1, hTop = 0, mLeft = 0, wTop = 0;            // hTop, mLeft: where title and mailbox stand once the contacts are in place
+const measure = () => { workTop = document.getElementById('work').getBoundingClientRect().top + scrollY; cTop = contact.getBoundingClientRect().top + scrollY; pause = bye.offsetHeight || 1;
   hTop = head.getBoundingClientRect().top + scrollY - cTop - pause; mLeft = post.getBoundingClientRect().left; wTop = parseFloat(getComputedStyle(words).top) || 0; };
 measure(); new ResizeObserver(measure).observe(document.body);
 const away = new Vector3(), mix = MathUtils.lerp; const PACE = .8;                            // screens per second, going away; it comes into place much faster
@@ -432,7 +433,9 @@ function frame(now) {
   } else if (leaving) { leaving = false; isle.position.set(0, 0, 0); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
   window.__isle = at;                                                                    // the fireflies of the page look at it too
   stepSwarm(dt, at, n, bx, by);
-  renderer.render(scene, camera);
+  // behind the dark sections only a hint of it comes through: there one frame in four is enough, and the phone keeps its strength for the scrolling
+  rests4 = sy > workTop + 260 && sy + vh < cTop - .9 * vh ? (rests4 + 1) % 4 : 0;
+  if (!rests4) renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
 document.documentElement.classList.add('world-on');
