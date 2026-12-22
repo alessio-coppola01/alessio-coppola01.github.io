@@ -228,7 +228,7 @@ lit.then(() => part('light', 1));
 const pieces = { color: tex('color', SRGBColorSpace), rough: tex('rough'), normal: tex('normal') };
 // no island at all, even after three tries: its still picture takes the place of the canvas
 let gone = false;
-const failed = () => { gone = true; document.documentElement.classList.add('no-world'); canvas.replaceWith(canvas.cloneNode(false)); dispatchEvent(new Event('world-ready')); };
+const failed = () => { gone = true; document.documentElement.classList.remove('hold'); document.documentElement.classList.add('no-world'); canvas.replaceWith(canvas.cloneNode(false)); dispatchEvent(new Event('world-ready')); };
 // The phone can take the graphics memory away while another app is in front, and not give it back: after two seconds of looking at nothing the still pictures take over
 const watchOver = (cv, out) => { let id = 0;
   cv.addEventListener('webglcontextlost', () => { let n = 0; clearInterval(id); id = setInterval(() => { if (document.hidden) n = 0; else if (++n > 4) { clearInterval(id); out(); } }, 400); });
@@ -411,25 +411,34 @@ measure(); new ResizeObserver(measure).observe(document.body);
 const away = new Vector3(), mix = MathUtils.lerp; const PACE = .8;                            // screens per second, going away; it comes into place much faster
 // Whoever flicks fast towards the goodbye would miss it: there, and only there, the page brakes. It takes over at the speed it has and lets it
 // die out on the goodbye. If the next pushes come before there was time to read, they glide less far; after that everything is free. Slow scrolling, menu links and a finger on the screen are never touched
+// On phones a quick flick ran for three or four screens. The finger is free, slow scrolling is left alone: only the run after a fast flick is cut, at one screen at most, and it dies out softly.
+// Not on Apple phones, whose way of gliding could not be tried
+const short = !reduce && matchMedia('(pointer:coarse)').matches && !/^Apple/.test(navigator.vendor), FAR = 1; let flung = -1e9, trace = [], force = 0;      // force: how fast the finger left the screen, in screens per second
 let push = -1e9, wheel = -1e9, finger = false, moved = false, armed = false, speed = 0, seen = 0, rests = 0, brake = null;
 const html = document.documentElement, free = (off) => { brake = null; if (off || rests > 2) armed = false; html.classList.remove('hold'); };
 addEventListener('wheel', (e) => { if (e.ctrlKey) return; wheel = performance.now(); push = e.deltaY > 0 ? wheel : -1e9; if (brake && e.deltaY < 0) free(true); }, { passive: true });
-addEventListener('touchstart', () => { finger = true; moved = false; push = -1e9; if (brake) free(); }, { passive: true });
-addEventListener('touchmove', () => { moved = true; }, { passive: true });
-for (const k of ['touchend', 'touchcancel']) addEventListener(k, (e) => { finger = e.touches.length > 0; if (!finger && moved) push = performance.now() + 2500; }, { passive: true });   // a flick glides for a while
+addEventListener('touchstart', () => { finger = true; moved = false; trace = []; push = flung = -1e9; if (brake) free(); }, { passive: true });
+addEventListener('touchmove', (e) => { moved = true; if (!short) return; if (e.touches.length > 1) { trace = []; return; } trace.push([e.timeStamp, e.touches[0].clientY]); while (trace.length > 2 && e.timeStamp - trace[0][0] > 80) trace.shift(); }, { passive: true });
+for (const k of ['touchend', 'touchcancel']) addEventListener(k, (e) => { finger = e.touches.length > 0; if (finger) trace = []; if (!finger && moved) { flung = performance.now(); push = flung + 2500; const a = trace[0], b = trace[trace.length - 1]; force = trace.length > 1 && e.timeStamp - b[0] < 50 ? (a[1] - b[1]) / vh / Math.max(b[0] - a[0], 8) * 1000 : 0; } }, { passive: true });   // a flick glides for a while
 addEventListener('click', () => { push = -1e9; if (brake) free(true); }, true);   // a link has been chosen: straight there
+function run(now, y, at) {
+  const v = Math.abs(force), way = Math.sign(force); if (!short || finger || now - flung > 160 || v < 2.7) return;      // gentler flicks stop within a screen by themselves
+  let to = MathUtils.clamp(y + way * FAR * vh, 0, pageH - innerHeight); if (armed && way > 0 && to > cTop - .25 * vh) { to = cTop; rests++; }
+  const d = to - y; flung = -1e9; if (d * way < .12 * vh || (window.visualViewport && visualViewport.scale > 1.05) || document.querySelector('.modal.open')) return;
+  brake = { t0: now, from: y, d, ms: MathUtils.clamp(4000 * Math.abs(d) / (v * vh), 550, 1150), set: y, lost: 0, n: 4 }; html.classList.add('hold');
+}
 function braking(now, dt) {
   const y = scrollY, at = (y - cTop) / vh;
   speed += ((y - was) / vh / Math.max(dt, .004) - speed) * .5; was = y;
   if (at < -1.02) { armed = true; seen = rests = 0; } else if (at > 1.2 || seen > 1.6) armed = false;
   if (!brake) {
-    if (!armed || finger || now - push > 500 || speed < .9 || at < -MathUtils.clamp(speed * .15, .1, .9)) return;
+    if (!armed || finger || now - push > 500 || speed < .9 || at < -MathUtils.clamp(speed * .15, .1, .9)) return run(now, y, at);
     const to = at < 0 ? cTop : y + Math.max(.05, Math.min(.07 * speed, .24, 1.25 - at)) * vh, d = to - y; rests++;
     brake = { t0: now, from: y, d, ms: MathUtils.clamp(3000 * d / (speed * vh), 420, 900), set: y, lost: 0 }; html.classList.add('hold'); return;
   }
-  if (y - brake.set > 24 && ++brake.lost > 2) return free(true);                    // a browser that does not let go: never fight it
+  if ((y - brake.set) * Math.sign(brake.d) > 24 && ++brake.lost > 2) return free(!brake.n);                    // a browser that does not let go: never fight it
   const k = Math.min(1, (now - brake.t0) / brake.ms);
-  brake.set = brake.from + brake.d * (1 - Math.pow(1 - k, 3)); if (k < 1 || Math.abs(y - brake.set) > 1) scrollTo({ top: brake.set, behavior: 'instant' });
+  brake.set = brake.from + brake.d * (1 - Math.pow(1 - k, brake.n || 3)); if (k < 1 || Math.abs(y - brake.set) > 1) scrollTo({ top: brake.set, behavior: 'instant' });
   if (k === 1 && (now - wheel > 140 || now - brake.t0 > 1500)) free();           // the wheel may still be pushing: wait for it to end
 }
 const box3d = post.querySelector('canvas'); let close = 1;
