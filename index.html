@@ -145,7 +145,7 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center}
 .about img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:12px;filter:grayscale(1)}
-.pf,.mail,nav ul a{position:relative}
+.pf,.mail,.bio,nav ul a{position:relative}
 .jot{position:absolute;font:400 clamp(25px,2.1vw,30px)/.9 var(--pen);white-space:nowrap;transition:opacity .3s}
 .wait:not(.go)>.jot{opacity:0}
 .mail.up{margin-top:54px}   /* no room beside the address: the note goes above it */
@@ -729,10 +729,13 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
     if(up){x=l+W-n.offsetWidth-2;t=y-61;n.style.cssText='left:'+x+'px;top:'+t+'px;transform:rotate(-5deg)';g.push([line([[x-8,t+17],[x-26,t+18],[x-34,t+23],[x-36,t+31]],4,1.5,.05,.03),110],[head(x-36,t+33,Math.PI/2,11,3,1.3,.6),100])}
     else{x=l+W+58;t=y-10;n.style.cssText='left:'+x+'px;top:'+t+'px;transform:rotate(-6deg)';g.push([line([[x-7,t+16],[x-24,t+20],[x-37,t+8],[x-45,t-5]],4,1.7,.05,.03),110],[head(x-46,t-7,-2.2,12,3,1.5,.55),100])}
     draw(el,w,h,1.3,g,full(w,h))}
+  // two phrases of the text, one stroke for each line they take
+  function phrase(el,text,n){var t=el.firstChild,i=t.nodeValue.indexOf(text);if(i<0)return;keep(el,function(el,w,h){seed=n;var g=document.createRange(),o=el.getBoundingClientRect();g.setStart(t,i);g.setEnd(t,i+text.length);
+    draw(el,w,h,1.2,[].filter.call(g.getClientRects(),function(q){return q.width>8}).map(function(q){var x=q.left-o.left,y=q.bottom-o.top-1,W=q.width;return[line([[x-2,y+1],[x+W*.4,y-1.5],[x+W*.7,y+1],[x+W+2,y-1]],2,1.4,.01,.02),190]}),full(w,h))});seen(el,.75,450)}
   function menu(){var L=[].slice.call(document.querySelectorAll('nav ul a')),on={};L.forEach(function(a,k){seed=307+k*17;keep(a,function(el,w,h){var p=parseFloat(getComputedStyle(el).paddingLeft),y=h/2;draw(el,w,h,1.2,[[line([[p-2,y+15],[w*.5,y+13],[w-p+3,y+14]],3,1.5,.02,.04),160]],full(w,h))})});
     var io=new IntersectionObserver(function(es){es.forEach(function(e){on[e.target.id||'contact']=e.isIntersecting});var now=on.contact?2:on.about||on.toolkit?1:on.work?0:-1;L.forEach(function(a,k){k===now?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})},{rootMargin:'-45% 0px -54% 0px'});
     ['#work','#about','#toolkit','.last'].forEach(function(q){io.observe(document.querySelector(q))})}
-  function notes(){var p=document.querySelector('.pf'),m=document.querySelector('.mail');keep(p,portrait);seen(p,.55,250);keep(m,address);seen(m,1,1500);
+  function notes(){var p=document.querySelector('.pf'),m=document.querySelector('.mail');keep(p,portrait);seen(p,.55,250);var B=document.querySelectorAll('.bio');phrase(B[0],'bringing to life something I imagined',61);phrase(B[1],'from sculpting to texturing and the final render',67);keep(m,address);seen(m,1,1500);
     [].forEach.call(document.querySelectorAll('.sk'),function(el,k){keep(el,card);seen(el,.4,(k%2)*180)});menu()}
   function start(){button();titles();hint();arrow();seen(box,.6,700);notes();new ResizeObserver(arrow).observe(box);
     if(still)return;var b=document.querySelector('.hero .btn');b.classList.add('wait');function ready(){setTimeout(function(){b.classList.add('go')},1100)}
