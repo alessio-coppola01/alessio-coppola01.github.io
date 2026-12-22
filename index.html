@@ -347,15 +347,15 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   function back(p){if(!p)return;var h0=hand;function go(){if(hand!==h0)return;var N=tops();scrollTo({top:N[p.k]+p.f*(N[p.k+1]-N[p.k])-innerHeight*.4,behavior:'instant'})}requestAnimationFrame(go);setTimeout(go,420)}
   window.__stay=function(f){T=tops();Y=scrollY;var p=place(innerHeight);f();back(p)};
   if(!matchMedia('(pointer:coarse)').matches)return;
-  var R=document.documentElement,w,h,L,below,app=/^Apple/.test(navigator.vendor)&&!/Safari\//.test(navigator.userAgent);
+  var R=document.documentElement,w,h,L,low,below,app=/^Apple/.test(navigator.vendor)&&!/Safari\//.test(navigator.userAgent);
   function more(px){window.__below=below=px;R.style.setProperty('--below',px+'px')}
   function take(){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;width:0';R.appendChild(d);
     ['v','s','l'].forEach(function(k){R.style.removeProperty('--'+k);d.style.height='calc(var(--'+k+')*100)';d['_'+k]=L=d.getBoundingClientRect().height});
-    ['v','s','l'].forEach(function(k){R.style.setProperty('--'+k,(d['_'+k]/100).toFixed(4)+'px')});R.removeChild(d);w=innerWidth;h=innerHeight;more(app?64:0)}
+    ['v','s','l'].forEach(function(k){R.style.setProperty('--'+k,(d['_'+k]/100).toFixed(4)+'px')});R.removeChild(d);w=innerWidth;h=innerHeight;low=d._s;more(app?64:0)}
   take();
-  addEventListener('scroll',function(){if(Math.abs(innerWidth-w)<60)Y=scrollY},{passive:true});addEventListener('touchstart',function(){hand++},{passive:true});
+  addEventListener('scroll',function(){if(Math.abs(innerWidth-w)<60){Y=scrollY;h=innerHeight}},{passive:true});addEventListener('touchstart',function(){hand++},{passive:true});
   addEventListener('DOMContentLoaded',function(){if(window.ResizeObserver)new ResizeObserver(function(){T=tops()}).observe(document.body)});
-  var late;function turn(){var L0=R.classList.contains('loading');if(Math.abs(innerWidth-w)>59&&!L0)back(place(h));if(innerWidth!==w||Math.abs(innerHeight-h)>120||L0)take();else if(innerHeight>L+below)more(Math.ceil(innerHeight-L))}
+  var late;function turn(){var L0=R.classList.contains('loading');if(Math.abs(innerWidth-w)>59&&!L0)back(place(h));if(innerWidth!==w||innerHeight<low-120||innerHeight>L+120||L0)take();else if(innerHeight>L+below)more(Math.ceil(innerHeight-L))}
   addEventListener('resize',function(){turn();clearTimeout(late);late=setTimeout(turn,300)});   // looked at again: while it turns the phone gives widths that do not last
 })();
 </script>
@@ -806,7 +806,10 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
       x+=(vx+Math.sin(t*2.3+ph)*k.v*.5)*d;y+=(vy+Math.cos(t*1.7+ph)*k.v*.5)*d}
     for(var j=0;j<=n;j++){var a=all[j];if(j<m){var u=j/m,b=all[n+j];u=u*u*(3-2*u);a=[b[0]+(a[0]-b[0])*u,b[1]+(a[1]-b[1])*u]}p.push(a)}
     p[n]=p[0];return p}
-  function size(){var w=innerWidth,h=innerHeight;if(w===W&&Math.abs(h-H)<120)return;W=w;H=h;F.forEach(function(f){f.p=path(f.k)})}
+  // the bars of a phone's browser come and go: the flight goes on as it was. On a real change of shape the same paths are stretched, never drawn again: the fireflies would all jump elsewhere
+  function size(){var w=innerWidth,h=innerHeight,a=w/W,b=h/H,touch=matchMedia('(pointer:coarse)').matches;
+    if(!W)F.forEach(function(f){W=w;H=h;f.p=path(f.k)});else if(w===W&&Math.abs(h-H)<(touch?H*.3:1))return;
+    else F.forEach(function(f){f.p=f.p.map(function(p){return[p[0]*a,p[1]*b]})});W=w;H=h}
   size();addEventListener('resize',size);
   requestAnimationFrame(function frame(now){requestAnimationFrame(frame);
     var off=document.documentElement.classList.contains('loading')||document.hidden||!!(md&&md.classList.contains('open'));
