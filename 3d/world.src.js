@@ -330,19 +330,19 @@ function frame(now) {
   const max = Math.max(1, document.documentElement.scrollHeight - vh), deep = cs / max; // whole page 0 → 1
   const n = W <= 860 && W < H;                     // same switch as the page: centred layout on upright phones and tablets
 
-  // wide screens: the island comes back beside the contact text. It fades out under the dark sections, moves to its last place unseen, and
-  // returns, so it is never seen going away. Upright phones have no room for it there: it stays behind the dark sections, as in the rest of the page
+  // wide screens: the contact section opens on the sky alone, with the mailbox beside the text. The island fades out under the dark sections
+  // and is not there when the sky returns, so it is never seen going away. On upright phones it all stays behind the dark sections
   const A = cTop - vh, fin = !n && cs > A - .3 * vh ? 1 : 0;
   const veil = n ? 1 : Math.max(1 - MathUtils.smoothstep(cs, A - .8 * vh, A - .5 * vh), MathUtils.smoothstep(cs, A - .08 * vh, A + .25 * vh));
   if (Math.abs(veil - shown) > .004 || (veil !== shown && (veil === 0 || veil === 1))) { shown = veil; canvas.style.opacity = veil; }
-  const p = MathUtils.smoothstep(cs, A + .35 * vh, max);              // last scene: a slow step towards the island
+  if (isle.visible === !!fin) { isle.visible = !fin; distant.forEach((g) => { g.visible = !fin; }); }
 
   // camera: starts wide on the island, swings round and down as you scroll
-  const ang = (fin ? -.12 + p * .1 + Math.sin(t * .22) * .07 : -.25 + ap * .75 + deep * .5) + cmx * .12;
+  const ang = (fin ? -.1 + Math.sin(t * .22) * .07 : -.25 + ap * .75 + deep * .5) + cmx * .12;
   // phones with a short visible area (Safari bars) get the island a little further away, below the button
   const short = n ? MathUtils.clamp((2.05 - H / W) * 7, 0, 5) : 0;
   const near = n ? 13 : 10, far = n ? (W > 600 ? 17 : 23) + short : 17.5;
-  const dist = fin ? 17 - p * 2 : far - ap * (far - near);
+  const dist = fin ? 16 : far - ap * (far - near);
   const ht = (fin ? 2.8 : 2.8 + ap * .6 - deep * 3) - cmy * .6;
   camera.position.set(Math.sin(ang) * dist, ht, Math.cos(ang) * dist);
   look.set(0, fin ? 1.2 : 1.2 + ap * 1.4 - deep * 1.5, 0);
@@ -375,6 +375,8 @@ function mountProp(cv) {
   const rm = new DirectionalLight(0x7fd8ff, 1.2); rm.position.set(4, 2, -4); sc.add(rm);
   const cam = new PerspectiveCamera(30, 1, .01, 50);
   const holder = new Group(); sc.add(holder);
+  const hit = cv.closest('.mbox') || cv;           // the mailbox's canvas is larger than the mailbox: only the box itself reacts
+  let turn = 0;                                    // beside the text it looks towards it
   let ready = false, on = false, hover = 0, hv = 0, wig = 0, dragX = 0, drag = null, rot = 0;
   // energy outline around the statue on the desk, flowing through the colours of the software in the toolkit
   let aura = null;
@@ -449,14 +451,17 @@ function mountProp(cv) {
   // and resetting the canvas each time blanks it for a frame (flicker)
   let fw = 0, fh = 0;
   function fit() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (w === fw && h === fh)) return; fw = w; fh = h;
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); swMat.uniforms.uPix.value = r.getPixelRatio() * h / 240; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); swMat.uniforms.uPix.value = r.getPixelRatio() * h / 240; cam.aspect = w / h; cam.updateProjectionMatrix();
+    turn = cv.dataset.turn && !(innerWidth <= 860 && innerWidth < innerHeight) ? +cv.dataset.turn : 0; }
   new IntersectionObserver((es) => { on = es[0].isIntersecting; if (on) fit(); }, { rootMargin: '100px' }).observe(cv);
   addEventListener('resize', fit);
-  cv.addEventListener('pointerenter', () => { hover = 1; wig = 1; });
-  cv.addEventListener('pointerleave', () => { hover = 0; drag = null; });
-  cv.addEventListener('pointerdown', (e) => { drag = e.clientX; wig = 1; });
+  hit.addEventListener('pointerenter', () => { hover = 1; wig = 1; });
+  hit.addEventListener('pointerleave', () => { hover = 0; drag = null; });
+  let from = 0;                                    // a drag turns it, only a real click opens the mail
+  hit.addEventListener('pointerdown', (e) => { drag = from = e.clientX; wig = 1; });
+  hit.addEventListener('click', (e) => { if (e.detail && Math.abs(e.clientX - from) > 6) e.preventDefault(); });
   addEventListener('pointerup', () => { drag = null; });
-  cv.addEventListener('pointermove', (e) => { if (drag != null) { dragX += (e.clientX - drag) * .012; drag = e.clientX; } });
+  hit.addEventListener('pointermove', (e) => { if (drag != null) { dragX += (e.clientX - drag) * .012; drag = e.clientX; } });
   let lt = performance.now(), tt = 0;
   (function loop(now) {
     requestAnimationFrame(loop);
@@ -466,7 +471,7 @@ function mountProp(cv) {
     const rc = cv.getBoundingClientRect();
     const sp = MathUtils.clamp(1 - (rc.top + rc.height / 2) / vh, 0, 1);   // vh: steady height, not the one bars change   // 0 entering → 1 leaving
     hv += (hover - hv) * Math.min(1, dt * 4); wig = Math.max(0, wig - dt * 1.2);
-    rot += ((-.7 + sp * 1.4 + dragX) - rot) * Math.min(1, dt * 5);
+    rot += ((-.7 + sp * 1.4 + turn + dragX) - rot) * Math.min(1, dt * 5);
     holder.rotation.y = rot + Math.sin(tt * .5) * .08;
     holder.rotation.z = Math.sin(tt * 18) * .04 * wig;
     holder.position.y = Math.sin(tt * 1.1) * .03 + hv * .04;

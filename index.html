@@ -150,16 +150,17 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 .no-world canvas.desk,canvas.desk.fb{background-image:url(img/fallback/desk.webp)}
 .no-world .mbox canvas.prop,.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp)}
 
-/* contact: the mailbox above the text; on wide screens the island beside them */
+/* contact: the text, and the mailbox beside it; on upright phones below it */
 /* text, mailbox and footer share the last screen */
 .last{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;background:linear-gradient(rgba(7,14,12,.95),rgba(7,14,12,0) 420px)}
 #contact{flex:1;display:flex;align-items:center;padding:84px 0 14px}
-#contact .wrap{width:100%}
+#contact .wrap{width:100%;position:relative}
 #contact .in{max-width:760px}
 #contact h2{font-size:clamp(40px,min(5.2vw,8.4svh),76px)}
-.mbox{display:block;width:clamp(120px,22svh,200px);margin:0 0 14px -12px;border-radius:12px}
+.mbox{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;width:min(30vw,50svh,420px);aspect-ratio:1;border-radius:12px}
 /* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
-.mbox canvas.prop{width:160%;margin:-30%}
+.mbox canvas.prop{width:160%;margin:-30%;pointer-events:none}
+.no-world .last{background:rgba(7,14,12,.95)}   /* no WebGL: the still of the island stays out of this screen too */
 #contact p{margin-top:22px;font-size:18px;opacity:var(--soft)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:26px}
 .mail a{font-size:clamp(17px,5.2vw,27px);line-height:44px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
@@ -224,9 +225,10 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   h1{font-size:clamp(78px,min(30vw,18.5vh),190px);margin:0 auto}
   h1 .w{margin:0 auto}
   .role{font-size:clamp(27px,8.4vw,44px);margin-top:clamp(18px,3.2vh,34px)}
-  /* contact: the last screen of the page, mailbox and text in the middle of it. The text stays compact, also in the small windows of Instagram and the like */
+  /* contact: the last screen of the page, text and mailbox in the middle of it. The text stays compact, also in the small windows of Instagram and the like */
   .last{--in:calc(100vw - 2*var(--pad));background:rgba(7,14,12,.95)}   /* one background for text and footer: no line between them */
-  .mbox{width:clamp(130px,26svh,270px);margin:0 auto clamp(10px,2.4svh,26px)}
+  /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
+  .mbox{--w:clamp(130px,min(64vw,36svh,100svh - 470px),380px);position:static;transform:none;width:var(--w);margin:calc(1.8svh - var(--w)*.06) auto calc(var(--w)*-.14)}
   #contact p{margin-top:clamp(12px,1.9svh,22px);text-wrap:balance;font-size:clamp(15px,calc(var(--in)/28.8),18px)}
   .mail{margin-top:clamp(8px,1.8svh,24px);gap:4px 14px}
   .mail a{font-size:clamp(16px,calc((var(--in) - 92px)/14.3),27px)}
@@ -249,7 +251,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .m-next{padding-top:36px}
   .links{gap:4px 20px}
 }
-@media (max-width:860px) and (orientation:landscape){#contact .in{max-width:56%}#contact h2{font-size:34px}.mbox{width:104px;margin-bottom:6px}#contact p{margin-top:12px;font-size:16px}.mail{margin-top:12px}.mail a{font-size:20px}.links{margin-top:8px}.hero{min-height:290px}.hero .wrap{padding-bottom:22px}h1{font-size:76px}.role{font-size:30px;margin-top:22px}.hero .btn{margin-top:14px}}
+@media (max-width:860px) and (orientation:landscape){#contact .in{max-width:56%}#contact h2{font-size:34px}#contact p{margin-top:12px;font-size:16px}.mail{margin-top:12px}.mail a{font-size:20px}.links{margin-top:8px}.hero{min-height:290px}.hero .wrap{padding-bottom:22px}h1{font-size:76px}.role{font-size:30px;margin-top:22px}.hero .btn{margin-top:14px}}
 @media (max-width:640px){.work{flex:1 1 100%}.strip .frame{aspect-ratio:862/900}.strip .pane:not(.live){display:none}}
 @media (max-width:560px){
   .soft{gap:20px 6px}.soft li{font-size:14px}
@@ -417,7 +419,6 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   <div class="last">
   <section id="contact">
     <div class="wrap"><div class="in">
-      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" aria-label="Write to me"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" aria-hidden="true"></canvas></a>
       <h2>Have a character, creature or asset in mind?</h2>
       <p>I'm open to studio positions, collaborations and commissions.</p>
       <div class="mail"><a href="mailto:alessiocoppola001@gmail.com">alessiocoppola001@gmail.com</a><button id="copy" type="button">Copy</button></div>
@@ -426,6 +427,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
         <a href="https://www.artstation.com/vireon_lab" target="_blank" rel="noopener"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M2 377.4l43 74.3A51.35 51.35 0 0 0 90.9 480h285.4l-59.2-102.6zM501.8 350L335.6 59.3A51.38 51.38 0 0 0 290.2 32h-88.4l257.3 447.6 40.7-70.5c1.9-3.2 21-29.7 2-59.1zM275 304.5l-115.5-200L44 304.5z"/></svg>ArtStation</a>
         <a href="https://www.instagram.com/vireon.lab/" target="_blank" rel="noopener"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>Instagram</a>
       </div>
+      <a href="mailto:alessiocoppola001@gmail.com" class="mbox" aria-label="Write to me" draggable="false"><canvas class="prop" data-model="mailbox.glb" data-dist="2.72" data-flies="1" data-turn="-.3" aria-hidden="true"></canvas></a>
     </div></div>
   </section>
 <footer role="contentinfo">
@@ -606,7 +608,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   els.forEach(function(el){if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=14" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=16" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <canvas id="trail" aria-hidden="true"></canvas>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
