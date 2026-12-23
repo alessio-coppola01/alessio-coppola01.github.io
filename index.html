@@ -64,7 +64,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* titles */
 h1,h2,h3,.brand,nav ul,.btn,.role{font-family:var(--pen);font-weight:400;letter-spacing:.2px}
-h2{font-size:clamp(46px,6vw,84px);line-height:.95;text-wrap:balance}
+h2{font-size:calc(clamp(46px,6vw,84px)*var(--n,1));line-height:.95;text-wrap:balance}
 /* Hand Pen draws capital C like a small c: lift it to capital height */
 .C{font-size:1.3em;line-height:0}
 
@@ -94,7 +94,7 @@ nav ul a{display:block;padding:0 12px;line-height:44px}
 .tongues{--w:min(212px,calc((var(--s)*100 - 90px)*.6195));position:absolute;z-index:3;right:calc(var(--pad) - 10px);top:calc(100% - 14px);width:var(--w);height:calc(var(--w)*1.6142);filter:drop-shadow(0 16px 26px rgba(0,0,0,.6));visibility:hidden;opacity:0;transform:translateY(-12px);transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .2s}
 .tongues.ready{background:url(img/menu/stone.webp?v=2) 0 0/100% 100% no-repeat}
 .tongues.open{visibility:visible;opacity:1;transform:none;transition-delay:0s}
-.tongues button{display:block;position:absolute;left:7%;top:calc(13.98% + var(--i)*14.083%);width:84%;height:calc(var(--w)*.2265);box-sizing:border-box;padding:0 0 0 calc(var(--w)*.225);font:400 calc(var(--w)*.122)/calc(var(--w)*.2265) var(--pen);letter-spacing:.3px;text-align:left;color:#f1ebda;text-shadow:0 -1px 1px rgba(0,0,0,.9),0 1px 0 rgba(255,250,225,.14);font-size:calc(var(--w)*.112)}
+.tongues button{display:flex;align-items:center;position:absolute;left:7%;top:calc(13.98% + var(--i)*14.083%);width:84%;height:calc(var(--w)*.2265);box-sizing:border-box;padding:0 0 0 calc(var(--w)*.225);font:400 calc(var(--w)*.122*var(--m,1))/1 var(--pen);white-space:nowrap;letter-spacing:.3px;text-align:left;color:#f1ebda;text-shadow:0 -1px 1px rgba(0,0,0,.9),0 1px 0 rgba(255,250,225,.14);font-size:calc(var(--w)*.112)}
 .tongues [aria-pressed=true],.tongues button:active{color:#b9f5cd;text-shadow:0 0 14px rgba(96,230,150,.55),0 -1px 1px rgba(0,0,0,.9)}
 .tongues .flag{position:absolute;left:calc(var(--w)*.0301);top:50%;width:calc(var(--w)*.1585);height:calc(var(--w)*.1585);margin-top:calc(var(--w)*-.0793);transition:box-shadow .5s}
 .tongues.open [aria-pressed=true] .flag,.tongues button:active .flag{box-shadow:0 0 0 1.5px rgba(150,245,190,.8),0 0 16px 3px rgba(96,230,150,.55)}
@@ -104,7 +104,7 @@ nav ul a{display:block;padding:0 12px;line-height:44px}
 /* hero */
 .hero{height:calc(var(--s)*100 - 68px);min-height:460px;display:flex;align-items:flex-end}
 .hero .wrap{width:100%;padding-bottom:clamp(36px,calc(var(--v)*8),84px)}
-h1{font-size:clamp(104px,min(16.5vw,calc(var(--v)*31)),290px);line-height:.74;max-width:4.6em;margin-left:-.03em}
+h1{font-size:clamp(104px,min(16.5vw,calc(var(--v)*31)),290px);line-height:.74;max-width:calc(4.6em*var(--big,1));margin-left:-.03em}
 h1 .w{display:table}
 /* the name is lit like the loader runes: soft green core, darker green edge, colours from the rune art, kept low so it does not dazzle */
 h1{color:#fff}
@@ -123,9 +123,9 @@ h1.far .zap{display:none}   /* out of sight, at rest */
 .btn,.role{white-space:nowrap}
 .hero .btn{transition:opacity .45s .15s,transform .45s .15s}   /* the invitation is for who is at the top: with the first scroll it goes, and comes back up there */
 .hero.gone .btn:not(:focus-visible){opacity:0;transform:translateY(60px);pointer-events:none;transition:opacity .2s,transform .3s ease-out}
-.btn{position:relative;display:inline-flex;align-items:center;min-height:52px;padding:0 16px;font-size:28px;line-height:1}
+.btn{position:relative;display:inline-flex;align-items:center;min-height:52px;padding:0 16px;font-size:calc(28px*var(--n,1));line-height:1}
 .btn:active{filter:var(--mint)}
-@media (min-width:861px) and (min-height:501px){.btn{font-size:33px}}
+@media (min-width:861px) and (min-height:501px){.btn{font-size:calc(33px*var(--n,1))}}
 .btn:focus-visible{outline-offset:0;border-radius:30px}
 /* pencil: rings, underlines and arrows gone over a few times, drawn stroke by stroke when they come into view (last script of the page) */
 .mat{position:absolute;overflow:visible;pointer-events:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
@@ -162,7 +162,7 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 .about{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center}
 .about img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:12px;filter:grayscale(1)}
 .pf,.mail,nav ul a{position:relative}
-.jot{position:absolute;font:400 clamp(25px,2.1vw,30px)/.9 var(--pen);white-space:nowrap;transition:opacity .3s}
+.jot{position:absolute;font:400 calc(clamp(25px,2.1vw,30px)*var(--m,1))/.9 var(--pen);white-space:nowrap;transition:opacity .3s}
 .wait:not(.go)>.jot{opacity:0}
 .mail.up{margin-top:54px}   /* no room beside the address: the note goes above it */
 /* the menu: the section you are in is underlined */
@@ -175,10 +175,10 @@ nav a[aria-current] .mat path{animation:draw var(--t) cubic-bezier(.45,.1,.4,1) 
 /* toolkit: the bench with its software laid out in front, skills beside it by stage of the work */
 #toolkit h2{margin-bottom:clamp(20px,3vw,40px)}
 .tk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(36px,5vw,80px);align-items:center}
-.soft{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 10px;margin-top:6px}
+.soft{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(max(calc(66px*var(--big,1)),25% - 8px),1fr));gap:22px 10px;margin-top:6px}
 .soft li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:15px;line-height:1.25}
 .soft img{width:76px;height:76px;margin:-12px}   /* the icon images carry a wide empty margin */
-.skillset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.skillset{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(calc(118px*var(--big,1)),50% - 10px),1fr));gap:18px}
 .sk{padding:26px 26px 30px;background:rgba(150,205,180,.075);border-radius:14px 18px 13px 19px/17px 13px 19px 14px;transform:rotate(-.8deg)}   /* four slips of paper laid down by hand: no lines, none of them quite straight */
 .sk:nth-child(2){transform:rotate(.7deg)}.sk:nth-child(3){transform:rotate(.6deg)}.sk:nth-child(4){transform:rotate(-.6deg)}
 .sk h3{font-size:32px;line-height:1;color:#fff;filter:var(--mint)}
@@ -204,12 +204,12 @@ html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is 
 #contact{min-height:calc(var(--s)*100);display:flex;align-items:center;padding:84px 0 56px}
 #contact .wrap{width:100%;position:relative}
 #contact .in{max-width:760px}
-#contact h2{font-size:clamp(40px,min(5.2vw,calc(var(--s)*8.4)),76px)}
+#contact h2{font-size:calc(clamp(40px,min(5.2vw,calc(var(--s)*8.4)),76px)*var(--n,1))}
 .mbox{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:block;width:min(30vw,calc(var(--s)*50),420px);aspect-ratio:1;min-height:0;border-radius:12px}
 /* the canvas reaches past the mailbox so the fireflies have room to rise; the mailbox keeps its size */
 .mbox canvas.prop{width:160%;margin:-30%;pointer-events:none;transform-origin:50% 25%}
 /* a note scribbled beside the mailbox, its arrow pointing at the letter; under it, what happens */
-.mbox .say{position:absolute;left:calc(83.5% + 26px);bottom:10%;width:min-content;font:400 clamp(28px,2.4vw,36px)/.82 var(--pen);text-align:center;transform:rotate(-12deg);transition:opacity .3s}
+.mbox .say{position:absolute;left:calc(83.5% + 26px);bottom:10%;width:min-content;font:400 calc(clamp(28px,2.4vw,36px)*var(--m,1))/.82 var(--pen);text-align:center;transform:rotate(-12deg);transition:opacity .3s}
 .mbox .mat{left:0;top:0;transition:opacity .25s}
 .mbox.sent .mat{opacity:0}
 .mbox.wait:not(.go) .say{opacity:0}
@@ -238,7 +238,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .enter:hover{background:var(--panel-hi)}
 }
 
-@media (max-width:1080px){.mbox{right:74px}.tk{grid-template-columns:1fr}.bench{max-width:520px;margin:0 auto}}
+@media (max-width:1080px){.mbox{right:74px}.tk{grid-template-columns:1fr}.bench{width:100%;max-width:520px;margin:0 auto}}
 @media (min-width:861px) and (max-width:1080px){#contact .in{max-width:58%}}
 @media (max-width:860px) and (orientation:portrait){
   /* phones: name and role together, then the island, then the button, all on one axis */
@@ -247,7 +247,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .hero .btn{margin:0}
   h1{font-size:clamp(78px,min(30vw,calc(var(--v)*18.5)),190px);margin:0 auto}
   h1 .w{margin:0 auto}
-  .role{font-size:clamp(27px,8.4vw,44px);margin-top:clamp(18px,calc(var(--v)*3.2),34px)}
+  .role{font-size:calc(clamp(27px,8.4vw,44px)*var(--n,1));margin-top:clamp(18px,calc(var(--v)*3.2),34px)}
   /* contact: the last screen of the page, text and mailbox in the middle of it. The text stays compact, also in the small windows of Instagram and the like */
   /* after the skills a pause, where the dark slowly opens on the sky: a new section, with no line between the two */
   .last{--in:calc(100vw - 2*var(--pad));--gap:calc(var(--s)*215);min-height:calc(var(--s)*100 + var(--gap))}
@@ -256,16 +256,16 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .bye .wrap{top:calc(var(--s)*62)}
   .no-world .last{--gap:calc(var(--s)*100)}
   .no-world .bye{background-position:50% 19%;background-size:auto calc(var(--s)*48)}
-  .bye p{font-size:clamp(23px,calc(var(--in)/13.4),40px);line-height:1.32}
+  .bye p{font-size:calc(clamp(23px,calc(var(--in)/13.4),40px)*var(--n,1));line-height:1.32}
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
-  .mbox{--w:clamp(130px,min(62vw,calc(var(--s)*34),calc(var(--s)*100) - 530px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(var(--s)*1.8 + var(--w)*.13 + 8px) auto calc(54px - var(--w)*.1 + clamp(8px,calc(var(--s)*2.9),34px))}
+  .mbox{--w:clamp(130px,min(62vw,calc(var(--s)*34),calc(var(--s)*100) - 530px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(var(--s)*1.8 + var(--w)*.13 + 8px) auto calc(54px - var(--w)*.1 + clamp(8px,calc(var(--s)*2.9),34px) + var(--two,0px))}
   .mbox .note{max-width:var(--in);font-size:clamp(13px,calc(var(--in)/24),14px)}
   #contact p{margin-top:clamp(12px,calc(var(--s)*1.9),22px);text-wrap:balance;font-size:clamp(15px,calc(var(--in)/28.8),18px)}
   .mail{margin-top:clamp(8px,calc(var(--s)*1.8),24px);gap:4px 14px}
   .mail #addr{font-size:clamp(17px,calc(var(--in)/16.5),27px)}
   
   .links{margin-top:clamp(2px,calc(var(--s)*1.2),18px)}
-  #contact h2{font-size:min(calc(var(--in)/9.7),60px)}   /* always two lines */
+  #contact h2{font-size:calc(min(calc(var(--in)/9.7),60px)*var(--m,1))}   /* always two lines */
   #contact .in{margin:0 auto;text-align:center}
   footer{padding:clamp(2px,calc(var(--s)*1.2),18px) 0 clamp(8px,calc(var(--s)*1.4),18px);font-size:clamp(13px,calc(var(--in)/31.8),15px);background:none}
   footer .wrap{gap:0 12px}
@@ -281,12 +281,12 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .stone nav ul{background:url(img/menu/stone.webp?v=2) 0 0/100% 100% no-repeat}
   nav ul.open,.veil.open{visibility:visible;opacity:1;transition-delay:0s}
   nav ul.open{transform:none}
-  nav ul a,nav ul .lang{display:block;position:absolute;left:7%;top:calc(13.98% + var(--i)*14.083%);width:84%;height:calc(var(--w)*.2265);box-sizing:border-box;padding:0 0 0 calc(var(--w)*.225);font:400 calc(var(--w)*.122)/calc(var(--w)*.2265) var(--pen);letter-spacing:.3px;text-align:left;color:#f1ebda;text-shadow:0 -1px 1px rgba(0,0,0,.9),0 1px 0 rgba(255,250,225,.14)}
+  nav ul a,nav ul .lang{display:flex;align-items:center;position:absolute;left:7%;top:calc(13.98% + var(--i)*14.083%);width:84%;height:calc(var(--w)*.2265);box-sizing:border-box;padding:0 0 0 calc(var(--w)*.225);font:400 calc(var(--w)*.122*var(--m,1))/1 var(--pen);white-space:nowrap;letter-spacing:.3px;text-align:left;color:#f1ebda;text-shadow:0 -1px 1px rgba(0,0,0,.9),0 1px 0 rgba(255,250,225,.14)}
   nav ul a::before,nav ul .lang::before{content:"";position:absolute;left:calc(var(--w)*.0326);top:50%;width:calc(var(--w)*.1535);height:calc(var(--w)*.1535);margin-top:calc(var(--w)*-.0768);background:url(img/loader/runes-lit.webp) calc(var(--w)*-.1535*var(--r)) 0/calc(var(--w)*.9123) 100% no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent 98%);mask-image:radial-gradient(closest-side,#000 88%,transparent 98%);opacity:0;transition:opacity .5s}
   nav ul.open a[aria-current]::before{opacity:1;transition-delay:.15s}
   nav ul a.lit::before,nav ul a:active::before,nav ul .lang:active::before,nav ul.turned .lang::before{opacity:1;transition:none}
   nav ul a[aria-current],nav ul a.lit,nav ul a:active,nav ul .lang:active{color:#b9f5cd;text-shadow:0 0 14px rgba(96,230,150,.55),0 -1px 1px rgba(0,0,0,.9)}
-  nav ul .lang{font-size:calc(var(--w)*.112)}
+  nav ul .lang{font-size:calc(var(--w)*.112*var(--m,1))}
   .lang .full{display:inline}.lang .short{display:none}
   nav ul .lang .flag{position:absolute;right:calc(var(--w)*.05);top:50%;width:calc(var(--w)*.125);height:calc(var(--w)*.125);margin-top:calc(var(--w)*-.0625)}
   /* the stone turns round: on its back there are the languages */
@@ -315,6 +315,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 @media (max-width:620px) and (orientation:portrait){footer .wrap{justify-content:center;text-align:center;gap:0 24px}}
 @media (max-width:380px){.links{gap:4px 14px}.links a{gap:8px;font-size:15px}}
 @media (max-width:345px){.sk{padding:18px 12px 20px}}
+@media (max-width:300px){.mbox .say{left:calc(83.5% + 10px);font-size:calc(24px*var(--m,1))}}
 
 /* the gallery lies over the page, which rests underneath just as it was: last script of the page */
 html.away{overflow:hidden;overscroll-behavior:none;scrollbar-gutter:auto}
@@ -368,6 +369,13 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   var late;function turn(e){if(innerWidth!==w)turned=1;else if(turned&&!e){turned=0;take()}var L0=R.classList.contains('loading');if(Math.abs(innerWidth-w)>59&&!L0)back(place(h));if(innerWidth!==w||innerHeight<low-120||innerHeight>L+120||L0)take();else if(innerHeight>L+below)more(Math.ceil(innerHeight-L))}
   addEventListener('resize',function(e){turn(e);clearTimeout(late);late=setTimeout(function(){turn()},300)});   // looked at again: while it turns the phone gives widths that do not last
 })();
+</script>
+<script>
+// how much larger than drawn this phone writes: 1 as a rule
+(function(){var R=document.documentElement;function big(){var e=document.createElement('span'),x=document.createElement('canvas').getContext('2d'),t='mmmmmmmmmm',z;if(!x)return;e.textContent=t;e.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;letter-spacing:0;font:40px/1 monospace';R.appendChild(e);
+    x.font='40px monospace';z=e.getBoundingClientRect().width/x.measureText(t).width;R.removeChild(e);if(!(z>1.02))z=1;z=Math.min(z,3);
+    [['--big',z],['--m',Math.min(1,1.15/z)],['--n',Math.min(1,1.3/z)],['--o',1/z]].forEach(function(v){z===1?R.style.removeProperty(v[0]):R.style.setProperty(v[0],v[1].toFixed(4))})}
+  big();addEventListener('resize',big);document.addEventListener('visibilitychange',function(){if(!document.hidden)big()})})();
 </script>
 <link rel="preload" href="img/loader/tablet-off.webp" as="image" fetchpriority="high">
 <link rel="modulepreload" href="3d/world.min.js?v=43">
@@ -625,11 +633,8 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
       el.appendChild(ws)})};
   els.forEach(function(el){__letters(el,el.textContent)});
   function charge(){if(!document.hidden&&!h1.classList.contains('far')){h1.classList.add('run');setTimeout(function(){h1.classList.remove('run')},2300)}}
-  function fit(){var g=document.createRange(),k=1;h1.style.fontSize='';g.selectNodeContents(h1);var b=parseFloat(getComputedStyle(h1).fontSize);
-    for(var n=0;n<5;n++){var r=g.getBoundingClientRect(),x=(innerWidth-2*Math.min(14,innerWidth*.03))/r.width;if(!r.width||x>=1)return;k*=x*.99;h1.style.fontSize=(b*k).toFixed(2)+'px'}}
   function go(el){el.classList.add('go');if(el===h1){setTimeout(charge,100);setInterval(charge,8000)}}
-  var h1=document.querySelector('h1'),fw=innerWidth;fit();document.fonts&&document.fonts.ready.then(fit);addEventListener('resize',function(){if(innerWidth!==fw){fw=innerWidth;fit()}});
-  new IntersectionObserver(function(e){h1.classList.toggle('far',!e[e.length-1].isIntersecting)}).observe(h1);
+  var h1=document.querySelector('h1');new IntersectionObserver(function(e){h1.classList.toggle('far',!e[e.length-1].isIntersecting)}).observe(h1);
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go(e.target);io.unobserve(e.target)}})},{threshold:.6});
   // the goodbye is written when the island has moved back to make room for it, one line after the other
   addEventListener('goodbye',function(){[].forEach.call(document.querySelectorAll('.bye p'),go)},{once:true});
@@ -678,7 +683,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   var all=[];
   function keep(el,f){var k='';all.push(function(again){if(!again)k='';g()});function g(){var n=el.offsetWidth+' '+el.offsetHeight;if(n===k||!el.offsetWidth)return;k=n;f(el,el.offsetWidth,el.offsetHeight)}g();new ResizeObserver(g).observe(el)}
   function tall(){return matchMedia('(max-width:860px) and (orientation:portrait)').matches}
-  function portrait(el,w,h){seed=5;var o=Math.min(16,w*.045),n=el.querySelector('.jot'),t=tall(),x=t?w-n.offsetWidth+8:w*.58,y=h+(t?22:28);n.style.cssText='left:'+x+'px;top:'+y+'px;transform:rotate(-7deg)';
+  function portrait(el,w,h){seed=5;var o=Math.min(16,w*.045),n=el.querySelector('.jot'),t=tall(),x=t?w-n.offsetWidth+8:w*(innerWidth<861?.68:.58),y=h+(t?22:28);n.style.cssText='left:'+x+'px;top:'+y+'px;transform:rotate(-7deg)';
     var a=x-10,b=y+14,X=a-(t?56:48),g=frame(-9,-9,w+18,h+18,3,2.4,o).map(function(d){return[d,130]});
     draw(el,w,h,1.4,g.concat([[line([[a,b],[a-26,b+3],[X+6,b-14],[X,h-12]],4,2,.06,.03),150],[head(X,h-14,-Math.PI/2-.05,14,3,1.7,.55),120]]),full(w,h))}
   function address(el,w,h){seed=91;var a=el.querySelector('#addr'),n=el.querySelector('.jot'),l=a.offsetLeft,W=a.offsetWidth,up=tall()||el.getBoundingClientRect().left+l+W+66+n.offsetWidth>box.getBoundingClientRect().left,y,x,t;el.classList.toggle('up',up&&!tall());y=a.offsetTop+a.offsetHeight/2+15;var g=[[line([[l,y+2],[l+W*.4,y-1],[l+W*.7,y+1],[l+W,y-2]],3,2,.01,.02),170],[line([[l+W*.96,y+6],[l+W*.6,y+7],[l+W*.25,y+10]],2,1.7,.02,.04),150]];
@@ -695,7 +700,8 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
       for(var i=0;i<5&&(k=over())>1.001;i++)L.forEach(function(e,j){z[j]/=k*1.004;e.style.fontSize=z[j].toFixed(2)+'px'})}
     function wide(e){var r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width}
     var d=document,h=d.querySelector('h1'),W=[].slice.call(h.querySelectorAll('.w')),N=d.querySelector('nav'),b=N.querySelector('.brand'),u=N.querySelector('ul'),a=d.getElementById('addr'),s=[].slice.call(d.querySelectorAll('.sk h3'));
-    cut([h],function(){return Math.max.apply(0,W.length?W.map(function(e){return e.offsetWidth}):[wide(h)])/(innerWidth-20)});var B=d.getElementById('burger').offsetWidth;u.style.fontSize='';cut(B?[b]:[b,u],function(){var c=getComputedStyle(N),v=parseFloat;return(wide(b)+(B||[].reduce.call(u.children,function(x,e){return x+e.offsetWidth},0)))/(N.clientWidth-v(c.paddingLeft)-v(c.paddingRight)-v(c.columnGap)-v(getComputedStyle(u).marginRight))});
+    cut([h],function(){return Math.max.apply(0,W.length?W.map(function(e){return e.offsetWidth}):[wide(h)])/(d.documentElement.clientWidth-20)});var B=d.getElementById('burger').offsetWidth;u.style.fontSize='';cut(B?[b]:[b,u],function(){var c=getComputedStyle(N),v=parseFloat;return(wide(b)+(B||[].reduce.call(u.children,function(x,e){return x+e.offsetWidth},0)))/(N.clientWidth-v(c.paddingLeft)-v(c.paddingRight)-v(c.columnGap)-v(getComputedStyle(u).marginRight))});
+    var bx=d.querySelector('.mbox'),nt=bx.querySelector('.note');bx.style.removeProperty('--two');if(tall()){var ov=nt.getBoundingClientRect().bottom-d.querySelector('.mail').getBoundingClientRect().top+30;if(ov>0)bx.style.setProperty('--two',Math.ceil(ov)+'px')}
     cut([a],function(){return wide(a)/d.querySelector('#contact .in').clientWidth});cut(s,function(){return Math.max.apply(0,s.map(function(e){return e.scrollWidth/e.clientWidth}))})}
   var wide0=innerWidth;addEventListener('resize',function(){if(innerWidth!==wide0){wide0=innerWidth;fits()}});
   if(window.ResizeObserver)new ResizeObserver(function(){fits();arrow()}).observe(document.querySelector('.role'));   // the size of the text changed while the page is open
