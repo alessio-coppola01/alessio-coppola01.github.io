@@ -224,7 +224,7 @@ lit.then(() => part('light', 1));
 const pieces = { color: tex('color', SRGBColorSpace), rough: tex('rough'), normal: tex('normal') };
 // no island at all, even after three tries: its still picture takes the place of the canvas
 let gone = false;
-const failed = () => { gone = true; document.documentElement.classList.remove('hold'); document.documentElement.classList.add('no-world'); canvas.replaceWith(canvas.cloneNode(false)); dispatchEvent(new Event('world-ready')); };
+const failed = () => { gone = true; window.__open = false; window.__free = null; document.documentElement.classList.remove('hold'); document.documentElement.classList.add('no-world'); canvas.replaceWith(canvas.cloneNode(false)); dispatchEvent(new Event('world-ready')); };
 // The phone can take the graphics memory away while another app is in front, and not give it back: after two seconds of looking at nothing the still pictures take over
 const watchOver = (cv, out) => { let id = 0;
   cv.addEventListener('webglcontextlost', () => { let n = 0; clearInterval(id); id = setInterval(() => { if (document.hidden || document.documentElement.classList.contains('away')) n = 0; else if (++n > 4) { clearInterval(id); out(); } }, 400); });
@@ -333,6 +333,62 @@ function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
   p.needsUpdate = c.needsUpdate = true; swarmPts.position.copy(camera.position); swarmPts.quaternion.copy(camera.quaternion);
 }
 
+/* ---------- the fireflies that show the way down ---------- */
+// Under the first words they leave the island and wander down, out of the lower edge of the screen: the way is down.
+// No two are alike: each has its own way, pace, size and blink, it swerves, slows down and starts again.
+// With the first scroll they dive out of it, back at the top they come up again. Here positions are points of the screen, so the scroll never moves them
+const GUIDES = 14, first = document.querySelector('.hero'), call = first.querySelector('.btn'), guides = [], gGeo = new BufferGeometry();
+for (const [k, n] of [['position', 3], ['col', 3], ['size', 1], ['lit', 1]]) gGeo.setAttribute(k, new BufferAttribute(new Float32Array((GUIDES + 5) * n), n));   // the last five are the ones that wander over the page (index.html): wherever this canvas is drawn at every frame they are drawn here, where they cost nothing
+const gMat = new ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false, uniforms: { uPix: { value: 1 } },
+  vertexShader: `attribute vec3 col; attribute float size; attribute float lit; uniform float uPix; varying vec3 vC; varying float vA;
+    void main(){ gl_Position = vec4(position.xy, 0., 1.); gl_PointSize = size * uPix; vC = col; vA = lit; }`,
+  fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d = length(gl_PointCoord - .5) * 2., k = min(1., d / .22);
+    gl_FragColor = vec4(mix(vec3(1., 1., .92), vC, k), mix(1., .85, k) * clamp((1. - d) / .78, 0., 1.) * vA); }` });
+const gPts = new Points(gGeo, gMat); gPts.frustumCulled = false; gPts.renderOrder = 9; gPts.visible = false; scene.add(gPts);
+let gKey = '', gX = 0, gB = 0, gT = 0, gAge = 0, gOff = false, dived = false;
+function layGuides() {
+  const h = first.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(call); const b = g.getBoundingClientRect(), W = h.right, T = h.top + scrollY, B = T + h.height, w = b.width / 2;
+  let Y = T + call.offsetHeight / 2, o = call; while (o && o !== first && first.contains(o)) { Y += o.offsetTop; o = o.offsetParent; } if (o !== first) Y -= first.offsetTop;
+  const key = [W, B, b.left, w, Y].map(Math.round).join(); if (!w || key === gKey) return; gKey = key;
+  const X = gX = b.left + w, mid = Math.abs(X - W / 2) < 24, big = W > 860 && B > 500 ? 1.3 : 1, cap = MathUtils.clamp; gB = B;
+  let seed = 41; const R = (a, b) => { seed = seed * 16807 % 2147483647; return a + (b - a) * seed / 2147483647; };          // the same flight at every visit
+  const along = (P, t) => { t *= P.length - 1; const i = cap(Math.floor(t), 0, P.length - 2), u = t - i, a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], e = P[Math.min(P.length - 1, i + 2)];
+    return [0, 1].map((k) => .5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * u * u * u)); };
+  for (let i = 0; i < GUIDES; i++) {
+    const x = mid ? X + R(-1, 1) * Math.min(125, W * .3) : W * R(.34, .64), y = Y - (mid ? R(60, 215) : R(-10, 240)), z = mid ? x + R(-110, 110) : X - 20 + Math.pow(R(0, 1), 1.5) * W * .42, P = [[x, y]], D = [];
+    for (let j = 1; j < 5; j++) { const f = j / 5, u = x + (z - x) * f + R(-80, 80), v = y + (B - y) * (f + R(-.1, .1)); P.push([cap(u, 12, W - 12), v]); }
+    P.push([cap(z, 20, W - 20), B + 50]);
+    const far = w + R(20, 58); let side = 0, n = 0;                                          // round the words, never behind them
+    for (let j = 0; j <= 160 && !side; j++) { const p = along(P, j / 160); if (p[1] >= Y) side = mid && p[0] < X ? -1 : 1; }
+    for (let j = 0; j <= 160; j++) { const p = along(P, j / 160), k = Math.max(0, 1 - Math.abs(p[1] - Y) / 75), off = far - side * (p[0] - X); if (off > 0) p[0] = cap(p[0] + side * off * k * k * (3 - 2 * k), 14, W - 14);
+      if (j) n += Math.hypot(p[0] - D[j - 1][0], p[1] - D[j - 1][1]); p.push(n); D.push(p); }
+    const time = Math.max(R(5, 6.5), Math.min(13, n / (mid ? R(36, 78) : R(55, 115)))), a1 = R(0, 6), a2 = R(0, 6), a3 = R(0, 6), q1 = R(1.1, 2), q2 = R(2.6, 4), bl = R(1.2, 4.2), sway = R(6, 13), size = big * R(.62, 1.18), start = R(0, 1);
+    const way = new Float32Array(2 * 129); for (let j = 0, m = 1; j <= 128; j++) { const l = n * j / 128; while (m < 160 && D[m][2] < l) m++; const p = D[m - 1], q = D[m], f = cap((l - p[2]) / (q[2] - p[2] || 1), 0, 1); way[j * 2] = p[0] + (q[0] - p[0]) * f; way[j * 2 + 1] = p[1] + (q[1] - p[1]) * f; }   // points at equal steps
+    guides[i] = { v: gOff ? 1 : 0, from: 0, q: 1, dx: 0, dy: 0, x: 0, y: 0, ...guides[i], way, time, a1, a2, a3, q1, q2, bl, sway, start, h: i * 5 % GUIDES / GUIDES, r: (i * 31 % GUIDES / GUIDES - .5) * 120 };
+    const c = [[1, .84, .47], [.67, 1, .47], [.59, .96, .82], [.94, 1, .67], [.78, 1, .55]][i % 5]; gGeo.attributes.col.setXYZ(i, ...c); gGeo.attributes.size.setX(i, 2 * (8.5 + i * 7 % 5) * size);
+  }
+  gGeo.attributes.col.needsUpdate = gGeo.attributes.size.needsUpdate = true;
+}
+function stepGuides(dt) {
+  const off = !reduce && sy > (gOff ? 40 : 12), turn = off !== gOff, p = gGeo.attributes.position, lit = gGeo.attributes.lit; let any = !off;
+  if (turn) { gOff = off; dived = false; for (const g of guides) { if (off && g.v < .01) { g.dx = (gX - g.x) * .3 + g.r; g.dy = view + 110 - g.y; } g.from = g.v; g.q = off ? 0 : -g.h * .44; } }      // from where each is
+  const free = window.__free, all = reduce ? Math.max(0, 1 - sy / 90) : MathUtils.smoothstep(gAge, 1.1, 2.7);
+  for (let i = 0; i < 5; i++) { const w = free && free[i], j = GUIDES + i; lit.setX(j, w ? w.o : 0); if (w) { p.setXYZ(j, w.x / W * 2 - 1, 1 - w.y / F * 2, 0); if (gGeo.attributes.size.getX(j) !== w.d) { gGeo.attributes.size.setX(j, w.d); gGeo.attributes.col.setXYZ(j, ...w.c); gGeo.attributes.size.needsUpdate = gGeo.attributes.col.needsUpdate = true; } } }
+  p.needsUpdate = lit.needsUpdate = true;
+  if (window.__revealed) gAge += dt; if (!off && !reduce) gT += dt;
+  if (off && dived) { gPts.visible = !!free; return; }
+  guides.forEach((g, i) => {
+    g.q += dt / (off ? .42 + g.h * .6 : .9); const q = MathUtils.clamp(g.q, 0, 1); g.v = off ? g.from + (1 - g.from) * (.25 * q + .75 * Math.pow(q, 2.4)) : g.from * Math.pow(1 - q, 3); if (g.v < 1) any = true;
+    const u = reduce ? .15 + .7 * (i + .5) / GUIDES : (g.start + gT / g.time) % 1, e = u * g.time, k = MathUtils.clamp(u + .055 * (Math.sin(u * 12.566 + g.a1) - Math.sin(g.a1) * (1 - u) - Math.sin(12.566 + g.a1) * u), 0, 1) * 128, m = Math.min(127, Math.floor(k)) * 2, f = k - m / 2;
+    g.x = mix(g.way[m], g.way[m + 2], f) + Math.sin(e * g.q1 + g.a1) * g.sway + Math.sin(e * g.q2 + g.a2) * g.sway * .45;
+    g.y = mix(g.way[m + 1], g.way[m + 3], f) + Math.cos(e * g.q1 * .8 + g.a3) * g.sway * .9 + Math.sin(e * g.q2 * .9 + g.a1) * g.sway * .4;
+    const o = Math.min(1, u / .1) * MathUtils.clamp((gB + 44 - g.y) / 34, 0, 1) * (.3 + .7 * Math.pow(.5 + .5 * Math.sin(e * g.bl + g.a2), 1.4));
+    p.setXYZ(i, (g.x + g.v * g.dx) / W * 2 - 1, 1 - (g.y + g.v * g.dy) / F * 2, 0); lit.setX(i, (reduce ? Math.max(.5, o) : o) * all);
+  });
+  dived = !any; if (dived) for (let i = 0; i < GUIDES; i++) lit.setX(i, 0); gPts.visible = any || !!free;
+}
+{ const o = new ResizeObserver(layGuides); o.observe(call); o.observe(first); }
+
 /* ---------- layout, scroll and pointer ---------- */
 /* ---------- the saver ---------- */
 // A phone that cannot keep up gets fewer dots, in one step or two: a softer picture that flows. Never fewer frames, or the fireflies would jerk.
@@ -384,7 +440,7 @@ function resize() {
 function dots() {
   const pr = Math.min(devicePixelRatio || 1, narrow() ? 1.5 : 1.75, eco.dots);
   renderer.setPixelRatio(pr); renderer.setSize(W, F, false); rests4 = 3; fresh = true;
-  glowMat.uniforms.uPix.value = flyMat.uniforms.uPix.value = pr * H / 900;
+  glowMat.uniforms.uPix.value = flyMat.uniforms.uPix.value = pr * H / 900; gMat.uniforms.uPix.value = pr;
 }
 resize(); addEventListener('resize', resize);
 
@@ -452,7 +508,9 @@ function frame(now) {
   const low = sy + vh, hid = sy > workTop + 260 && low < cTop - .9 * vh;                       // behind the dark sections there is next to nothing to save
   pulse(took, low > bTop && sy < bEnd ? 2 : hid ? 0 : sy < workTop + 260 ? 1 : low < cTop + pause + pTop ? 3 : 4);
   // on phones two 3D scenes at once are too many: while the workbench goes by, the island behind it holds its breath, then takes up again from where it was
-  if (W <= 860 && W < H && !fresh && sy + vh > bTop && sy < bEnd && (pace === null || pace < -1.05)) return;
+  const hold = W <= 860 && W < H && low > bTop && sy < bEnd && (pace === null || pace < -1.05), open = !hid && !hold;
+  if (!open) { if (window.__open) fresh = true; window.__free = null; } window.__open = open;      // one last picture without the wandering fireflies: from here on the page moves them by itself
+  if (hold && !fresh) return;
   if (!reduce) t += dt;
   cs += (sy - cs) * Math.min(1, dt * 6);           // smoothed scroll
   cmx += (mx - cmx) * Math.min(1, dt * 2.5); cmy += (my - cmy) * Math.min(1, dt * 2.5);
@@ -522,9 +580,10 @@ function frame(now) {
   // backing away, the mailbox comes in from beside the eye: large at first, then it finds its place
   const big = reduce ? 1 : 1 + (n ? .5 : .32) * (1 - MathUtils.smoothstep(sr, end - .95, end - .06)); if (big !== close) { close = big; box3d.style.scale = big === 1 ? '' : big.toFixed(3); }
   stepSwarm(dt, at, n, bx, by, MathUtils.smoothstep(sr, end - .8, end - .05), title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
+  stepGuides(dt);
   // behind the dark sections only a hint of it comes through: there one frame in four is enough, and the phone keeps its strength for the scrolling
   rests4 = hid ? (rests4 + 1) % 4 : 0;
-  if (!rests4) { renderer.render(scene, camera); fresh = false; }
+  if (!rests4 || fresh) { renderer.render(scene, camera); fresh = false; }
 }
 requestAnimationFrame(frame);
 document.documentElement.classList.add('world-on');
