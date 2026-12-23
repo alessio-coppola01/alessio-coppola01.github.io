@@ -18,7 +18,7 @@ __words('it',{
 "Stylized wooden barrel, asset":"Barile di legno stilizzato, asset",
 "Eldrak, the Silent One, creature":"Eldrak, il Silenzioso, creatura",
 "Portrait of Alessio Coppola":"Ritratto di Alessio Coppola",
-"that's me":"sono io",
+"that's me":"questo sono io",
 "Hi, I'm Alessio.":"Ciao, sono Alessio.",
 "bio.1":"Mi piace dare forma a quello che immagino: un personaggio, una creatura, un oggetto. Vederlo passare da un'idea a qualcosa di vero, in un film, in un gioco o tra le mani di qualcuno, è la parte che amo di più. Sono una persona curiosa che non smette mai di imparare.",
 "bio.2":"Con il 3D creo personaggi, creature e oggetti, curando ogni passaggio, dalla scultura alle texture fino al render finale. Lavoro volentieri su progetti diversi: creature per il cinema, asset per i giochi, sculture, loghi. Uso anche Unreal Engine 5 e sto iniziando a esplorare gli ambienti, per raccontare storie attraverso mondi interi. Mi piace sapere un po' di tutto: come si costruisce un modello, come si muove e come prende vita.",

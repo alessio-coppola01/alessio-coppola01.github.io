@@ -156,7 +156,8 @@ section{padding:clamp(72px,8.5vw,120px) 0}
 .works a:first-child img{object-position:53% 50%}
 .works a:nth-child(3) img{object-position:46% 50%}
 .works a:last-child img{object-position:50% 62%;transform:scale(1.2);transform-origin:50% 62%}
-.enter{display:table;margin:30px auto 0;padding:15px 34px 18px;font:400 28px/1 var(--pen);color:#fff;background:#1b2a24;border-radius:30px 34px 27px 36px}
+.enter{display:table;position:relative;isolation:isolate;margin:30px auto 0;padding:15px 34px 18px;font:400 28px/1 var(--pen);color:#fff;border-radius:30px 34px 27px 36px}
+.enter::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#000;filter:invert(.2) sepia(.45) hue-rotate(95deg)}   /* black lifted by a filter: forced dark modes would sink a dark green into the page */
 .enter:focus-visible{border-radius:30px 34px 27px 36px}
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center}
@@ -235,7 +236,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .mail #addr:hover{color:var(--accent-lt)}
   .works a:hover img{transform:scale(1.03)}
   .works a:last-child:hover img{transform:scale(1.24)}
-  .enter:hover{background:var(--panel-hi)}
+  .enter:hover::before{filter:invert(.27) sepia(.45) hue-rotate(95deg)}
 }
 
 @media (max-width:1080px){.mbox{right:74px}.tk{grid-template-columns:1fr}.bench{width:100%;max-width:520px;margin:0 auto}}
@@ -561,7 +562,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 // data-t marks what is written, data-t-label what is read aloud, data-t-alt the pictures, data-t-title the small labels of the mouse.
 // The choice lives in the address (?lang=de): nothing is stored on the device
 var WORDS={en:{}},ASKED=(/[?&]lang=(it|de|fr|es)\b/.exec(location.search)||[])[1];function __words(l,w){WORDS[l]=w}
-if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=4"><\/script>');
+if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=5"><\/script>');
 </script>
 <script>
 (function(){
@@ -569,7 +570,7 @@ if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=4"><\/script>');
   function say(k){return WORDS[H.lang]&&WORDS[H.lang][k]||k}
   window.__say=say;
   window.__pair=function(el,k){el.dataset.t='';el.en=el.en||{};el.en.t=k;el.textContent=say(k)};   // a text that the page changes by itself
-  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=4';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
+  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=5';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
   // an address of this site in the language of the moment
   function to(h){var m=/^([^?#]*)[^#]*(#.*)?$/.exec(h),l=H.lang;return /privacy/.test(m[1])?m[1]+(l==='en'?'':'#'+l):m[1]+(l==='en'?'':'?lang='+l)+(m[2]||'')}
   function put(l,first){H.lang=l;
@@ -683,7 +684,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   var all=[];
   function keep(el,f){var k='';all.push(function(again){if(!again)k='';g()});function g(){var n=el.offsetWidth+' '+el.offsetHeight;if(n===k||!el.offsetWidth)return;k=n;f(el,el.offsetWidth,el.offsetHeight)}g();new ResizeObserver(g).observe(el)}
   function tall(){return matchMedia('(max-width:860px) and (orientation:portrait)').matches}
-  function portrait(el,w,h){seed=5;var o=Math.min(16,w*.045),n=el.querySelector('.jot'),t=tall(),x=t?w-n.offsetWidth+8:w*(innerWidth<861?.68:.58),y=h+(t?22:28);n.style.cssText='left:'+x+'px;top:'+y+'px;transform:rotate(-7deg)';
+  function portrait(el,w,h){seed=5;var o=Math.min(16,w*.045),n=el.querySelector('.jot'),t=tall(),x=t?w-n.offsetWidth-2:w*(innerWidth<861?.68:.58),y=h+(t?22:28);n.style.cssText='left:'+x+'px;top:'+y+'px;transform:rotate(-7deg)';
     var a=x-10,b=y+14,X=a-(t?56:48),g=frame(-9,-9,w+18,h+18,3,2.4,o).map(function(d){return[d,130]});
     draw(el,w,h,1.4,g.concat([[line([[a,b],[a-26,b+3],[X+6,b-14],[X,h-12]],4,2,.06,.03),150],[head(X,h-14,-Math.PI/2-.05,14,3,1.7,.55),120]]),full(w,h))}
   function address(el,w,h){seed=91;var a=el.querySelector('#addr'),n=el.querySelector('.jot'),l=a.offsetLeft,W=a.offsetWidth,up=tall()||el.getBoundingClientRect().left+l+W+66+n.offsetWidth>box.getBoundingClientRect().left,y,x,t;el.classList.toggle('up',up&&!tall());y=a.offsetTop+a.offsetHeight/2+15;var g=[[line([[l,y+2],[l+W*.4,y-1],[l+W*.7,y+1],[l+W,y-2]],3,2,.01,.02),170],[line([[l+W*.96,y+6],[l+W*.6,y+7],[l+W*.25,y+10]],2,1.7,.02,.04),150]];
