@@ -44,7 +44,7 @@ __words('it',{
 "Simulation & FX":"Simulazioni ed effetti",
 "Environment art":"Ambienti 3D",
 "Leaving the island?":"Stai andando via?",
-"Leave me a letter before you go.":"Lasciami una lettera, così potrò leggerla al mio arrivo.",
+"Leave me a letter before you go.":"Lasciami una lettera, così potrò leggerla al mio ritorno.",
 "Have a character, creature or asset in mind?":"Cerchi un personaggio, una creatura o un asset?",
 "I'm open to studio positions, collaborations and commissions.":"Disponibile per posizioni in studio, collaborazioni e commissioni.",
 "Click here":"Clicca qui",
