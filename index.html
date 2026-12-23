@@ -6,7 +6,7 @@
 <meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alessio Coppola — 3D Generalist</title>
-<meta name="description" content="Portfolio of Alessio Coppola, 3D Generalist: characters, creatures and game-ready assets.">
+<meta name="description" content="Portfolio of Alessio Coppola, 3D Generalist: characters, creatures, assets and simulations for film, games and animation.">
 <meta name="theme-color" content="#070e0c">
 <meta name="color-scheme" content="dark">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
@@ -18,7 +18,7 @@
 <meta property="article:published_time" content="2026-12-07T23:00:00+01:00">
 <meta property="article:author" content="Alessio Coppola">
 <meta property="og:title" content="Alessio Coppola — 3D Generalist">
-<meta property="og:description" content="I&#39;m Alessio Coppola, a 3D generalist creating characters, creatures and assets for games and animation. Take a look at my work.">
+<meta property="og:description" content="I&#39;m Alessio Coppola, a 3D generalist creating characters, creatures and assets for film, games and animation. Take a look at my work.">
 <meta property="og:url" content="https://alessio-coppola01.github.io/">
 <meta property="og:image" content="https://alessio-coppola01.github.io/og-image.jpg?v=8">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -488,8 +488,8 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
       <div class="pf"><img src="alessio.webp" alt="Portrait of Alessio Coppola" data-t-alt width="600" height="900" loading="lazy"><span class="jot" aria-hidden="true" data-t>that's me</span></div>
       <div>
         <h2 data-t>Hi, I'm Alessio.</h2>
-        <p class="bio" data-t="bio.1">I've loved video games since I was a kid, and I've always wanted to be on the other side of the screen, creating them. I'm a curious person who never stops learning: what I enjoy most is bringing to life something I imagined, and seeing it become part of a game or a film that people can enjoy.</p>
-        <p class="bio" data-t="bio.2">With 3D I create characters, creatures and props, taking care of every step from sculpting to texturing and the final render. I'm also working with Unreal Engine 5, to understand how my work fits into a real game. I'm starting to explore environments too, to tell stories through entire worlds. I like knowing a bit of everything: how a model is built, how it moves and how it ends up inside a game.</p>
+        <p class="bio" data-t="bio.1">I like giving shape to what I imagine: a character, a creature, an object. Seeing an idea become something real, in a film, in a game or in someone's hands, is the part I love most. I'm a curious person who never stops learning.</p>
+        <p class="bio" data-t="bio.2">With 3D I create characters, creatures and objects, taking care of every step from sculpting to texturing and the final render. I enjoy working on different kinds of projects: creatures for film, assets for games, sculptures, logos. I'm also working with Unreal Engine 5 and starting to explore environments, to tell stories through entire worlds. I like knowing a bit of everything: how a model is built, how it moves and how it comes to life.</p>
       </div>
     </div>
   </section>
@@ -547,7 +547,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 // data-t marks what is written, data-t-label what is read aloud, data-t-alt the pictures, data-t-title the small labels of the mouse.
 // The choice lives in the address (?lang=de): nothing is stored on the device
 var WORDS={en:{}},ASKED=(/[?&]lang=(it|de|fr|es)\b/.exec(location.search)||[])[1];function __words(l,w){WORDS[l]=w}
-if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=1"><\/script>');
+if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=2"><\/script>');
 </script>
 <script>
 (function(){
@@ -555,7 +555,7 @@ if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=1"><\/script>');
   function say(k){return WORDS[H.lang]&&WORDS[H.lang][k]||k}
   window.__say=say;
   window.__pair=function(el,k){el.dataset.t='';el.en=el.en||{};el.en.t=k;el.textContent=say(k)};   // a text that the page changes by itself
-  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=1';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
+  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=2';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
   // an address of this site in the language of the moment
   function to(h){var m=/^([^?#]*)[^#]*(#.*)?$/.exec(h),l=H.lang;return /privacy/.test(m[1])?m[1]+(l==='en'?'':'#'+l):m[1]+(l==='en'?'':'?lang='+l)+(m[2]||'')}
   function put(l,first){H.lang=l;
