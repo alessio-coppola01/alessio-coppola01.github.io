@@ -65,8 +65,8 @@ nav{position:relative;display:flex;align-items:center;justify-content:space-betw
 .tabs button[aria-pressed=true]{opacity:1;filter:var(--mint) var(--lit)}
 
 /* on phones the menu is the stone of the loading screen, stood on end: a rune for each entry, and the one you are at glows */
-/* the language: a small flag, and the stone with the five languages, one for each rune */
-.flag{display:inline-block;flex:none;width:30px;height:20px;background:url(img/menu/flags.webp) 0 0/500% 100%}
+/* the language: a small round flag, and the stone with the five languages: there the flags take the place of the runes */
+.flag{display:inline-block;flex:none;width:26px;height:26px;border-radius:50%;background:url(img/menu/flags.webp?v=2) 0 0/500% 100%}
 .flag:lang(it){background-position:25% 0}.flag:lang(de){background-position:50% 0}.flag:lang(fr){background-position:75% 0}.flag:lang(es){background-position:100% 0}
 .lang{display:flex;align-items:center;gap:7px;padding:0 8px;font:inherit;letter-spacing:inherit;line-height:44px;color:#fff}
 .lang .full{display:none}
@@ -74,11 +74,9 @@ nav{position:relative;display:flex;align-items:center;justify-content:space-betw
 .tongues.ready{background:url(img/menu/stone.webp?v=2) 0 0/100% 100% no-repeat}
 .tongues.open{visibility:visible;opacity:1;transform:none;transition-delay:0s}
 .tongues button{display:block;position:absolute;left:7%;top:calc(13.98% + var(--i)*14.083%);width:84%;height:calc(var(--w)*.2265);box-sizing:border-box;padding:0 0 0 calc(var(--w)*.225);font:400 calc(var(--w)*.122)/calc(var(--w)*.2265) var(--pen);letter-spacing:.3px;text-align:left;color:#f1ebda;text-shadow:0 -1px 1px rgba(0,0,0,.9),0 1px 0 rgba(255,250,225,.14);font-size:calc(var(--w)*.112)}
-.tongues button::before{content:"";position:absolute;left:calc(var(--w)*.0326);top:50%;width:calc(var(--w)*.1535);height:calc(var(--w)*.1535);margin-top:calc(var(--w)*-.0768);background:url(img/loader/runes-lit.webp) calc(var(--w)*-.1535*var(--r)) 0/calc(var(--w)*.9123) 100% no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent 98%);mask-image:radial-gradient(closest-side,#000 88%,transparent 98%);opacity:0;transition:opacity .5s}
-.tongues.open [aria-pressed=true]::before{opacity:1;transition-delay:.15s}
-.tongues button:active::before{opacity:1;transition:none}
 .tongues [aria-pressed=true],.tongues button:active{color:#b9f5cd;text-shadow:0 0 14px rgba(96,230,150,.55),0 -1px 1px rgba(0,0,0,.9)}
-.tongues .flag{position:absolute;right:calc(var(--w)*.045);top:50%;width:calc(var(--w)*.15);height:calc(var(--w)*.1);margin-top:calc(var(--w)*-.052)}
+.tongues .flag{position:absolute;left:calc(var(--w)*.0301);top:50%;width:calc(var(--w)*.1585);height:calc(var(--w)*.1585);margin-top:calc(var(--w)*-.0793);transition:box-shadow .5s}
+.tongues.open [aria-pressed=true] .flag,.tongues button:active .flag{box-shadow:0 0 0 1.5px rgba(150,245,190,.8),0 0 16px 3px rgba(96,230,150,.55)}
 .burger,.menu,.veil{display:none}
 .lines{width:28px;height:23px;flex:none;overflow:visible;fill:none;stroke:#fff;stroke-width:1.35;stroke-linecap:round}
 
@@ -165,7 +163,7 @@ footer a+a{margin-left:18px}
   .menu a[aria-current],.menu a.lit,.menu a:active,.menu .lang:active{color:#b9f5cd;text-shadow:0 0 14px rgba(96,230,150,.55),0 -1px 1px rgba(0,0,0,.9)}
   .menu .lang{font-size:calc(var(--w)*.112)}
   .lang .full{display:inline}.lang .short{display:none}
-  .menu .lang .flag{position:absolute;right:calc(var(--w)*.045);top:50%;width:calc(var(--w)*.15);height:calc(var(--w)*.1);margin-top:calc(var(--w)*-.052)}
+  .menu .lang .flag{position:absolute;right:calc(var(--w)*.05);top:50%;width:calc(var(--w)*.125);height:calc(var(--w)*.125);margin-top:calc(var(--w)*-.0625)}
   /* the stone turns round: on its back there are the languages */
   .tongues{--w:min(272px,76vw,calc((var(--s)*100 - 74px)*0.6195));top:calc(100% - 6px);transform:perspective(900px) rotateY(90deg);transition:opacity .25s,transform 0s .25s,visibility 0s .25s}
   .menu.open.round{transform-origin:50% 50%;transition:transform .26s .17s cubic-bezier(.2,.8,.3,1),visibility 0s .17s}
@@ -215,7 +213,7 @@ footer a+a{margin-left:18px}
       <a style="--i:2;--r:2.5072" href="./#about" data-go="about" data-t>About</a>
       <a style="--i:3;--r:3.7143" href="./#contact" data-go="contact" data-t>Contact</a>
     </div>
-    <div class="tongues" id="tongues" role="group" aria-label="Language" data-t-label><button lang="en" aria-pressed="true" style="--i:0;--r:0">English<i class="flag"></i></button><button lang="it" aria-pressed="false" style="--i:1;--r:1.2786">Italiano<i class="flag"></i></button><button lang="de" aria-pressed="false" style="--i:2;--r:2.5072">Deutsch<i class="flag"></i></button><button lang="fr" aria-pressed="false" style="--i:3;--r:3.7143">Français<i class="flag"></i></button><button lang="es" aria-pressed="false" style="--i:4;--r:4.9429">Español<i class="flag"></i></button></div>
+    <div class="tongues" id="tongues" role="group" aria-label="Language" data-t-label><button lang="en" aria-pressed="true" style="--i:0">English<i class="flag"></i></button><button lang="it" aria-pressed="false" style="--i:1">Italiano<i class="flag"></i></button><button lang="de" aria-pressed="false" style="--i:2">Deutsch<i class="flag"></i></button><button lang="fr" aria-pressed="false" style="--i:3">Français<i class="flag"></i></button><button lang="es" aria-pressed="false" style="--i:4">Español<i class="flag"></i></button></div>
   </nav>
 </header>
 
