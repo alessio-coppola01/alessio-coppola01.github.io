@@ -198,7 +198,7 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 .bye{height:calc(var(--s)*215);padding-top:calc(var(--s)*42)}
 html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is slowed down on the goodbye: world.src.js */
 .bye .wrap{position:sticky;top:calc(var(--s)*42)}
-.bye p{font:400 clamp(23px,min(3.1vw,calc(var(--s)*5.6)),48px)/1.36 var(--pen);opacity:var(--soft)}
+.bye p{font:400 clamp(23px,min(3.1vw,calc(var(--s)*5.6)),48px)/1.36 var(--pen);opacity:var(--soft);max-width:14.5em}
 .no-world .bye .wrap{position:static}
 .no-world .bye{height:calc(var(--s)*100);background:url(img/fallback/isle.webp) 78% 55%/auto calc(var(--s)*62) no-repeat}
 /* contact: the text, and the mailbox beside it; on upright phones the mailbox comes after the phrase, with address and links below */
@@ -259,7 +259,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .bye .wrap{top:calc(var(--s)*62)}
   .no-world .last{--gap:calc(var(--s)*100)}
   .no-world .bye{background-position:50% 19%;background-size:auto calc(var(--s)*48)}
-  .bye p{font-size:calc(clamp(23px,calc(var(--in)/13.4),40px)*var(--n,1));line-height:1.32}
+  .bye p{font-size:calc(clamp(23px,calc(var(--in)/13.4),40px)*var(--n,1));line-height:1.32;max-width:none}
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
   .mbox{--w:clamp(130px,min(62vw,calc(var(--s)*34),calc(var(--s)*100) - 530px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(var(--s)*1.8 + var(--w)*.13 + 8px) auto calc(54px - var(--w)*.1 + clamp(8px,calc(var(--s)*2.9),34px) + var(--two,0px))}
   .mbox .note{max-width:var(--in);font-size:clamp(13px,calc(var(--in)/24),14px)}
@@ -567,7 +567,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 // data-t marks what is written, data-t-label what is read aloud, data-t-alt the pictures, data-t-title the small labels of the mouse.
 // The choice lives in the address (?lang=de): nothing is stored on the device
 var WORDS={en:{}},ASKED=(/[?&]lang=(it|de|fr|es)\b/.exec(location.search)||[])[1];function __words(l,w){WORDS[l]=w}
-if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=7"><\/script>');
+if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=8"><\/script>');
 </script>
 <script>
 (function(){
@@ -575,7 +575,7 @@ if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=7"><\/script>');
   function say(k){return WORDS[H.lang]&&WORDS[H.lang][k]||k}
   window.__say=say;
   window.__pair=function(el,k){el.dataset.t='';el.en=el.en||{};el.en.t=k;el.textContent=say(k)};   // a text that the page changes by itself
-  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=7';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
+  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=8';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
   // an address of this site in the language of the moment
   function to(h){var m=/^([^?#]*)[^#]*(#.*)?$/.exec(h),l=H.lang;return /privacy/.test(m[1])?m[1]+(l==='en'?'':'#'+l):m[1]+(l==='en'?'':'?lang='+l)+(m[2]||'')}
   function put(l,first){H.lang=l;
