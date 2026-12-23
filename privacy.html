@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://alessio-coppola01.github.io/privacy.html">
 <style>
 @font-face{font-family:'DM Sans';src:url('fonts/dm-sans.woff2') format('woff2');font-weight:100 1000;font-display:swap}
-@font-face{font-family:'Hand Pen';src:url('fonts/hand-pen.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Hand Pen';src:url('fonts/hand-pen.woff2?v=2') format('woff2');font-display:swap}
 :root{--bg:#070e0c;--line:#1e2f29;--text:#ece7dd;--soft:.88;--muted:.72}
 *{box-sizing:border-box;margin:0;padding:0}
 /* the site is dark by design: telling browsers so keeps forced dark modes (Samsung Internet) from re-tinting it */
@@ -45,6 +45,10 @@ footer{border-top:1px solid var(--line);padding:24px 0;font-size:13px}
 </head>
 <body>
 <header><div class="wrap"><a href="./">Alessio <span class="C">C</span>oppola</a><a class="back" href="./">Back to portfolio</a></div></header>
+<script>
+// whoever was reading in Italian goes back to the Italian pages
+if(location.hash==='#it'){document.querySelectorAll('header a').forEach(function(a){a.href='./?lang=it'});document.querySelector('header .back').textContent='Torna al portfolio'}
+</script>
 <main class="wrap">
   <h1>Privacy and credits</h1>
   <p class="lang">English below · <a href="#it">Versione italiana</a></p>
@@ -71,7 +75,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;font-size:13px}
   <ul>
     <li>All portfolio works, renders and videos: Alessio Coppola. Please don't reuse them without permission.</li>
     <li>Social icons: <a href="https://fontawesome.com" rel="noopener">Font Awesome Free</a> by Fonticons, Inc., licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.</li>
-    <li>Typefaces: DM Sans by Colophon Foundry and Hand Pen, a latin subset of Nanum Pen Script © 2010 NHN Corporation (now NAVER), designed by Sandoll Communications. Both are licensed under the <a href="https://openfontlicense.org" rel="noopener">SIL Open Font License 1.1</a>.</li>
+    <li>Typefaces: DM Sans by Colophon Foundry and Hand Pen, a latin subset of Nanum Pen Script with accented letters added © 2010 NHN Corporation (now NAVER), designed by Sandoll Communications. Both are licensed under the <a href="https://openfontlicense.org" rel="noopener">SIL Open Font License 1.1</a>.</li>
     <li>3D rendering: <a href="https://threejs.org" rel="noopener">three.js</a>, MIT License.</li>
     <li>Software logos (Blender, Houdini, Maya, Unreal Engine) from <a href="https://simpleicons.org" rel="noopener">Simple Icons</a>, CC0. ZBrush, Photoshop, Substance 3D Painter and Substance 3D Stager marks belong to their owners (Maxon, Adobe). All product names and logos are trademarks of their respective owners and are shown only to list the tools I use.</li>
   </ul>
