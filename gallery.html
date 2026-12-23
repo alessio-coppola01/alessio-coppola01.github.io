@@ -58,11 +58,17 @@ header::before{content:"";position:absolute;inset:0 0 -22px;background:linear-gr
 header.on::before{opacity:1}
 nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px 28px;height:84px}
 .back{font:400 27px/44px var(--pen);white-space:nowrap;color:#fff}
+.menu{display:contents}
+.ph{display:none}
 .tabs{display:flex;gap:clamp(18px,2.5vw,34px);overflow-x:auto;scrollbar-width:none;margin:0 -8px;padding:0 8px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;font:400 25px/44px var(--pen);color:#fff;opacity:.66;transition:opacity .2s}
 .tabs button:focus-visible{outline-offset:-3px}
 .tabs button[aria-pressed=true]{opacity:1;filter:var(--mint) var(--lit)}
+
+/* on phones the menu is a slip of paper behind three pencil lines; the same on the home page */
+.burger,.only,.veil{display:none}
+.lines{width:28px;height:23px;flex:none;overflow:visible;fill:none;stroke:#fff;stroke-width:1.35;stroke-linecap:round}
 
 /* one space for each work: name and kind, then its views */
 #rooms{padding-top:6px;padding-bottom:30px;min-height:calc(var(--s)*76);animation:in .45s ease both}
@@ -128,6 +134,22 @@ footer a+a{margin-left:18px}
 }
 @media (max-width:1080px) and (min-width:861px){.tabs{gap:20px}.tabs button{font-size:23px}}
 @media (max-width:860px){
+  nav{height:60px}
+  .back{font-size:25px;position:relative}
+  .back{flex:none}
+  .burger{display:flex;flex-wrap:wrap-reverse;align-items:center;align-content:flex-end;justify-content:flex-end;gap:0 13px;overflow:hidden;height:44px;min-width:44px;margin-right:-8px;padding:0 8px;position:relative;z-index:2;font:400 25px/44px var(--pen);color:#fff}
+  .veil{display:block;position:fixed;inset:0;background:rgba(4,9,8,.6);touch-action:none;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
+  .menu{position:absolute;z-index:2;right:calc(var(--pad) - 8px);top:calc(100% - 6px);width:min(264px,74vw);max-height:calc(var(--s)*100 - 84px);overflow-y:auto;overscroll-behavior:contain;margin:0;padding:16px 30px 20px;background:#1b2a24;border-radius:22px 28px 20px 30px/26px 20px 30px 22px;box-shadow:0 18px 50px rgba(0,0,0,.55);
+    transform:translateY(-8px) rotate(.7deg);transform-origin:100% 0;visibility:hidden;opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s .2s}
+  .menu.open,.veil.open{visibility:visible;opacity:1;transition-delay:0s}
+  .menu.open{transform:rotate(.7deg)}
+  .burger .lines{margin:10.5px 0}
+  .menu,.only,.ph{display:block}
+  .pc{display:none}
+  .menu a,.tabs button{display:block;width:100%;text-align:left;font:400 29px/44px var(--pen);color:#fff;opacity:1}
+  .tabs{display:block;overflow:visible;margin:0;padding:0}
+  .tabs button+button{padding-left:20px;font-size:24px;line-height:42px;opacity:.86}
+  .tabs button[aria-pressed=true]{opacity:1;filter:var(--mint)}
   .m-inner{display:block}
   .m-gal{position:relative;height:auto}
   .m-stage{flex:none;aspect-ratio:var(--ar);max-height:calc(var(--s)*72);width:100%}
@@ -136,14 +158,8 @@ footer a+a{margin-left:18px}
   .m-next{padding-top:36px}
 }
 @media (max-width:860px) and (orientation:portrait){
-  /* the way back scrolls off, the sections stay */
-  header{top:-46px}
-  nav{flex-wrap:wrap;height:auto;padding-top:4px;align-content:flex-start;gap:0}
-  .back{width:100%;font-size:25px;line-height:46px}
-  .tabs{width:calc(100% + 16px);gap:min(14px,3.2vw);justify-content:space-between}
-  .tabs button{font-size:min(22px,5.15vw)}
-  #rooms{padding-top:18px}
-  .room{display:block;margin-bottom:50px;scroll-margin-top:70px}
+  #rooms{padding-top:10px}
+  .room{display:block;margin-bottom:50px;scroll-margin-top:78px}
   .room .txt{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
   .room h2{font-size:29px}
   .room .kind{margin-top:5px;font-size:14px}
@@ -163,7 +179,14 @@ footer a+a{margin-left:18px}
 <header id="bar">
   <nav class="wrap" aria-label="Gallery">
     <a class="back" id="back" href="./#work">← Alessio <span class="C">C</span>oppola</a>
-    <div class="tabs" id="tabs" role="group" aria-label="Sections"></div>
+    <span class="veil" id="veil"></span>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span id="where"></span><svg class="lines" aria-hidden="true" viewBox="0 0 28 23"><path d="M0.9 3.6C2.4 3.5 7.1 3.0 10.1 3.1C13.0 3.2 16.1 4.0 18.6 4.1C21.2 4.2 24.3 3.6 25.5 3.5M1.5 4.0C3.0 4.0 7.2 3.5 10.1 3.5C12.9 3.4 16.1 4.0 18.6 3.9C21.2 3.8 24.4 3.1 25.5 2.9M1.2 3.6C2.7 3.5 7.2 3.1 10.1 3.2C13.0 3.3 16.1 4.1 18.6 4.2C21.2 4.4 24.3 4.0 25.4 4.0M2.4 11.5C3.8 11.4 7.7 10.9 10.4 10.9C13.0 11.0 15.8 11.7 18.3 11.8C20.7 11.9 23.8 11.5 24.9 11.4M2.6 12.1C3.9 12.0 7.8 11.5 10.4 11.4C13.0 11.4 15.8 11.7 18.3 11.5C20.7 11.4 23.8 10.8 25.0 10.6M3.3 11.5C4.5 11.4 7.9 10.7 10.4 10.8C12.9 10.9 15.8 11.8 18.3 11.9C20.7 12.0 24.1 11.4 25.2 11.3M0.8 19.2C2.3 19.1 6.9 18.4 9.9 18.6C12.9 18.7 16.2 19.9 18.8 20.0C21.5 20.2 24.9 19.6 26.1 19.5M1.1 19.0C2.6 19.0 7.0 18.9 9.9 18.9C12.9 19.0 16.2 19.3 18.8 19.2C21.5 19.1 24.5 18.5 25.6 18.3M1.3 19.5C2.8 19.3 7.0 18.8 9.9 18.8C12.8 18.8 16.2 19.5 18.8 19.5C21.5 19.5 24.6 18.9 25.8 18.7"/></svg></button>
+    <div class="menu" id="menu">
+      <a class="only" href="./" data-go="top">Home</a>
+      <div class="tabs" id="tabs" role="group" aria-label="Sections"></div>
+      <a class="only" href="./#about" data-go="about">About</a>
+      <a class="only" href="./#contact" data-go="contact"><span class="C">C</span>ontact</a>
+    </div>
   </nav>
 </header>
 
@@ -172,7 +195,7 @@ footer a+a{margin-left:18px}
 </main>
 
 <footer>
-  <div class="wrap"><span>© 2026 Alessio Coppola. All portfolio works are my own.</span><span><a href="./#contact">Contact</a><a href="privacy.html">Privacy and credits</a></span></div>
+  <div class="wrap"><span>© 2026 Alessio Coppola. All portfolio works are my own.</span><span><a href="./#contact" data-go="contact">Contact</a><a href="privacy.html" target="_top">Privacy and credits</a></span></div>
 </footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
@@ -248,6 +271,8 @@ const PROJECTS = [
 /* ====================================== */
 
 const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// opened from the home page, the gallery lies over it (index.html): the page underneath keeps the address and the steps back
+const under=(()=>{try{return parent!==window&&parent.__gallery||null}catch(e){return null}})(),steps=under?parent.history:history,HERE=under?'gallery.html':location.pathname+location.search;
 const pen=t=>t.replace(/&/g,'&amp;').replace(/C/g,'<span class="C">C</span>');   // for everything written by hand
 
 /* the rooms */
@@ -264,18 +289,26 @@ PROJECTS.forEach((p,i)=>{
 
 /* the sections: each has an address of its own (gallery.html#creatures), and so has each work (gallery.html#skeleton) */
 const used=SECTIONS.filter(s=>PROJECTS.some(p=>p.section===s)),names=['All',...used];
-tabs.innerHTML=names.map(n=>`<button aria-pressed="false">${pen(n)}</button>`).join('');
+tabs.innerHTML=names.map((n,k)=>`<button aria-pressed="false">${k?pen(n):'<span class="pc">All</span><span class="ph">Gallery</span>'}</button>`).join('');
 function choose(n,by){
-  [...tabs.children].forEach((b,k)=>{const on=names[k]===n;b.setAttribute('aria-pressed',on);if(on&&by)b.scrollIntoView({inline:'nearest',block:'nearest'})});
+  [...tabs.children].forEach((b,k)=>{b.setAttribute('aria-pressed',names[k]===n)});
+  $('where').innerHTML=n==='All'?'Gallery':pen(n);$('burger').setAttribute('aria-label','Menu, '+$('where').textContent);
   PROJECTS.forEach(p=>$(p.id).hidden=n!=='All'&&p.section!==n);
-  if(by){history.replaceState(history.state,'',location.pathname+location.search+(n==='All'?'':'#'+n.toLowerCase()));scrollTo({top:0,behavior:'instant'});
+  if(by){steps.replaceState(steps.state,'',HERE+(n==='All'?'':'#'+n.toLowerCase()));scrollTo({top:0,behavior:'instant'});
     if(!calm)rooms.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease'})}}
 [...tabs.children].forEach((b,k)=>b.onclick=()=>choose(names[k],true));
 const setBar=()=>bar.classList.toggle('on',scrollY>8);addEventListener('scroll',setBar,{passive:true});
 
+/* the menu of the phones */
+{const b=$('burger'),m=$('menu'),v=$('veil'),set=o=>{b.setAttribute('aria-expanded',o);m.classList.toggle('open',o);v.classList.toggle('open',o)};
+  b.onclick=()=>set(b.getAttribute('aria-expanded')!=='true');v.onclick=()=>set(false);m.addEventListener('click',e=>{if(e.target.closest('a,button'))set(false)});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){set(false);b.focus()}})}
+
 /* the way back: to the same place on the home page, if that is where they came from */
+const plain=e=>!(e.metaKey||e.ctrlKey||e.shiftKey||e.button);
+if(under)document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{if(!plain(e))return;e.preventDefault();under.leave(a.dataset.go)});
 const from=(()=>{try{const u=new URL(document.referrer);return u.origin===location.origin&&/\/(index\.html)?$/.test(u.pathname)}catch(e){return false}})()&&history.length>1;
-if(from){$('back').textContent='← Back';$('back').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();history.back()}}
+if(under||from){$('back').textContent='← Back';$('back').onclick=e=>{if(!plain(e))return;e.preventDefault();steps.back()}}
 
 /* one work, close up. The phone's back button closes it */
 const modal=$('modal'),track=$('m-track'),thumbs=$('m-thumbs'),prevB=$('m-prev'),nextB=$('m-next'),behind=[bar,rooms,document.querySelector('footer')];
@@ -287,7 +320,7 @@ function setCur(k){cur=k;prevB.disabled=k===0;nextB.disabled=k===count-1;
   [...track.children].forEach((sl,i)=>{const v=sl.querySelector('video');if(v){if(i===k&&!calm)v.play().catch(()=>{});else v.pause()}});}
 function openModal(i,at,by){
   const p=PROJECTS[i],n=(i+1)%PROJECTS.length,q=PROJECTS[n];
-  if(by){lastFocus=by;history.pushState({p:p.id},'','#'+p.id)}else if(isOpen())history.replaceState({p:p.id},'','#'+p.id);
+  const step=[{...steps.state,p:p.id},'',HERE+'#'+p.id];if(by){lastFocus=by;steps.pushState(...step)}else if(isOpen())steps.replaceState(...step);
   const items=[];
   if(p.video)items.push({v:1,src:p.video,thumb:p.cover});
   p.images.forEach(s=>items.push({src:s,thumb:s}));
@@ -309,15 +342,18 @@ function openModal(i,at,by){
 }
 function shut(){if(!isOpen())return;modal.classList.remove('open');if(io)io.disconnect();track.innerHTML='';document.body.style.overflow='';behind.forEach(x=>x.inert=false);
   if(lastFocus)lastFocus.focus({preventScroll:true})}
-const closeModal=()=>history.back();
-addEventListener('popstate',e=>{const i=e.state&&e.state.p?PROJECTS.findIndex(p=>p.id===e.state.p):-1;if(i>=0)openModal(i,0);else shut()});
+const closeModal=()=>steps.back();
+const turn=st=>{const i=st&&st.p?PROJECTS.findIndex(p=>p.id===st.p):-1;if(i>=0)openModal(i,0);else shut()};
+if(under)window.__turn=turn;
+// reloaded while it lay over the home page, the step before this one is the home page: it has to be fetched again
+else addEventListener('popstate',e=>{if(/gallery/.test(location.pathname))return turn(e.state);history.replaceState(null,'','gallery.html');location.replace('./#work')});
 prevB.onclick=()=>go(cur-1);nextB.onclick=()=>go(cur+1);
 $('m-close').onclick=closeModal;
 document.addEventListener('keydown',e=>{if(!isOpen()||e.target.tagName==='VIDEO')return;
   if(e.key==='Escape')closeModal();else if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
 
 /* where to start: at the work or the section in the address; whoever reloads starts again from the top; whoever comes back finds the place they left */
-{const pn=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],old=performance.navigation?performance.navigation.type:0,how=old===1?'reload':old===2?'back_forward':pn?pn.type:'navigate';
+{const pn=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],old=performance.navigation?performance.navigation.type:0,how=under?'navigate':old===1?'reload':old===2?'back_forward':pn?pn.type:'navigate';
   const tag=location.hash.slice(1).toLowerCase(),sec=used.find(s=>s.toLowerCase()===tag),work=PROJECTS.findIndex(p=>p.id===tag);
   if(how==='reload'){const was=history.state&&history.state.p;try{history.scrollRestoration='manual'}catch(e){}
     choose('All');scrollTo(0,0);addEventListener('load',()=>setTimeout(()=>{scrollTo(0,0);const auto=()=>{try{history.scrollRestoration='auto'}catch(e){}};
@@ -327,9 +363,13 @@ document.addEventListener('keydown',e=>{if(!isOpen()||e.target.tagName==='VIDEO'
   else{choose(sec||'All');
     if(work>0&&how!=='back_forward'){const go=()=>{if(scrollY===y||!y){$(tag).scrollIntoView({block:'start',behavior:'instant'});y=scrollY}};let y=0;go();document.fonts&&document.fonts.ready.then(go)}}
   setBar()}
-addEventListener('hashchange',()=>{if(isOpen()||(history.state&&history.state.p))return;const t=location.hash.slice(1).toLowerCase(),s=used.find(s=>s.toLowerCase()===t);if(s)choose(s);else if(PROJECTS.some(p=>p.id===t)){choose('All');$(t).scrollIntoView({behavior:'instant'})}});
+if(!under)addEventListener('hashchange',()=>{if(isOpen()||(history.state&&history.state.p))return;const t=location.hash.slice(1).toLowerCase(),s=used.find(s=>s.toLowerCase()===t);if(s)choose(s);else if(PROJECTS.some(p=>p.id===t)){choose('All');$(t).scrollIntoView({behavior:'instant'})}});
+
+// on touch screens the height is taken once: the bars of the browser come and go, the pictures stay as they are
+if(matchMedia('(pointer:coarse)').matches){let w=0;const take=()=>{if(innerWidth===w)return;w=innerWidth;document.documentElement.style.setProperty('--s',(innerHeight/100).toFixed(3)+'px')};take();addEventListener('resize',take)}
 
 /* analytics (GoatCounter) */
+if(under)window.goatcounter={allow_frame:true};
 if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
 </script>
 <script>

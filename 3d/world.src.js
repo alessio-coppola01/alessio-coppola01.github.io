@@ -227,7 +227,7 @@ let gone = false;
 const failed = () => { gone = true; document.documentElement.classList.remove('hold'); document.documentElement.classList.add('no-world'); canvas.replaceWith(canvas.cloneNode(false)); dispatchEvent(new Event('world-ready')); };
 // The phone can take the graphics memory away while another app is in front, and not give it back: after two seconds of looking at nothing the still pictures take over
 const watchOver = (cv, out) => { let id = 0;
-  cv.addEventListener('webglcontextlost', () => { let n = 0; clearInterval(id); id = setInterval(() => { if (document.hidden) n = 0; else if (++n > 4) { clearInterval(id); out(); } }, 400); });
+  cv.addEventListener('webglcontextlost', () => { let n = 0; clearInterval(id); id = setInterval(() => { if (document.hidden || document.documentElement.classList.contains('away')) n = 0; else if (++n > 4) { clearInterval(id); out(); } }, 400); });
   cv.addEventListener('webglcontextrestored', () => clearInterval(id)); };
 const still = (cv) => { if (!cv.isConnected) return; const c = cv.cloneNode(false); c.classList.remove('ready'); c.classList.add('fb'); c.removeAttribute('style'); cv.replaceWith(c); };
 watchOver(canvas, () => { if (!gone) (window.__stay || ((f) => f()))(() => { failed(); document.querySelectorAll('canvas.prop').forEach(still); }); });
@@ -447,7 +447,7 @@ document.addEventListener('visibilitychange', () => { visible = !document.hidden
 function frame(now) {
   if (gone) return;
   requestAnimationFrame(frame);
-  if (!visible) return;
+  if (!visible || html.classList.contains('away')) { last = now; return; }      // away: the gallery is open over the page
   const took = (now - last) / 1000, dt = Math.min(.05, took); if (!reduce) braking(now, took); last = now;
   const low = sy + vh, hid = sy > workTop + 260 && low < cTop - .9 * vh;                       // behind the dark sections there is next to nothing to save
   pulse(took, low > bTop && sy < bEnd ? 2 : hid ? 0 : sy < workTop + 260 ? 1 : low < cTop + pause + pTop ? 3 : 4);
@@ -666,7 +666,7 @@ function mountProp(cv) {
   (function loop(now) {
     requestAnimationFrame(loop);
     const real = Math.min(.25, (now - lt) / 1000), dt = Math.min(.05, real); lt = now;
-    if (!on || !ready || document.hidden) return;
+    if (!on || !ready || document.hidden || html.classList.contains('away')) return;
     if (!reduce) tt += dt;
     const rc = cv.getBoundingClientRect();
     const sp = MathUtils.clamp(1 - (rc.top + rc.height / 2) / vh, 0, 1);   // vh: steady height, not the one bars change   // 0 entering → 1 leaving
