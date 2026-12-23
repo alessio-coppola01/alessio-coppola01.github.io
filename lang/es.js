@@ -16,7 +16,7 @@ __words('es',{
 "Human skeleton, anatomy study":"Esqueleto humano, estudio de anatomía",
 "Muscle and skin simulation":"Simulación de músculos y piel",
 "Stylized wooden barrel, asset":"Barril de madera estilizado, asset",
-"Eldrak, the Silent One, character":"Eldrak, el Silencioso, personaje",
+"Eldrak, the Silent One, creature":"Eldrak, el Silencioso, criatura",
 "Portrait of Alessio Coppola":"Retrato de Alessio Coppola",
 "that's me":"soy yo",
 "Hi, I'm Alessio.":"Hola, soy Alessio.",
@@ -89,7 +89,7 @@ __words('es',{
 "barrel.1":"Un objeto estilizado y listo para juegos: tablones de madera esculpidos a mano con los bordes gastados, aros de hierro forjado y un pequeño grifo de metal.",
 "barrel.2":"Las texturas están hechas en Substance Painter, con un acabado PBR pictórico pensado para una taberna o una mazmorra de fantasía.",
 "eldrak.title":"Eldrak, el Silencioso",
-"eldrak.kind":"Personaje · 2025",
+"eldrak.kind":"Criatura · 2025",
 "eldrak.1":"El más joven de los Urdhal, los guardianes de grandes orejas de Elarion, una civilización oculta que mantenía el equilibrio entre la naturaleza y la magia.",
 "eldrak.2":"Cuando el Imperio de los Hombres destruyó a su pueblo, el antiguo bosque lo acogió y le confió una última misión: preservar lo que queda. No habla. No duerme. Protege."
 });
