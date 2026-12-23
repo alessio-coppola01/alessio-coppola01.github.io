@@ -121,6 +121,8 @@ h1.far .zap{display:none}   /* out of sight, at rest */
 .role{font-size:clamp(38px,3.4vw,52px);line-height:1;margin-top:clamp(30px,calc(var(--v)*5),52px)}
 .hero .btn{margin:clamp(14px,calc(var(--v)*2.6),26px) 0 0 -16px}
 .btn,.role{white-space:nowrap}
+.field{font-size:clamp(11px,min(4vw,15px + .2vw),18px);line-height:1.4;white-space:nowrap;opacity:var(--soft);margin-top:10px}
+@media (max-height:500px){.field{display:none}}   /* phone on its side: no room under the role */
 .hero .btn{transition:opacity .45s .15s,transform .45s .15s}   /* the invitation is for who is at the top: with the first scroll it goes, and comes back up there */
 .hero.gone .btn:not(:focus-visible){opacity:0;transform:translateY(60px);pointer-events:none;transition:opacity .2s,transform .3s ease-out}
 .btn{position:relative;display:inline-flex;align-items:center;min-height:52px;padding:0 16px;font-size:calc(28px*var(--n,1));line-height:1}
@@ -478,6 +480,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
       <div>
         <h1>Alessio Coppola</h1>
         <div class="role">3D Generalist</div>
+        <div class="field">Characters · Creatures · Props · Simulation</div>
       </div>
       <a class="btn" href="#work" data-t>Start the journey</a>
     </div>
@@ -503,8 +506,10 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
       <div class="pf"><img src="alessio.webp" alt="Portrait of Alessio Coppola" data-t-alt width="600" height="900" loading="lazy"><span class="jot" aria-hidden="true" data-t>that's me</span></div>
       <div>
         <h2 data-t>Hi, I'm Alessio.</h2>
-        <p class="bio" data-t="bio.1">I like giving shape to what I imagine: a character, a creature, an object. Seeing an idea become something real, in a film, in a game or in someone's hands, is the part I love most. I'm a curious person who never stops learning.</p>
-        <p class="bio" data-t="bio.2">With 3D I create characters, creatures and objects, taking care of every step from sculpting to texturing and the final render. I enjoy working on different kinds of projects: creatures for film, assets for games, sculptures, logos. I'm also working with Unreal Engine 5 and starting to explore environments, to tell stories through entire worlds. I like knowing a bit of everything: how a model is built, how it moves and how it comes to life.</p>
+        <p class="bio" data-t="bio.1">I'm a 3D Generalist, and curiosity is what made me one. When I sculpt a creature, sooner or later I want to understand how it would move, how its muscles are built and what world it would live in.</p>
+        <p class="bio" data-t="bio.2">That's why I follow my projects from start to finish: sculpting, modeling, retopology, texturing, rigging, lighting and rendering. I create characters, creatures and objects designed for film and games, and I enjoy moving between stylized and realistic work.</p>
+        <p class="bio" data-t="bio.3">What fascinates me most is what happens beneath the surface. To study anatomy I sculpted a human skeleton bone by bone, and today I'm experimenting with muscle and skin simulations.</p>
+        <p class="bio" data-t="bio.4">What I love about 3D is being able to give shape to what I imagine, and learning something every time that I don't yet know how to do.</p>
       </div>
     </div>
   </section>
@@ -562,7 +567,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 // data-t marks what is written, data-t-label what is read aloud, data-t-alt the pictures, data-t-title the small labels of the mouse.
 // The choice lives in the address (?lang=de): nothing is stored on the device
 var WORDS={en:{}},ASKED=(/[?&]lang=(it|de|fr|es)\b/.exec(location.search)||[])[1];function __words(l,w){WORDS[l]=w}
-if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=5"><\/script>');
+if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=6"><\/script>');
 </script>
 <script>
 (function(){
@@ -570,7 +575,7 @@ if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=5"><\/script>');
   function say(k){return WORDS[H.lang]&&WORDS[H.lang][k]||k}
   window.__say=say;
   window.__pair=function(el,k){el.dataset.t='';el.en=el.en||{};el.en.t=k;el.textContent=say(k)};   // a text that the page changes by itself
-  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=5';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
+  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=6';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
   // an address of this site in the language of the moment
   function to(h){var m=/^([^?#]*)[^#]*(#.*)?$/.exec(h),l=H.lang;return /privacy/.test(m[1])?m[1]+(l==='en'?'':'#'+l):m[1]+(l==='en'?'':'?lang='+l)+(m[2]||'')}
   function put(l,first){H.lang=l;
