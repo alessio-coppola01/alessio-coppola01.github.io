@@ -242,6 +242,7 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
 @media (min-width:861px) and (max-width:1080px){#contact .in{max-width:58%}}
 @media (max-width:860px) and (orientation:portrait){
   /* phones: name and role together, then the island, then the button, all on one axis */
+  .hero{min-height:390px}
   .hero .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding-top:calc(var(--v)*1.5);padding-bottom:clamp(30px,calc(var(--v)*7.4),64px)}
   .hero .btn{margin:0}
   h1{font-size:clamp(78px,min(30vw,calc(var(--v)*18.5)),190px);margin:0 auto}
@@ -356,20 +357,20 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   function back(p){if(!p)return;var h0=hand;function go(){if(hand!==h0)return;var N=tops();scrollTo({top:N[p.k]+p.f*(N[p.k+1]-N[p.k])-innerHeight*.4,behavior:'instant'})}requestAnimationFrame(go);setTimeout(go,420)}
   window.__stay=function(f){T=tops();Y=scrollY;var p=place(innerHeight);f();back(p)};
   if(!matchMedia('(pointer:coarse)').matches)return;
-  var R=document.documentElement,w,h,L,low,below,app=/^Apple/.test(navigator.vendor)&&!/Safari\//.test(navigator.userAgent);
+  var R=document.documentElement,w,h,L,low,below,turned,app=/^Apple/.test(navigator.vendor)&&!/Safari\//.test(navigator.userAgent);
   function more(px){window.__below=below=px;R.style.setProperty('--below',px+'px')}
   function take(){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;width:0';R.appendChild(d);
     ['v','s','l'].forEach(function(k){R.style.removeProperty('--'+k);d.style.height='calc(var(--'+k+')*100)';d['_'+k]=L=d.getBoundingClientRect().height});
-    ['v','s','l'].forEach(function(k){R.style.setProperty('--'+k,(d['_'+k]/100).toFixed(4)+'px')});R.removeChild(d);w=innerWidth;h=innerHeight;low=d._s;more(app?64:0)}
+    d._s=Math.min(d._s,innerHeight);['v','s','l'].forEach(function(k){R.style.setProperty('--'+k,(d['_'+k]/100).toFixed(4)+'px')});R.removeChild(d);w=innerWidth;h=innerHeight;window.__low=low=d._s;more(Math.max(app?64:0,Math.ceil(h-L)))}
   take();
   addEventListener('scroll',function(){if(Math.abs(innerWidth-w)<60){Y=scrollY;h=innerHeight}},{passive:true});addEventListener('touchstart',function(){hand++},{passive:true});
   addEventListener('DOMContentLoaded',function(){if(window.ResizeObserver)new ResizeObserver(function(){T=tops()}).observe(document.body)});
-  var late;function turn(){var L0=R.classList.contains('loading');if(Math.abs(innerWidth-w)>59&&!L0)back(place(h));if(innerWidth!==w||innerHeight<low-120||innerHeight>L+120||L0)take();else if(innerHeight>L+below)more(Math.ceil(innerHeight-L))}
-  addEventListener('resize',function(){turn();clearTimeout(late);late=setTimeout(turn,300)});   // looked at again: while it turns the phone gives widths that do not last
+  var late;function turn(e){if(innerWidth!==w)turned=1;else if(turned&&!e){turned=0;take()}var L0=R.classList.contains('loading');if(Math.abs(innerWidth-w)>59&&!L0)back(place(h));if(innerWidth!==w||innerHeight<low-120||innerHeight>L+120||L0)take();else if(innerHeight>L+below)more(Math.ceil(innerHeight-L))}
+  addEventListener('resize',function(e){turn(e);clearTimeout(late);late=setTimeout(function(){turn()},300)});   // looked at again: while it turns the phone gives widths that do not last
 })();
 </script>
 <link rel="preload" href="img/loader/tablet-off.webp" as="image" fetchpriority="high">
-<link rel="modulepreload" href="3d/world.min.js?v=42">
+<link rel="modulepreload" href="3d/world.min.js?v=43">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -624,8 +625,11 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
       el.appendChild(ws)})};
   els.forEach(function(el){__letters(el,el.textContent)});
   function charge(){if(!document.hidden&&!h1.classList.contains('far')){h1.classList.add('run');setTimeout(function(){h1.classList.remove('run')},2300)}}
+  function fit(){var g=document.createRange(),k=1;h1.style.fontSize='';g.selectNodeContents(h1);var b=parseFloat(getComputedStyle(h1).fontSize);
+    for(var n=0;n<5;n++){var r=g.getBoundingClientRect(),x=(innerWidth-2*Math.min(14,innerWidth*.03))/r.width;if(!r.width||x>=1)return;k*=x*.99;h1.style.fontSize=(b*k).toFixed(2)+'px'}}
   function go(el){el.classList.add('go');if(el===h1){setTimeout(charge,100);setInterval(charge,8000)}}
-  var h1=document.querySelector('h1');new IntersectionObserver(function(e){h1.classList.toggle('far',!e[e.length-1].isIntersecting)}).observe(h1);
+  var h1=document.querySelector('h1'),fw=innerWidth;fit();document.fonts&&document.fonts.ready.then(fit);addEventListener('resize',function(){if(innerWidth!==fw){fw=innerWidth;fit()}});
+  new IntersectionObserver(function(e){h1.classList.toggle('far',!e[e.length-1].isIntersecting)}).observe(h1);
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go(e.target);io.unobserve(e.target)}})},{threshold:.6});
   // the goodbye is written when the island has moved back to make room for it, one line after the other
   addEventListener('goodbye',function(){[].forEach.call(document.querySelectorAll('.bye p'),go)},{once:true});
@@ -700,7 +704,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   document.fonts&&document.fonts.load?Promise.all([document.fonts.load('25px "Hand Pen"'),document.fonts.load('16px "DM Sans"')]).then(start,start):start();
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=42" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=43" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

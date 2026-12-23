@@ -429,7 +429,7 @@ document.addEventListener('keydown',e=>{if(!isOpen()||e.target.tagName==='VIDEO'
 if(!under)addEventListener('hashchange',()=>{if(isOpen()||(history.state&&history.state.p))return;const t=location.hash.slice(1).toLowerCase(),s=used.find(s=>s.toLowerCase()===t);if(s)choose(s);else if(PROJECTS.some(p=>p.id===t)){choose('All');$(t).scrollIntoView({behavior:'instant'})}});
 
 // on touch screens the height is taken once: the bars of the browser come and go, the pictures stay as they are
-if(matchMedia('(pointer:coarse)').matches){let w=0;const take=()=>{if(innerWidth===w)return;w=innerWidth;document.documentElement.style.setProperty('--s',(innerHeight/100).toFixed(3)+'px')};take();addEventListener('resize',take)}
+if(matchMedia('(pointer:coarse)').matches){let w=0;const take=()=>{if(innerWidth===w)return;w=innerWidth;const d=document.createElement('i'),r=document.documentElement;r.style.removeProperty('--s');d.style.cssText='position:fixed;visibility:hidden;height:calc(var(--s)*100)';r.appendChild(d);const s=Math.min(d.getBoundingClientRect().height||1e9,innerHeight);d.remove();r.style.setProperty('--s',(s/100).toFixed(3)+'px')};take();addEventListener('resize',take)}
 
 /* analytics (GoatCounter) */
 if(under)window.goatcounter={allow_frame:true};

@@ -364,16 +364,16 @@ function layGuides() {
       if (j) n += Math.hypot(p[0] - D[j - 1][0], p[1] - D[j - 1][1]); p.push(n); D.push(p); }
     const time = Math.max(R(5, 6.5), Math.min(13, n / (mid ? R(36, 78) : R(55, 115)))), a1 = R(0, 6), a2 = R(0, 6), a3 = R(0, 6), q1 = R(1.1, 2), q2 = R(2.6, 4), bl = R(1.2, 4.2), sway = R(6, 13), size = big * R(.62, 1.18), start = R(0, 1);
     const way = new Float32Array(2 * 129); for (let j = 0, m = 1; j <= 128; j++) { const l = n * j / 128; while (m < 160 && D[m][2] < l) m++; const p = D[m - 1], q = D[m], f = cap((l - p[2]) / (q[2] - p[2] || 1), 0, 1); way[j * 2] = p[0] + (q[0] - p[0]) * f; way[j * 2 + 1] = p[1] + (q[1] - p[1]) * f; }   // points at equal steps
-    guides[i] = { v: gOff ? 1 : 0, from: 0, q: 1, dx: 0, dy: 0, x: 0, y: 0, ...guides[i], way, time, a1, a2, a3, q1, q2, bl, sway, start, h: i * 5 % GUIDES / GUIDES, r: (i * 31 % GUIDES / GUIDES - .5) * 120 };
+    guides[i] = { v: gOff ? 1 : 0, from: 0, q: 1, to: P[5][0], end: 60, x: 0, y: 0, ...guides[i], way, time, a1, a2, a3, q1, q2, bl, sway, start, h: i * 5 % GUIDES / GUIDES, r: (i * 31 % GUIDES / GUIDES - .5) * 120, deep: 40 + (i * 9 % GUIDES) / GUIDES * 220 };
     const c = [[1, .84, .47], [.67, 1, .47], [.59, .96, .82], [.94, 1, .67], [.78, 1, .55]][i % 5]; gGeo.attributes.col.setXYZ(i, ...c); gGeo.attributes.size.setX(i, 2 * (8.5 + i * 7 % 5) * size);
   }
   gGeo.attributes.col.needsUpdate = gGeo.attributes.size.needsUpdate = true;
 }
 function stepGuides(dt) {
   const off = !reduce && sy > (gOff ? 40 : 12), turn = off !== gOff, p = gGeo.attributes.position, lit = gGeo.attributes.lit; let any = !off;
-  if (turn) { gOff = off; dived = false; for (const g of guides) { if (off && g.v < .01) { g.dx = (gX - g.x) * .3 + g.r; g.dy = view + 110 - g.y; } g.from = g.v; g.q = off ? 0 : -g.h * .44; } }      // from where each is
+  if (turn) { gOff = off; dived = false; for (const g of guides) { if (off && g.v < .01) { g.to = g.x * .7 + gX * .3 + g.r; g.end = Math.max(g.deep, g.y + 230 - F); } g.from = g.v; g.q = off ? 0 : -g.h * .44; } }      // from where each is
   const free = window.__free, all = reduce ? Math.max(0, 1 - sy / 90) : MathUtils.smoothstep(gAge, 1.1, 2.7);
-  for (let i = 0; i < 5; i++) { const w = free && free[i], j = GUIDES + i; lit.setX(j, w ? w.o : 0); if (w) { p.setXYZ(j, w.x / W * 2 - 1, 1 - w.y / F * 2, 0); if (gGeo.attributes.size.getX(j) !== w.d) { gGeo.attributes.size.setX(j, w.d); gGeo.attributes.col.setXYZ(j, ...w.c); gGeo.attributes.size.needsUpdate = gGeo.attributes.col.needsUpdate = true; } } }
+  for (let i = 0; i < 5; i++) { const w = free && free[i], j = GUIDES + i; lit.setX(j, w ? w.o : 0); if (w) { p.setXYZ(j, w.x / W * 2 - 1, 1 - w.y / F * 2, 0); if (gGeo.attributes.size.getX(j) !== Math.fround(w.d)) { gGeo.attributes.size.setX(j, w.d); gGeo.attributes.col.setXYZ(j, ...w.c); gGeo.attributes.size.needsUpdate = gGeo.attributes.col.needsUpdate = true; } } }
   p.needsUpdate = lit.needsUpdate = true;
   if (window.__revealed) gAge += dt; if (!off && !reduce) gT += dt;
   if (off && dived) { gPts.visible = !!free; return; }
@@ -383,7 +383,8 @@ function stepGuides(dt) {
     g.x = mix(g.way[m], g.way[m + 2], f) + Math.sin(e * g.q1 + g.a1) * g.sway + Math.sin(e * g.q2 + g.a2) * g.sway * .45;
     g.y = mix(g.way[m + 1], g.way[m + 3], f) + Math.cos(e * g.q1 * .8 + g.a3) * g.sway * .9 + Math.sin(e * g.q2 * .9 + g.a1) * g.sway * .4;
     const o = Math.min(1, u / .1) * MathUtils.clamp((gB + 44 - g.y) / 34, 0, 1) * (.3 + .7 * Math.pow(.5 + .5 * Math.sin(e * g.bl + g.a2), 1.4));
-    p.setXYZ(i, (g.x + g.v * g.dx) / W * 2 - 1, 1 - (g.y + g.v * g.dy) / F * 2, 0); lit.setX(i, (reduce ? Math.max(.5, o) : o) * all);
+    p.setXYZ(i, mix(g.x, g.to, g.v) / W * 2 - 1, 1 - mix(g.y, F + g.end, g.v) / F * 2, 0);      // down below the whole canvas: the bars of the browser leave while they dive, and the screen gets taller
+    lit.setX(i, (reduce ? Math.max(.5, o) : o) * all);
   });
   dived = !any; if (dived) for (let i = 0; i < GUIDES; i++) lit.setX(i, 0); gPts.visible = any || !!free;
 }
@@ -426,14 +427,14 @@ function pulse(took, where) {
   trial = { was: step, mid }; go(to); calm = proof ? .08 : .25;
 }
 
-let W = 0, H = 0, F = 0, vh = innerHeight;          // H: the height the picture is framed for; F: all of the canvas, which can go on a little below it (see the top of the page)
+let W = 0, H = 0, F = 0, vh = window.__low || innerHeight;          // H: the height the picture is framed for; F: all of the canvas, which can go on a little below it (see the top of the page)
 // size to the canvas itself (100lvh): on phones the address bar hiding fires resize events
 // but the canvas keeps its size, so nothing jumps or stretches while scrolling
 let rests4 = 0, fresh = false;                                    // frames skipped while the island is hidden: see the end of frame()
 function resize() {
+  vh = window.__low || innerHeight;                // one screen, for the pace of the scroll: on phones the height the page is laid out with, which the bars of a browser never change
   const w = canvas.clientWidth || innerWidth, f = canvas.clientHeight || innerHeight, h = f - (window.__below || 0);
   if (w === W && h === H && f === F) return;
-  if (w !== W) vh = innerHeight;                   // scroll pacing changes only on rotation/real resizes
   W = w; H = h; F = f; dots();
   camera.aspect = W / H; camera.fov = W < H ? 58 : 40; camera.updateProjectionMatrix();
 }
@@ -442,7 +443,7 @@ function dots() {
   renderer.setPixelRatio(pr); renderer.setSize(W, F, false); rests4 = 3; fresh = true;
   glowMat.uniforms.uPix.value = flyMat.uniforms.uPix.value = pr * H / 900; gMat.uniforms.uPix.value = pr;
 }
-resize(); addEventListener('resize', resize);
+resize(); addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);      // also when the page itself changes the height
 
 let sy = scrollY, mx = 0, my = 0, cmx = 0, cmy = 0, cs = scrollY;
 addEventListener('scroll', () => { sy = scrollY; }, { passive: true });
