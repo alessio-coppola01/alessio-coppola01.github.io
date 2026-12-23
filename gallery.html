@@ -251,7 +251,7 @@ footer a+a{margin-left:18px}
 // data-t marks what is written, data-t-label what is read aloud, data-t-alt the pictures, data-t-title the small labels of the mouse.
 // The choice lives in the address (?lang=de): nothing is stored on the device
 var WORDS={en:{}},ASKED=(/[?&]lang=(it|de|fr|es)\b/.exec(location.search)||[])[1];function __words(l,w){WORDS[l]=w}
-if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=3"><\/script>');
+if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=4"><\/script>');
 </script>
 <script>
 /* ====== EDIT HERE: your projects ====== */
@@ -309,7 +309,7 @@ const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion
 const under=(()=>{try{return parent!==window&&parent.__gallery||null}catch(e){return null}})(),steps=under?parent.history:history,HERE=()=>(under?'gallery.html':location.pathname)+(L==='en'?'':'?lang='+L);
 let L=ASKED&&WORDS[ASKED]?ASKED:'en';
 const T=k=>WORDS[L][k]||k,of=(p,k)=>WORDS[L][p.id+'.'+k]||p[k],about=p=>p.desc.map((d,i)=>WORDS[L][p.id+'.'+(i+1)]||d),NAMES={en:'English',it:'Italiano',de:'Deutsch',fr:'Français',es:'Español'};
-const need=(l,ok)=>{if(WORDS[l])return ok&&ok();const s=document.createElement('script');s.src='lang/'+l+'.js?v=3';s.onload=()=>WORDS[l]&&ok&&ok();document.head.append(s)};
+const need=(l,ok)=>{if(WORDS[l])return ok&&ok();const s=document.createElement('script');s.src='lang/'+l+'.js?v=4';s.onload=()=>WORDS[l]&&ok&&ok();document.head.append(s)};
 
 const pen=t=>t.replace(/&/g,'&amp;').replace(/C/g,'<span class="C">C</span>');   // for everything written by hand
 function speak(l){L=l;document.documentElement.lang=l;document.title=T('Gallery')+' — Alessio Coppola';

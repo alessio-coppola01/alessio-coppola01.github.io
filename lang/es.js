@@ -9,7 +9,7 @@ __words('es',{
 "Gallery":"Galería",
 "About":"Sobre mí",
 "Contact":"Contacto",
-"Explore works":"Ver mis trabajos",
+"Start the journey":"Empieza el viaje",
 "Selected Work":"Mis trabajos",
 "Enter the gallery":"Entrar en la galería",
 "Vor'Kthaal, creature":"Vor'Kthaal, criatura",
