@@ -1,7 +1,7 @@
-# Alessio Coppola — 3D Generalist
+# Alessio Coppola — 3D Artist
 
 Portfolio of characters, creatures, props and muscle simulations, set in a small 3D world built with three.js.
-I'm a 3D Generalist who likes giving shape to what I imagine: creatures for film, assets for games, sculptures, logos.
+I'm a 3D Artist who likes giving shape to what I imagine: creatures for film, assets for games, sculptures, logos.
 
 **🌐 Live site: [alessio-coppola01.github.io](https://alessio-coppola01.github.io)**
 

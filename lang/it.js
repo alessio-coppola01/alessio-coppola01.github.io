@@ -20,7 +20,7 @@ __words('it',{
 "Portrait of Alessio Coppola":"Ritratto di Alessio Coppola",
 "that's me":"questo sono io",
 "Hi, I'm Alessio.":"Ciao, sono Alessio.",
-"bio.1":"Sono un 3D Generalist, e lo sono diventato per curiosità. Quando scolpisco una creatura, prima o poi voglio capire come si muoverebbe, come sono fatti i suoi muscoli e in che mondo vivrebbe.",
+"bio.1":"Sono un 3D Artist, e a portarmi qui è stata la curiosità. Quando scolpisco una creatura, prima o poi voglio capire come si muoverebbe, come sono fatti i suoi muscoli e in che mondo vivrebbe.",
 "bio.2":"Per questo seguo i miei progetti dall'inizio alla fine: scultura, modellazione, retopology, texturing, rigging, luci e rendering. Creo personaggi, creature e oggetti pensati per il cinema e i videogiochi, e passo volentieri dallo stilizzato al realistico.",
 "bio.3":"Mi affascina soprattutto ciò che accade sotto la superficie. Per studiare l'anatomia ho scolpito uno scheletro umano osso per osso, e oggi sperimento con le simulazioni di muscoli e pelle.",
 "bio.4":"Del 3D amo la possibilità di dare forma a quello che immagino, e di imparare ogni volta qualcosa che ancora non so fare.",

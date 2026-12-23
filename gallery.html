@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gallery — Alessio Coppola, 3D Generalist</title>
-<meta name="description" content="All the works of Alessio Coppola, 3D Generalist: characters, creatures, assets and simulations, each with its views and video.">
+<title>Gallery — Alessio Coppola, 3D Artist</title>
+<meta name="description" content="All the works of Alessio Coppola, 3D Artist: characters, creatures, assets and simulations, each with its views and video.">
 <meta name="theme-color" content="#070e0c">
 <meta name="color-scheme" content="dark">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
@@ -14,10 +14,10 @@
 <meta name="author" content="Alessio Coppola">
 <meta property="og:site_name" content="Alessio Coppola Portfolio">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Gallery — Alessio Coppola, 3D Generalist">
+<meta property="og:title" content="Gallery — Alessio Coppola, 3D Artist">
 <meta property="og:description" content="Characters, creatures, assets and simulations, each with its views and video.">
 <meta property="og:url" content="https://alessio-coppola01.github.io/gallery.html">
-<meta property="og:image" content="https://alessio-coppola01.github.io/og-image.jpg?v=8">
+<meta property="og:image" content="https://alessio-coppola01.github.io/og-image.jpg?v=9">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://alessio-coppola01.github.io/gallery.html">
@@ -258,7 +258,7 @@ footer a+a{margin-left:18px}
 // data-t marks what is written, data-t-label what is read aloud, data-t-alt the pictures, data-t-title the small labels of the mouse.
 // The choice lives in the address (?lang=de): nothing is stored on the device
 var WORDS={en:{}},ASKED=(/[?&]lang=(it|de|fr|es)\b/.exec(location.search)||[])[1];function __words(l,w){WORDS[l]=w}
-if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=6"><\/script>');
+if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=7"><\/script>');
 </script>
 <script>
 /* ====== EDIT HERE: your projects ====== */
@@ -316,7 +316,7 @@ const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion
 const under=(()=>{try{return parent!==window&&parent.__gallery||null}catch(e){return null}})(),steps=under?parent.history:history,HERE=()=>(under?'gallery.html':location.pathname)+(L==='en'?'':'?lang='+L);
 let L=ASKED&&WORDS[ASKED]?ASKED:'en';
 const T=k=>WORDS[L][k]||k,of=(p,k)=>WORDS[L][p.id+'.'+k]||p[k],about=p=>p.desc.map((d,i)=>WORDS[L][p.id+'.'+(i+1)]||d),NAMES={en:'English',it:'Italiano',de:'Deutsch',fr:'Français',es:'Español'};
-const need=(l,ok)=>{if(WORDS[l])return ok&&ok();const s=document.createElement('script');s.src='lang/'+l+'.js?v=6';s.onload=()=>WORDS[l]&&ok&&ok();document.head.append(s)};
+const need=(l,ok)=>{if(WORDS[l])return ok&&ok();const s=document.createElement('script');s.src='lang/'+l+'.js?v=7';s.onload=()=>WORDS[l]&&ok&&ok();document.head.append(s)};
 
 const pen=t=>t.replace(/&/g,'&amp;').replace(/C/g,'<span class="C">C</span>');   // for everything written by hand
 function speak(l){L=l;document.documentElement.lang=l;document.title=T('Gallery')+' — Alessio Coppola';
