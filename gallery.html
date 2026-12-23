@@ -21,11 +21,11 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://alessio-coppola01.github.io/gallery.html">
-<link rel="preload" href="fonts/hand-pen.woff2?v=2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hand-pen.woff2?v=3" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'DM Sans';src:url('fonts/dm-sans.woff2') format('woff2');font-weight:100 1000;font-display:swap}
 /* hand-written titles: Hand Pen, subset of Nanum Pen Script (OFL) */
-@font-face{font-family:'Hand Pen';src:url('fonts/hand-pen.woff2?v=2') format('woff2');font-display:swap}
+@font-face{font-family:'Hand Pen';src:url('fonts/hand-pen.woff2?v=3') format('woff2');font-display:swap}
 /* the same palette and rules as the home page, forced dark modes included (see index.html) */
 :root{
   --s:1vh;
@@ -65,10 +65,20 @@ nav{position:relative;display:flex;align-items:center;justify-content:space-betw
 .tabs button[aria-pressed=true]{opacity:1;filter:var(--mint) var(--lit)}
 
 /* on phones the menu is the stone of the loading screen, stood on end: a rune for each entry, and the one you are at glows */
-.tongue{display:flex;gap:2px;margin:0 -7px 0 clamp(0px,1vw,14px);font:400 23px/44px var(--pen)}
-.tongue button{padding:0 7px;font:inherit;letter-spacing:inherit;line-height:44px;color:#fff;opacity:.62;transition:opacity .2s}
-.tongue [aria-pressed=true]{opacity:1}
-.tongue .ph{display:none}
+/* the language: a small flag, and the stone with the five languages, one for each rune */
+.flag{display:inline-block;flex:none;width:30px;height:20px;background:url(img/menu/flags.webp) 0 0/500% 100%}
+.flag:lang(it){background-position:25% 0}.flag:lang(de){background-position:50% 0}.flag:lang(fr){background-position:75% 0}.flag:lang(es){background-position:100% 0}
+.lang{display:flex;align-items:center;gap:7px;padding:0 8px;font:inherit;letter-spacing:inherit;line-height:44px;color:#fff}
+.lang .full{display:none}
+.tongues{--w:min(212px,calc((var(--s)*100 - 90px)*.6195));position:absolute;z-index:3;right:calc(var(--pad) - 10px);top:calc(100% - 14px);width:var(--w);height:calc(var(--w)*1.6142);filter:drop-shadow(0 16px 26px rgba(0,0,0,.6));visibility:hidden;opacity:0;transform:translateY(-12px);transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .2s}
+.tongues.ready{background:url(img/menu/stone.webp?v=2) 0 0/100% 100% no-repeat}
+.tongues.open{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+.tongues button{display:block;position:absolute;left:7%;top:calc(13.98% + var(--i)*14.083%);width:84%;height:calc(var(--w)*.2265);box-sizing:border-box;padding:0 0 0 calc(var(--w)*.225);font:400 calc(var(--w)*.122)/calc(var(--w)*.2265) var(--pen);letter-spacing:.3px;text-align:left;color:#f1ebda;text-shadow:0 -1px 1px rgba(0,0,0,.9),0 1px 0 rgba(255,250,225,.14);font-size:calc(var(--w)*.112)}
+.tongues button::before{content:"";position:absolute;left:calc(var(--w)*.0326);top:50%;width:calc(var(--w)*.1535);height:calc(var(--w)*.1535);margin-top:calc(var(--w)*-.0768);background:url(img/loader/runes-lit.webp) calc(var(--w)*-.1535*var(--r)) 0/calc(var(--w)*.9123) 100% no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent 98%);mask-image:radial-gradient(closest-side,#000 88%,transparent 98%);opacity:0;transition:opacity .5s}
+.tongues.open [aria-pressed=true]::before{opacity:1;transition-delay:.15s}
+.tongues button:active::before{opacity:1;transition:none}
+.tongues [aria-pressed=true],.tongues button:active{color:#b9f5cd;text-shadow:0 0 14px rgba(96,230,150,.55),0 -1px 1px rgba(0,0,0,.9)}
+.tongues .flag{position:absolute;right:calc(var(--w)*.045);top:50%;width:calc(var(--w)*.15);height:calc(var(--w)*.1);margin-top:calc(var(--w)*-.052)}
 .burger,.menu,.veil{display:none}
 .lines{width:28px;height:23px;flex:none;overflow:visible;fill:none;stroke:#fff;stroke-width:1.35;stroke-linecap:round}
 
@@ -141,25 +151,31 @@ footer a+a{margin-left:18px}
   .back{flex:none}
   .burger{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;position:relative;z-index:2}
   .burger path+path,.burger[aria-expanded=true] path{display:none}
-  .burger[aria-expanded=true] path+path{display:inline}
+  .burger[aria-expanded=true]:not(.turn) path:nth-child(2),.burger.turn path:nth-child(3){display:inline}
   .veil{display:block;position:fixed;inset:0;background:rgba(4,9,8,.66);touch-action:none;visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s}
   .menu{--w:min(272px,76vw,calc((var(--s)*100 - 74px)*0.6195));display:block;position:absolute;z-index:2;right:calc(var(--pad) - 10px);top:calc(100% - 6px);width:var(--w);height:calc(var(--w)*1.6142);margin:0;filter:drop-shadow(0 16px 26px rgba(0,0,0,.6));
     transform:translateY(-14px) scale(.97);transform-origin:92% 0;visibility:hidden;opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .25s}
   .stone .menu{background:url(img/menu/stone.webp?v=2) 0 0/100% 100% no-repeat}
   .menu.open,.veil.open{visibility:visible;opacity:1;transition-delay:0s}
   .menu.open{transform:none}
-  .menu a,.menu .tongue{position:absolute;left:7%;top:calc(13.98% + var(--i)*14.083%);width:84%;height:calc(var(--w)*.2265);box-sizing:border-box;padding:0 0 0 calc(var(--w)*.225);font:400 calc(var(--w)*.122)/calc(var(--w)*.2265) var(--pen);letter-spacing:.3px;color:#f1ebda;text-shadow:0 -1px 1px rgba(0,0,0,.9),0 1px 0 rgba(255,250,225,.14)}
-  .menu a::before,.menu .tongue::before{content:"";position:absolute;left:calc(var(--w)*.0326);top:50%;width:calc(var(--w)*.1535);height:calc(var(--w)*.1535);margin-top:calc(var(--w)*-.0768);background:url(img/loader/runes-lit.webp) calc(var(--w)*-.1535*var(--r)) 0/calc(var(--w)*.9123) 100% no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent 98%);mask-image:radial-gradient(closest-side,#000 88%,transparent 98%);opacity:0;transition:opacity .5s}
-  .menu.open a[aria-current]::before,.menu.open .tongue::before{opacity:1;transition-delay:.15s}
-  .menu a.lit::before,.menu a:active::before{opacity:1;transition:none}
-  .menu a[aria-current],.menu a.lit,.menu a:active,.menu .tongue [aria-pressed=true]{color:#b9f5cd;text-shadow:0 0 14px rgba(96,230,150,.55),0 -1px 1px rgba(0,0,0,.9)}
-  .menu .tongue{display:flex;gap:calc(var(--w)*.045);margin:0}
-  .tongue button{padding:0;font-size:calc(var(--w)*.1);line-height:calc(var(--w)*.2265);color:rgba(241,235,218,.72);opacity:1}
-  .tongue .ph{display:inline}
+  .menu a,.menu .lang{display:block;position:absolute;left:7%;top:calc(13.98% + var(--i)*14.083%);width:84%;height:calc(var(--w)*.2265);box-sizing:border-box;padding:0 0 0 calc(var(--w)*.225);font:400 calc(var(--w)*.122)/calc(var(--w)*.2265) var(--pen);letter-spacing:.3px;text-align:left;color:#f1ebda;text-shadow:0 -1px 1px rgba(0,0,0,.9),0 1px 0 rgba(255,250,225,.14)}
+  .menu a::before,.menu .lang::before{content:"";position:absolute;left:calc(var(--w)*.0326);top:50%;width:calc(var(--w)*.1535);height:calc(var(--w)*.1535);margin-top:calc(var(--w)*-.0768);background:url(img/loader/runes-lit.webp) calc(var(--w)*-.1535*var(--r)) 0/calc(var(--w)*.9123) 100% no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent 98%);mask-image:radial-gradient(closest-side,#000 88%,transparent 98%);opacity:0;transition:opacity .5s}
+  .menu.open a[aria-current]::before{opacity:1;transition-delay:.15s}
+  .menu a.lit::before,.menu a:active::before,.menu .lang:active::before,.menu.turned .lang::before{opacity:1;transition:none}
+  .menu a[aria-current],.menu a.lit,.menu a:active,.menu .lang:active{color:#b9f5cd;text-shadow:0 0 14px rgba(96,230,150,.55),0 -1px 1px rgba(0,0,0,.9)}
+  .menu .lang{font-size:calc(var(--w)*.112)}
+  .lang .full{display:inline}.lang .short{display:none}
+  .menu .lang .flag{position:absolute;right:calc(var(--w)*.045);top:50%;width:calc(var(--w)*.15);height:calc(var(--w)*.1);margin-top:calc(var(--w)*-.052)}
+  /* the stone turns round: on its back there are the languages */
+  .tongues{--w:min(272px,76vw,calc((var(--s)*100 - 74px)*0.6195));top:calc(100% - 6px);transform:perspective(900px) rotateY(90deg);transition:opacity .25s,transform 0s .25s,visibility 0s .25s}
+  .menu.open.round{transform-origin:50% 50%;transition:transform .26s .17s cubic-bezier(.2,.8,.3,1),visibility 0s .17s}
+  .menu.open.turned{visibility:hidden;transform:perspective(900px) rotateY(-90deg);transition:transform .17s ease-in,visibility 0s .17s}
+  .menu.open~.tongues{opacity:1;transition:transform .17s ease-in,visibility 0s .17s}
+  .menu.open~.tongues.open{visibility:visible;transform:none;transition:transform .26s .17s cubic-bezier(.2,.8,.3,1),visibility 0s .17s}
   /* the sections come down into the page */
   .tabs{gap:min(14px,3.2vw);margin:0 0 10px;padding:0;justify-content:space-between}
   .tabs button{font-size:min(22px,5.05vw)}
-  :lang(it) .tabs{gap:min(14px,2.6vw)}
+  html:not(:lang(en)) .tabs{gap:min(14px,2.3vw)}
   .m-inner{display:block}
   .m-gal{position:relative;height:auto}
   .m-stage{flex:none;aspect-ratio:var(--ar);max-height:calc(var(--s)*72);width:100%}
@@ -187,37 +203,38 @@ footer a+a{margin-left:18px}
 </head>
 <body>
 <header id="bar">
-  <nav class="wrap" aria-label="Gallery" data-it-label="Galleria">
+  <nav class="wrap" aria-label="Gallery" data-t-label>
     <a class="back" id="back" href="./#work">← Alessio <span class="C">C</span>oppola</a>
-    <div class="tabs" id="tabs" role="group" aria-label="Sections" data-it-label="Sezioni"></div>
-    <div class="tongue" id="tongue" role="group" aria-label="Language" data-it-label="Lingua" style="--i:4;--r:4.9429"><button lang="en" aria-pressed="true">En<span class="ph">glish</span></button><button lang="it" aria-pressed="false">It<span class="ph">aliano</span></button></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Sections" data-t-label></div>
+    <button class="lang" id="lang" aria-label="Language: English" aria-expanded="false" aria-controls="tongues" style="--i:4;--r:4.9429"><i class="flag"></i><span class="full">English</span><span class="short">En</span></button>
     <span class="veil" id="veil"></span>
-    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="lines" aria-hidden="true" viewBox="0 0 28 23"><path d="M0.9 3.6C2.4 3.5 7.1 3.0 10.1 3.1C13.0 3.2 16.1 4.0 18.6 4.1C21.2 4.2 24.3 3.6 25.5 3.5M1.5 4.0C3.0 4.0 7.2 3.5 10.1 3.5C12.9 3.4 16.1 4.0 18.6 3.9C21.2 3.8 24.4 3.1 25.5 2.9M1.2 3.6C2.7 3.5 7.2 3.1 10.1 3.2C13.0 3.3 16.1 4.1 18.6 4.2C21.2 4.4 24.3 4.0 25.4 4.0M2.4 11.5C3.8 11.4 7.7 10.9 10.4 10.9C13.0 11.0 15.8 11.7 18.3 11.8C20.7 11.9 23.8 11.5 24.9 11.4M2.6 12.1C3.9 12.0 7.8 11.5 10.4 11.4C13.0 11.4 15.8 11.7 18.3 11.5C20.7 11.4 23.8 10.8 25.0 10.6M3.3 11.5C4.5 11.4 7.9 10.7 10.4 10.8C12.9 10.9 15.8 11.8 18.3 11.9C20.7 12.0 24.1 11.4 25.2 11.3M0.8 19.2C2.3 19.1 6.9 18.4 9.9 18.6C12.9 18.7 16.2 19.9 18.8 20.0C21.5 20.2 24.9 19.6 26.1 19.5M1.1 19.0C2.6 19.0 7.0 18.9 9.9 18.9C12.9 19.0 16.2 19.3 18.8 19.2C21.5 19.1 24.5 18.5 25.6 18.3M1.3 19.5C2.8 19.3 7.0 18.8 9.9 18.8C12.8 18.8 16.2 19.5 18.8 19.5C21.5 19.5 24.6 18.9 25.8 18.7"/><path d="M3.3 1.0C10.6 8.2 17.3 16.0 24.2 21.2M3.7 2.2C11.0 9.2 18.7 15.7 23.5 21.9M4.2 1.6C11.0 8.0 17.5 16.0 23.8 21.7M23.5 1.6C16.4 8.3 9.3 16.2 3.4 21.8M23.6 1.7C17.2 8.2 10.3 15.1 3.7 21.0M23.3 1.7C17.2 7.8 9.5 15.6 4.2 21.0"/></svg></button>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="lines" aria-hidden="true" viewBox="0 0 28 23"><path d="M0.9 3.6C2.4 3.5 7.1 3.0 10.1 3.1C13.0 3.2 16.1 4.0 18.6 4.1C21.2 4.2 24.3 3.6 25.5 3.5M1.5 4.0C3.0 4.0 7.2 3.5 10.1 3.5C12.9 3.4 16.1 4.0 18.6 3.9C21.2 3.8 24.4 3.1 25.5 2.9M1.2 3.6C2.7 3.5 7.2 3.1 10.1 3.2C13.0 3.3 16.1 4.1 18.6 4.2C21.2 4.4 24.3 4.0 25.4 4.0M2.4 11.5C3.8 11.4 7.7 10.9 10.4 10.9C13.0 11.0 15.8 11.7 18.3 11.8C20.7 11.9 23.8 11.5 24.9 11.4M2.6 12.1C3.9 12.0 7.8 11.5 10.4 11.4C13.0 11.4 15.8 11.7 18.3 11.5C20.7 11.4 23.8 10.8 25.0 10.6M3.3 11.5C4.5 11.4 7.9 10.7 10.4 10.8C12.9 10.9 15.8 11.8 18.3 11.9C20.7 12.0 24.1 11.4 25.2 11.3M0.8 19.2C2.3 19.1 6.9 18.4 9.9 18.6C12.9 18.7 16.2 19.9 18.8 20.0C21.5 20.2 24.9 19.6 26.1 19.5M1.1 19.0C2.6 19.0 7.0 18.9 9.9 18.9C12.9 19.0 16.2 19.3 18.8 19.2C21.5 19.1 24.5 18.5 25.6 18.3M1.3 19.5C2.8 19.3 7.0 18.8 9.9 18.8C12.8 18.8 16.2 19.5 18.8 19.5C21.5 19.5 24.6 18.9 25.8 18.7"/><path d="M3.3 1.0C10.6 8.2 17.3 16.0 24.2 21.2M3.7 2.2C11.0 9.2 18.7 15.7 23.5 21.9M4.2 1.6C11.0 8.0 17.5 16.0 23.8 21.7M23.5 1.6C16.4 8.3 9.3 16.2 3.4 21.8M23.6 1.7C17.2 8.2 10.3 15.1 3.7 21.0M23.3 1.7C17.2 7.8 9.5 15.6 4.2 21.0"/><path d="M26.3 11.9C20.6 11.2 10.4 12.3 2.9 11.6M26.0 11.3C19.8 11.9 9.7 11.0 3.4 11.9M25.6 12.2C19.2 11.5 11.0 12.0 2.6 12.0M11.0 3.6C8.4 6.5 5.6 9.3 2.7 11.7M10.4 3.2C8.2 6.0 5.2 8.6 3.1 11.9M2.8 11.5C5.0 14.3 8.3 17.0 10.9 19.6M3.2 12.1C5.7 14.4 8.0 17.4 11.3 19.2"/></svg></button>
     <div class="menu" id="menu">
       <a style="--i:0;--r:0" href="./" data-go="top">Home</a>
-      <a style="--i:1;--r:1.2786" href="gallery.html" aria-current="page" id="all" data-it="Galleria">Gallery</a>
-      <a style="--i:2;--r:2.5072" href="./#about" data-go="about" data-it="Chi sono">About</a>
-      <a style="--i:3;--r:3.7143" href="./#contact" data-go="contact" data-it="Contatti">Contact</a>
+      <a style="--i:1;--r:1.2786" href="gallery.html" aria-current="page" id="all" data-t>Gallery</a>
+      <a style="--i:2;--r:2.5072" href="./#about" data-go="about" data-t>About</a>
+      <a style="--i:3;--r:3.7143" href="./#contact" data-go="contact" data-t>Contact</a>
     </div>
+    <div class="tongues" id="tongues" role="group" aria-label="Language" data-t-label><button lang="en" aria-pressed="true" style="--i:0;--r:0">English<i class="flag"></i></button><button lang="it" aria-pressed="false" style="--i:1;--r:1.2786">Italiano<i class="flag"></i></button><button lang="de" aria-pressed="false" style="--i:2;--r:2.5072">Deutsch<i class="flag"></i></button><button lang="fr" aria-pressed="false" style="--i:3;--r:3.7143">Français<i class="flag"></i></button><button lang="es" aria-pressed="false" style="--i:4;--r:4.9429">Español<i class="flag"></i></button></div>
   </nav>
 </header>
 
 <main class="wrap" id="rooms">
-  <h1 class="sr" data-it="Galleria: i lavori di Alessio Coppola">Gallery: the works of Alessio Coppola</h1>
+  <h1 class="sr" data-t>Gallery: the works of Alessio Coppola</h1>
 </main>
 
 <footer>
-  <div class="wrap"><span data-it="© 2026 Alessio Coppola. Tutti i lavori del portfolio sono miei.">© 2026 Alessio Coppola. All portfolio works are my own.</span><span><a href="./#contact" data-go="contact" data-it="Contatti">Contact</a><a href="privacy.html" target="_top" data-it="Privacy e crediti">Privacy and credits</a></span></div>
+  <div class="wrap"><span data-t>© 2026 Alessio Coppola. All portfolio works are my own.</span><span><a href="./#contact" data-go="contact" data-t>Contact</a><a href="privacy.html" target="_top" data-t>Privacy and credits</a></span></div>
 </footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
-  <button class="m-close" id="m-close" aria-label="Close" data-it-label="Chiudi">×</button>
+  <button class="m-close" id="m-close" aria-label="Close" data-t-label>×</button>
   <div class="m-inner">
     <div class="m-gal">
       <div class="m-stage" id="m-stage">
-        <button class="m-arrow prev" id="m-prev" aria-label="Previous" data-it-label="Precedente">‹</button>
-        <div class="m-track" id="m-track" tabindex="0" role="group" aria-label="Views of this work" data-it-label="Viste del lavoro"></div>
-        <button class="m-arrow next" id="m-next" aria-label="Next" data-it-label="Successiva">›</button>
+        <button class="m-arrow prev" id="m-prev" aria-label="Previous" data-t-label>‹</button>
+        <div class="m-track" id="m-track" tabindex="0" role="group" aria-label="Views of this work" data-t-label></div>
+        <button class="m-arrow next" id="m-next" aria-label="Next" data-t-label>›</button>
       </div>
       <div class="m-thumbs" id="m-thumbs"></div>
     </div>
@@ -225,20 +242,26 @@ footer a+a{margin-left:18px}
       <h2 id="m-title"></h2>
       <div class="kind" id="m-meta"></div>
       <div id="m-desc"></div>
-      <div class="m-tools"><b data-it="Realizzato con">Made with</b><span id="m-tools"></span></div>
+      <div class="m-tools"><b data-t>Made with</b><span id="m-tools"></span></div>
       <div class="m-next" id="m-nextp"></div>
     </div>
   </div>
 </div>
 
 <script>
+// five languages. The English is written in the page; the others are in lang/*.js, one small file each, asked for only when needed.
+// data-t marks what is written, data-t-label what is read aloud, data-t-alt the pictures, data-t-title the small labels of the mouse.
+// The choice lives in the address (?lang=de): nothing is stored on the device
+var WORDS={en:{}},ASKED=(/[?&]lang=(it|de|fr|es)\b/.exec(location.search)||[])[1];function __words(l,w){WORDS[l]=w}
+if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=1"><\/script>');
+</script>
+<script>
 /* ====== EDIT HERE: your projects ====== */
 const GOATCOUNTER = "alecop";
 const TOOLS = ["ZBrush","Maya","Substance Painter","Substance 3D Stager"];
 // the sections, in this order. One appears in the menu as soon as a work says it belongs there
 const SECTIONS = ["Environments","Characters","Creatures","Assets","Simulation"];
-const SECTIONS_IT = ["Ambienti","Personaggi","Creature","Asset","Simulazioni"];
-// ar = proportions of the pictures (width/height) · cover = the first and largest view · it = the same words in Italian
+// ar = proportions of the pictures (width/height) · cover = the first and largest view · the other languages are in lang/
 const PROJECTS = [
   {
     id:"vorkthaal", title:"Vor'Kthaal", section:"Creatures", kind:"Creature · 2025",
@@ -246,10 +269,7 @@ const PROJECTS = [
     images:["vorkthaal-side.webp","vorkthaal-front.webp","vorkthaal-side2.webp"],
     tools:TOOLS,
     desc:["Deep beneath a forgotten world, where the ground pulses and the air burns with venom, Vor'Kthaal crawls in silence.",
-          "Once humanoid, it was corrupted by the core of an ancient meteorite carrying a cosmic plague known as The Crimson Oblivion. What remains is a hybrid of grotesque muscle and a bloated, rotting shell — and a face that still clings to a memory of sentience."],
-    it:{title:"Vor'Kthaal", kind:"Creatura · 2025",
-      desc:["Nelle profondità di un mondo dimenticato, dove la terra pulsa e l'aria brucia di veleno, Vor'Kthaal striscia in silenzio.",
-            "Un tempo umanoide, è stato corrotto dal nucleo di un antico meteorite che portava con sé una piaga cosmica, il Crimson Oblivion. Quello che resta è un ibrido di muscoli grotteschi e di un guscio gonfio e marcio, con un volto che si aggrappa ancora al ricordo di una coscienza."]}
+          "Once humanoid, it was corrupted by the core of an ancient meteorite carrying a cosmic plague known as The Crimson Oblivion. What remains is a hybrid of grotesque muscle and a bloated, rotting shell — and a face that still clings to a memory of sentience."]
   },
   {
     id:"skeleton", title:"Human Skeleton", section:"Characters", kind:"Anatomy study",
@@ -257,10 +277,7 @@ const PROJECTS = [
     images:["skeleton-front.webp","skeleton-left.webp","skeleton-right.webp"],
     tools:TOOLS,
     desc:["A complete human skeleton sculpted bone by bone as an anatomy study.",
-          "Understanding the structure underneath helps characters and creatures move and read believably."],
-    it:{title:"Scheletro umano", kind:"Studio di anatomia",
-      desc:["Uno scheletro umano completo, scolpito osso per osso come studio di anatomia.",
-            "Capire la struttura che sta sotto aiuta personaggi e creature a muoversi in modo credibile."]}
+          "Understanding the structure underneath helps characters and creatures move and read believably."]
   },
   {
     id:"musclesim", title:"Muscle & Skin Simulation", section:"Simulation", kind:"Simulation · 2026, in progress",
@@ -268,10 +285,7 @@ const PROJECTS = [
     images:["musclesim-skeleton.webp","musclesim-muscles.webp","musclesim-skin.webp"],
     tools:["ZBrush","Houdini"],
     desc:["An anatomy-based character built in layers — skeleton, muscles and skin — and driven by a muscle and skin simulation in Houdini on top of an animation cycle.",
-          "The goal is believable deformation: muscles that bulge, slide and jiggle under the skin as the body moves."],
-    it:{title:"Simulazione di muscoli e pelle", kind:"Simulazione · 2026, in corso",
-      desc:["Un personaggio costruito a strati partendo dall'anatomia, con scheletro, muscoli e pelle, e mosso da una simulazione di muscoli e pelle in Houdini sopra un ciclo di animazione.",
-            "L'obiettivo è una deformazione credibile: muscoli che si gonfiano, scorrono e vibrano sotto la pelle mentre il corpo si muove."]}
+          "The goal is believable deformation: muscles that bulge, slide and jiggle under the skin as the body moves."]
   },
   {
     id:"barrel", title:"Stylized Wooden Barrel", section:"Assets", kind:"Game-ready asset",
@@ -279,10 +293,7 @@ const PROJECTS = [
     images:["barrel-left.webp","barrel-front.webp","barrel-right.webp"],
     tools:TOOLS,
     desc:["A stylized, game-ready prop: hand-sculpted wood planks with worn edges, forged iron bands and a small metal tap.",
-          "Textured in Substance Painter with a painterly PBR look designed to sit in a fantasy tavern or dungeon environment."],
-    it:{title:"Barile di legno stilizzato", kind:"Asset pronto per i giochi",
-      desc:["Un oggetto stilizzato e pronto per i giochi: assi di legno scolpite a mano con i bordi consumati, cerchi di ferro battuto e un piccolo rubinetto di metallo.",
-            "Le texture sono fatte in Substance Painter, con un look PBR pittorico pensato per una taverna o un dungeon fantasy."]}
+          "Textured in Substance Painter with a painterly PBR look designed to sit in a fantasy tavern or dungeon environment."]
   },
   {
     id:"eldrak", title:"Eldrak, the Silent One", section:"Characters", kind:"Character · 2025",
@@ -290,33 +301,29 @@ const PROJECTS = [
     images:["eldrak-front.webp","eldrak-side.webp","eldrak-side2.webp"],
     tools:TOOLS,
     desc:["The youngest of the Urdhal, large-eared guardians of Elarion — a hidden civilization that kept the balance between nature and magic.",
-          "When the Empire of Men destroyed his people, the ancient forest sheltered him and gave him one last mission: to preserve what remains. He does not speak. He does not sleep. He protects."],
-    it:{title:"Eldrak, il Silenzioso", kind:"Personaggio · 2025",
-      desc:["Il più giovane degli Urdhal, i guardiani dalle grandi orecchie di Elarion, una civiltà nascosta che manteneva l'equilibrio tra natura e magia.",
-            "Quando l'Impero degli Uomini distrusse il suo popolo, l'antica foresta lo accolse e gli affidò un'ultima missione: preservare ciò che resta. Non parla. Non dorme. Protegge."]}
+          "When the Empire of Men destroyed his people, the ancient forest sheltered him and gave him one last mission: to preserve what remains. He does not speak. He does not sleep. He protects."]
   }
 ];
 /* ====================================== */
 
 const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // opened from the home page, the gallery lies over it (index.html): the page underneath keeps the address and the steps back
-const under=(()=>{try{return parent!==window&&parent.__gallery||null}catch(e){return null}})(),steps=under?parent.history:history,HERE=()=>(under?'gallery.html':location.pathname)+(IT?'?lang=it':'');
-// two languages. The Italian of every text stands beside it: data-it for what is written, data-it-label for what is read aloud, data-it-alt for pictures,
-// data-it-title for the small labels of the mouse. The choice lives in the address (?lang=it): nothing is stored on the device
-let IT=under?under.lang()==='it':/[?&]lang=it\b/.test(location.search);
-const T=(en,it)=>IT?it:en,of=(p,k)=>IT&&p.it&&p.it[k]||p[k],nameOf=n=>n==='All'?T('All','Tutti'):T(n,SECTIONS_IT[SECTIONS.indexOf(n)]);
+const under=(()=>{try{return parent!==window&&parent.__gallery||null}catch(e){return null}})(),steps=under?parent.history:history,HERE=()=>(under?'gallery.html':location.pathname)+(L==='en'?'':'?lang='+L);
+let L=ASKED&&WORDS[ASKED]?ASKED:'en';
+const T=k=>WORDS[L][k]||k,of=(p,k)=>WORDS[L][p.id+'.'+k]||p[k],about=p=>p.desc.map((d,i)=>WORDS[L][p.id+'.'+(i+1)]||d),NAMES={en:'English',it:'Italiano',de:'Deutsch',fr:'Français',es:'Español'};
+const need=(l,ok)=>{if(WORDS[l])return ok&&ok();const s=document.createElement('script');s.src='lang/'+l+'.js?v=1';s.onload=()=>WORDS[l]&&ok&&ok();document.head.append(s)};
 
 const pen=t=>t.replace(/&/g,'&amp;').replace(/C/g,'<span class="C">C</span>');   // for everything written by hand
-function speak(l){IT=l==='it';document.documentElement.lang=l;document.title=T('Gallery','Galleria')+' — Alessio Coppola';
-  document.querySelectorAll('[data-it]').forEach(e=>{e.en=e.en||e.textContent;const t=T(e.en,e.dataset.it);e.innerHTML=e.closest('.menu')?pen(t):t.replace(/&/g,'&amp;')});
-  document.querySelectorAll('[data-it-label]').forEach(e=>{e.enl=e.enl||e.getAttribute('aria-label');e.setAttribute('aria-label',T(e.enl,e.dataset.itLabel))});
-  document.querySelectorAll('.tongue button').forEach(b=>b.setAttribute('aria-pressed',b.lang===l));
-  document.querySelectorAll('a[href^="./"],a[href^="privacy"]').forEach(a=>{const h=a.getAttribute('href');a.setAttribute('href',/^p/.test(h)?'privacy.html'+(IT?'#it':''):'./'+(IT?'?lang=it':'')+(h.match(/#.*/)||[''])[0])});
-  if(under||from)$('back').textContent=T('← Back','← Indietro');
-  [...tabs.children].forEach((b,k)=>b.innerHTML=pen(nameOf(names[k])));
+function speak(l){L=l;document.documentElement.lang=l;document.title=T('Gallery')+' — Alessio Coppola';
+  document.querySelectorAll('[data-t]').forEach(e=>{e.en=e.en||e.textContent;const t=T(e.en);e.innerHTML=e.closest('.menu')?pen(t):t.replace(/&/g,'&amp;')});
+  document.querySelectorAll('[data-t-label]').forEach(e=>{e.enl=e.enl||e.getAttribute('aria-label');e.setAttribute('aria-label',T(e.enl))});
+  document.querySelectorAll('.tongues button').forEach(b=>b.setAttribute('aria-pressed',b.lang===l));$('lang').setAttribute('aria-label',T('Language')+': '+NAMES[l]);$('lang').querySelector('.full').textContent=NAMES[l];$('lang').querySelector('.short').textContent=l[0].toUpperCase()+l[1];
+  document.querySelectorAll('a[href^="./"],a[href^="privacy"]').forEach(a=>{const h=a.getAttribute('href');a.setAttribute('href',/^p/.test(h)?'privacy.html'+(l==='en'?'':'#'+l):'./'+(l==='en'?'':'?lang='+l)+(h.match(/#.*/)||[''])[0])});
+  if(under||from)$('back').textContent=T('← Back');
+  [...tabs.children].forEach((b,k)=>b.innerHTML=pen(T(names[k])));
   PROJECTS.forEach(p=>{const e=$(p.id),t=of(p,'title'),m=e.querySelector('.more');e.setAttribute('aria-label',t);e.querySelector('h2').innerHTML=pen(t);e.querySelector('.kind').textContent=of(p,'kind');
-    m.textContent=T('read more','leggi tutto');m.setAttribute('aria-label',T('Read more about ','Leggi tutto su ')+t);
-    e.querySelectorAll('.views button').forEach((b,k)=>b.setAttribute('aria-label',t+', '+(!k&&p.video?T('play the video','guarda il video'):T('view ','vista ')+(k+1))))})}
+    m.textContent=T('read more');m.setAttribute('aria-label',T('Read more about ')+t);
+    e.querySelectorAll('.views button').forEach((b,k)=>b.setAttribute('aria-label',t+', '+(!k&&p.video?T('play the video'):T('View')+' '+(k+1))))})}
 
 /* the rooms */
 const rooms=$('rooms'),tabs=$('tabs'),bar=$('bar');
@@ -342,21 +349,31 @@ function choose(n,by){
 const setBar=()=>bar.classList.toggle('on',scrollY>8);addEventListener('scroll',setBar,{passive:true});
 
 const plain=e=>!(e.metaKey||e.ctrlKey||e.shiftKey||e.button);
-/* the menu of the phones */
-{const b=$('burger'),m=$('menu'),v=$('veil'),stone=()=>document.documentElement.classList.add('stone'),set=o=>{if(o)stone();b.setAttribute('aria-label',o?T('Close the menu','Chiudi il menu'):'Menu');b.setAttribute('aria-expanded',o);m.classList.toggle('open',o);v.classList.toggle('open',o)};
-  b.onclick=()=>set(b.getAttribute('aria-expanded')!=='true');v.onclick=()=>set(false);m.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;a.classList.add('lit');setTimeout(()=>a.classList.remove('lit'),500);set(false)});$('all').onclick=e=>{if(!plain(e))return;e.preventDefault();choose('All',true)};
-  // the words change at once, everywhere, and the menu closes when there has been time to see it
-  document.querySelectorAll('.tongue button').forEach(x=>x.onclick=()=>{if((x.lang==='it')!==IT){speak(x.lang);if(under)under.speak(x.lang);steps.replaceState(steps.state,'',HERE()+(under?parent:window).location.hash)}if(small.matches)setTimeout(()=>set(false),650)});
-  addEventListener('load',stone);   // the picture of the stone comes after everything else
-  // the sections: in the bar where there is room, at the top of the page on phones
-  const small=matchMedia('(max-width:860px)'),put=()=>{if(small.matches)rooms.querySelector('h1').after(tabs);else $('veil').before(tabs,$('tongue'));if(small.matches)$('menu').append($('tongue'))};put();small.addEventListener?small.addEventListener('change',put):small.addListener(put);
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){set(false);b.focus()}})}
+/* the menu of the phones, and the stone of the languages: on phones it is the back of the menu, which turns round */
+{const b=$('burger'),m=$('menu'),v=$('veil'),g=$('lang'),t=$('tongues'),small=matchMedia('(max-width:860px)'),is=e=>e.classList.contains('open');
+  const stone=()=>{document.documentElement.classList.add('stone');if(small.matches)t.classList.add('ready')};
+  const label=()=>{const o=is(m),r=is(t);b.setAttribute('aria-expanded',o);b.classList.toggle('turn',o&&r);b.setAttribute('aria-label',T(o?r?'Back to the menu':'Close the menu':'Menu'));v.classList.toggle('open',o);g.setAttribute('aria-expanded',r)};
+  const set=o=>{if(o)stone();else{t.classList.remove('open');m.classList.remove('round','turned')}m.classList.toggle('open',o);label()};
+  const goto=(e,n)=>{e.focus({preventScroll:true});if(document.activeElement!==e&&n)setTimeout(()=>goto(e,n-1),60)};   // as soon as the stone can be seen
+  const turn=(o,by)=>{if(o){t.classList.add('ready');m.classList.add('round');['it','de','fr','es'].forEach(l=>need(l))}t.classList.toggle('open',o);m.classList.toggle('turned',o);label();
+    if(by)setTimeout(()=>goto(o?t.querySelector('[aria-pressed=true]'):g,9),small.matches?200:30)};
+  b.onclick=()=>is(t)&&is(m)?turn(false,true):set(!is(m));v.onclick=()=>set(false);g.onclick=()=>turn(!is(t),true);g.onpointerenter=()=>t.classList.add('ready');
+  m.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;a.classList.add('lit');setTimeout(()=>a.classList.remove('lit'),500);set(false)});$('all').onclick=e=>{if(!plain(e))return;e.preventDefault();choose('All',true)};
+  // the words change at once, everywhere, and the stone goes when there has been time to see it
+  t.onclick=e=>{const x=e.target.closest('button');if(!x)return;if(x.lang===L)return turn(false,true);
+    need(x.lang,()=>{speak(x.lang);label();if(under)under.speak(x.lang,WORDS[x.lang]);steps.replaceState(steps.state,'',HERE()+(under?parent:window).location.hash);setTimeout(()=>{if(t.contains(document.activeElement))(small.matches?b:g).focus({preventScroll:true});set(false)},small.matches?700:450)})};
+  document.addEventListener('pointerdown',e=>{if(!small.matches&&is(t)&&!t.contains(e.target)&&!g.contains(e.target))turn(false)});
+  t.addEventListener('focusout',e=>{if(!small.matches&&is(t)&&e.relatedTarget&&!t.contains(e.relatedTarget)&&e.relatedTarget!==g)turn(false)});
+  addEventListener('load',()=>{if(small.matches)stone()});   // the picture of the stone comes after everything else
+  // the sections and the language: in the bar where there is room, at the top of the page and in the menu on phones
+  const put=()=>{set(false);if(small.matches){rooms.querySelector('h1').after(tabs);m.append(g)}else v.before(tabs,g)};put();small.addEventListener?small.addEventListener('change',put):small.addListener(put);
+  addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(is(t))turn(false,true);else if(is(m)){set(false);b.focus()}})}
 
 /* the way back: to the same place on the home page, if that is where they came from */
 if(under)document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{if(!plain(e))return;e.preventDefault();under.leave(a.dataset.go)});
 const from=(()=>{try{const u=new URL(document.referrer);return u.origin===location.origin&&/\/(index\.html)?$/.test(u.pathname)}catch(e){return false}})()&&history.length>1;
 if(under||from){$('back').onclick=e=>{if(!plain(e))return;e.preventDefault();steps.back()}}
-speak(IT?'it':'en');
+speak(L);
 
 /* one work, close up. The phone's back button closes it */
 const modal=$('modal'),track=$('m-track'),thumbs=$('m-thumbs'),prevB=$('m-prev'),nextB=$('m-next'),behind=[bar,rooms,document.querySelector('footer')];
@@ -373,17 +390,17 @@ function openModal(i,at,by){
   if(p.video)items.push({v:1,src:p.video,thumb:p.cover});
   p.images.forEach(s=>items.push({src:s,thumb:s}));
   count=items.length;at=Math.min(at||0,count-1);$('m-stage').style.setProperty('--ar',p.videoAr||p.ar);
-  track.innerHTML=items.map((it,k)=>`<div class="m-slide">${it.v?`<video src="${it.src}" muted loop playsinline controls preload="${at?'metadata':'auto'}" aria-label="${of(p,'title')}, video"></video>`:`<img src="${it.src}" alt="${of(p,'title')}, ${T('view','vista')} ${k}">`}</div>`).join('');
+  track.innerHTML=items.map((it,k)=>`<div class="m-slide">${it.v?`<video src="${it.src}" muted loop playsinline controls preload="${at?'metadata':'auto'}" aria-label="${of(p,'title')}, ${T('Video')}"></video>`:`<img src="${it.src}" alt="${of(p,'title')}, ${T('View')} ${k}">`}</div>`).join('');
   thumbs.innerHTML='';
-  items.forEach((it,k)=>{const b=document.createElement('button');b.setAttribute('aria-label',it.v?'Video':T('View ','Vista ')+k);
-    b.innerHTML=`<img src="${it.thumb}" alt="">${it.v?'<span class="tag">Video</span>':''}`;b.onclick=()=>go(k);thumbs.appendChild(b)});
+  items.forEach((it,k)=>{const b=document.createElement('button');b.setAttribute('aria-label',it.v?T('Video'):T('View')+' '+k);
+    b.innerHTML=`<img src="${it.thumb}" alt="">${it.v?`<span class="tag">${T('Video')}</span>`:''}`;b.onclick=()=>go(k);thumbs.appendChild(b)});
   if(io)io.disconnect();
   io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)setCur([...track.children].indexOf(e.target))}),{root:track,threshold:[.6]});
   $('m-title').innerHTML=pen(of(p,'title'));
   $('m-meta').textContent=of(p,'kind');
-  $('m-desc').innerHTML=of(p,'desc').map(t=>`<p>${t}</p>`).join('');
+  $('m-desc').innerHTML=about(p).map(t=>`<p>${t}</p>`).join('');
   $('m-tools').textContent=p.tools.join(', ');
-  const nx=$('m-nextp');nx.innerHTML=`<a href="#${q.id}"><img src="${q.cover}" alt=""><span><small>${T('Next project','Prossimo lavoro')}</small>${pen(of(q,'title'))}</span></a>`;
+  const nx=$('m-nextp');nx.innerHTML=`<a href="#${q.id}"><img src="${q.cover}" alt=""><span><small>${T('Next project')}</small>${pen(of(q,'title'))}</span></a>`;
   nx.firstChild.onclick=e=>{e.preventDefault();openModal(n,0)};
   modal.classList.add('open');modal.scrollTop=0;document.body.style.overflow='hidden';behind.forEach(x=>x.inert=true);
   track.style.scrollBehavior='auto';track.scrollLeft=at*track.clientWidth;track.style.scrollBehavior='';setCur(at);[...track.children].forEach(c=>io.observe(c));$('m-close').focus({preventScroll:true});
@@ -392,9 +409,9 @@ function shut(){if(!isOpen())return;modal.classList.remove('open');if(io)io.disc
   if(lastFocus)lastFocus.focus({preventScroll:true})}
 const closeModal=()=>steps.back();
 const turn=st=>{const i=st&&st.p?PROJECTS.findIndex(p=>p.id===st.p):-1;if(i>=0)openModal(i,0);else shut()};
-if(under){window.__turn=turn;window.__speak=l=>{if((l==='it')!==IT)speak(l)}}
+if(under){window.__turn=turn;window.__speak=(l,w)=>{if(l!==L){WORDS[l]=WORDS[l]||w;speak(l)}}}
 // reloaded while it lay over the home page, the step before this one is the home page: it has to be fetched again
-else addEventListener('popstate',e=>{if(/gallery/.test(location.pathname))return turn(e.state);history.replaceState(null,'','gallery.html');location.replace('./'+(IT?'?lang=it':'')+'#work')});
+else addEventListener('popstate',e=>{if(/gallery/.test(location.pathname))return turn(e.state);history.replaceState(null,'','gallery.html');location.replace('./'+(L==='en'?'':'?lang='+L)+'#work')});
 prevB.onclick=()=>go(cur-1);nextB.onclick=()=>go(cur+1);
 $('m-close').onclick=closeModal;
 document.addEventListener('keydown',e=>{if(!isOpen()||e.target.tagName==='VIDEO')return;

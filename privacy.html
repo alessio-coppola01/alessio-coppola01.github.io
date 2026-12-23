@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://alessio-coppola01.github.io/privacy.html">
 <style>
 @font-face{font-family:'DM Sans';src:url('fonts/dm-sans.woff2') format('woff2');font-weight:100 1000;font-display:swap}
-@font-face{font-family:'Hand Pen';src:url('fonts/hand-pen.woff2?v=2') format('woff2');font-display:swap}
+@font-face{font-family:'Hand Pen';src:url('fonts/hand-pen.woff2?v=3') format('woff2');font-display:swap}
 :root{--bg:#070e0c;--line:#1e2f29;--text:#ece7dd;--soft:.88;--muted:.72}
 *{box-sizing:border-box;margin:0;padding:0}
 /* the site is dark by design: telling browsers so keeps forced dark modes (Samsung Internet) from re-tinting it */
@@ -41,18 +41,18 @@ footer{border-top:1px solid var(--line);padding:24px 0;font-size:13px}
 /* Hand Pen draws capital C like a small c: lift it to capital height */
 .C{font-size:1.3em;line-height:0}
 :focus-visible{outline:2px solid #8fdcae;outline-offset:3px}
+main .lang{font-size:16px}.lang a{display:inline-block;padding:9px 0}
+.lang a[aria-current]{color:var(--text,#fff);text-decoration:none}
+main section{scroll-margin-top:400px}
 </style>
 </head>
 <body>
 <header><div class="wrap"><a href="./">Alessio <span class="C">C</span>oppola</a><a class="back" href="./">Back to portfolio</a></div></header>
-<script>
-// whoever was reading in Italian goes back to the Italian pages
-if(location.hash==='#it'){document.querySelectorAll('header a').forEach(function(a){a.href='./?lang=it'});document.querySelector('header .back').textContent='Torna al portfolio'}
-</script>
 <main class="wrap">
   <h1>Privacy and credits</h1>
-  <p class="lang">English below · <a href="#it">Versione italiana</a></p>
+  <p class="lang"><a href="#en" lang="en">English</a> · <a href="#it" lang="it">Italiano</a> · <a href="#de" lang="de">Deutsch</a> · <a href="#fr" lang="fr">Français</a> · <a href="#es" lang="es">Español</a></p>
 
+  <section id="en" lang="en">
   <h2>Privacy notice</h2>
   <h3>Who is responsible</h3>
   <p>This website is a personal portfolio run by Alessio Coppola, Mantua, Italy. Contact: <a href="mailto:alessiocoppola001@gmail.com">alessiocoppola001@gmail.com</a>.</p>
@@ -69,18 +69,12 @@ if(location.hash==='#it'){document.querySelectorAll('header a').forEach(function
   <h3>External links</h3>
   <p>Links to LinkedIn, ArtStation, Instagram and Gmail take you to those services, which have their own privacy policies. Nothing from them is loaded on this site.</p>
   <h3>Your rights</h3>
-  <p>Under the GDPR you can ask to access, correct or delete your data, limit or object to its use, or receive a copy you can take elsewhere, by writing to the email above. Writing to me is always optional, and I make no profiles or automated decisions about you. You can also lodge a complaint with the Italian Data Protection Authority (<a href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a>).</p>
+  <p>Under the GDPR you can ask to access, correct or delete your data, limit or object to its use, or receive a copy you can take elsewhere, by writing to the email above. Writing to me is always optional, and I make no profiles or automated decisions about you. You can also lodge a complaint with the Italian Data Protection Authority (<a href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a>) or with the authority of the country where you live.</p>
+  <p class="small">Last updated: 23 December 2026</p>
+  </section>
 
-  <h2><span class="C">C</span>redits</h2>
-  <ul>
-    <li>All portfolio works, renders and videos: Alessio Coppola. Please don't reuse them without permission.</li>
-    <li>Social icons: <a href="https://fontawesome.com" rel="noopener">Font Awesome Free</a> by Fonticons, Inc., licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.</li>
-    <li>Typefaces: DM Sans by Colophon Foundry and Hand Pen, a latin subset of Nanum Pen Script with accented letters added © 2010 NHN Corporation (now NAVER), designed by Sandoll Communications. Both are licensed under the <a href="https://openfontlicense.org" rel="noopener">SIL Open Font License 1.1</a>.</li>
-    <li>3D rendering: <a href="https://threejs.org" rel="noopener">three.js</a>, MIT License.</li>
-    <li>Software logos (Blender, Houdini, Maya, Unreal Engine) from <a href="https://simpleicons.org" rel="noopener">Simple Icons</a>, CC0. ZBrush, Photoshop, Substance 3D Painter and Substance 3D Stager marks belong to their owners (Maxon, Adobe). All product names and logos are trademarks of their respective owners and are shown only to list the tools I use.</li>
-  </ul>
-
-  <h2 id="it">Informativa privacy (italiano)</h2>
+  <section id="it" lang="it">
+  <h2>Informativa privacy</h2>
   <h3>Titolare</h3>
   <p>Questo sito è il portfolio personale di Alessio Coppola, Mantova. Contatto: <a href="mailto:alessiocoppola001@gmail.com">alessiocoppola001@gmail.com</a>.</p>
   <h3>Nessun cookie</h3>
@@ -96,10 +90,93 @@ if(location.hash==='#it'){document.querySelectorAll('header a').forEach(function
   <h3>Link esterni</h3>
   <p>I link a LinkedIn, ArtStation, Instagram e Gmail portano a quei servizi, che hanno le loro informative. Nessun loro contenuto viene caricato su questo sito.</p>
   <h3>I tuoi diritti</h3>
-  <p>In base al GDPR puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne l'uso, opporti o riceverne una copia da portare altrove, scrivendo all'email indicata. Scrivermi è sempre facoltativo e non creo profili né prendo decisioni automatiche su di te. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
+  <p>In base al GDPR puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne l'uso, opporti o riceverne una copia da portare altrove, scrivendo all'email indicata. Scrivermi è sempre facoltativo e non creo profili né prendo decisioni automatiche su di te. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a> o all'autorità del paese in cui vivi.</p>
+  <p class="small">Ultimo aggiornamento: 23 dicembre 2026</p>
+  </section>
 
-  <p class="small">Last updated: 22 December 2026 · Ultimo aggiornamento: 22 dicembre 2026</p>
+  <section id="de" lang="de">
+  <h2>Datenschutzerklärung</h2>
+  <h3>Verantwortlich</h3>
+  <p>Diese Website ist das persönliche Portfolio von Alessio Coppola, Mantua, Italien. Kontakt: <a href="mailto:alessiocoppola001@gmail.com">alessiocoppola001@gmail.com</a>.</p>
+  <h3>Keine Cookies</h3>
+  <p>Diese Website verwendet weder Cookies noch andere Techniken, die Informationen auf deinem Gerät speichern. Deshalb gibt es kein Cookie-Banner.</p>
+  <h3>Qualität der 3D-Darstellung</h3>
+  <p>Die Website passt die Qualität der 3D-Darstellung an die Geschwindigkeit deines Geräts an. Die Messung bleibt auf dem Gerät: Sie wird weder gespeichert noch an jemanden gesendet.</p>
+  <h3>Besucherstatistik</h3>
+  <p>Ich nutze GoatCounter, um Besuche zu zählen. Erfasst werden nur zusammengefasste Daten: besuchte Seite, verweisende Website, Browser, Betriebssystem, Bildschirmbreite, Sprache und Land. GoatCounter speichert keine IP-Adressen und verfolgt dich nicht über andere Websites hinweg: Um einen Besuch nur einmal zu zählen, werden IP-Adresse und Browser höchstens 8 Stunden im Arbeitsspeicher gehalten, nie auf der Festplatte. Die Summen sagen nichts über einzelne Personen aus, und ich bewahre sie auf, solange das Portfolio online ist. Die Daten liegen auf Servern in der Europäischen Union (Finnland und Deutschland). Rechtsgrundlage: berechtigtes Interesse daran, zu wissen, wie das Portfolio genutzt wird. Siehe die <a href="https://www.goatcounter.com/privacy" rel="noopener">Datenschutzerklärung von GoatCounter</a> (auf Englisch).</p>
+  <h3>Hosting</h3>
+  <p>Die Website wird auf GitHub Pages gehostet. GitHub kann technische Daten wie deine IP-Adresse protokollieren, um die Website auszuliefern und zu schützen. Rechtsgrundlage: berechtigtes Interesse daran, die Website online und sicher zu halten. Wie lange GitHub diese Daten aufbewahrt, steht in der <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzerklärung von GitHub</a> (auf Englisch). GitHub hat seinen Sitz in den USA, daher können diese Daten in Länder außerhalb der Europäischen Union übermittelt werden; GitHub ist nach dem EU-US Data Privacy Framework zertifiziert, das diese Übermittlung erlaubt.</p>
+  <h3>E-Mail</h3>
+  <p>Wenn du mir schreibst, verwende ich deine E-Mail-Adresse und deine Nachricht nur, um dir zu antworten. Rechtsgrundlage: Beantwortung deiner Anfrage. Mein Postfach liegt bei Gmail, daher verarbeitet Google die Nachricht als E-Mail-Anbieter; auch Google ist nach dem EU-US Data Privacy Framework zertifiziert. Ich gebe deine Nachricht an niemanden weiter und lösche sie, wenn sie nicht mehr gebraucht wird.</p>
+  <h3>Externe Links</h3>
+  <p>Links zu LinkedIn, ArtStation, Instagram und Gmail führen zu diesen Diensten, die eigene Datenschutzerklärungen haben. Auf dieser Website wird nichts von ihnen geladen.</p>
+  <h3>Deine Rechte</h3>
+  <p>Nach der DSGVO kannst du Auskunft über deine Daten, ihre Berichtigung oder Löschung verlangen, ihre Verarbeitung einschränken lassen, ihr widersprechen oder eine Kopie zum Mitnehmen erhalten. Schreib dazu an die oben genannte E-Mail-Adresse. Mir zu schreiben ist immer freiwillig, und ich erstelle keine Profile und treffe keine automatisierten Entscheidungen über dich. Du kannst dich auch bei der italienischen Datenschutzbehörde (<a href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a>) oder bei der Behörde des Landes beschweren, in dem du lebst.</p>
+  <p class="small">Letzte Aktualisierung: 23. Dezember 2026</p>
+  </section>
+
+  <section id="fr" lang="fr">
+  <h2>Politique de confidentialité</h2>
+  <h3>Responsable du traitement</h3>
+  <p>Ce site est le portfolio personnel d'Alessio Coppola, Mantoue, Italie. Contact : <a href="mailto:alessiocoppola001@gmail.com">alessiocoppola001@gmail.com</a>.</p>
+  <h3>Aucun cookie</h3>
+  <p>Ce site n'utilise ni cookies ni aucune autre technologie qui enregistre des informations sur votre appareil. C'est pourquoi il n'y a pas de bandeau de cookies.</p>
+  <h3>Qualité de la 3D</h3>
+  <p>Le site adapte la qualité de la 3D à la vitesse de votre appareil. La mesure reste sur l'appareil : elle n'est ni enregistrée ni envoyée à qui que ce soit.</p>
+  <h3>Statistiques de visite</h3>
+  <p>J'utilise GoatCounter pour compter les visites. Il ne recueille que des données agrégées : page visitée, site d'origine, navigateur, système d'exploitation, largeur de l'écran, langue et pays. Il ne conserve pas les adresses IP et ne vous suit pas d'un site à l'autre : pour ne compter une visite qu'une fois, il garde l'adresse IP et le navigateur en mémoire pendant 8 heures au maximum, jamais sur disque. Les totaux ne disent rien sur les personnes, et je les garde tant que le portfolio est en ligne. Les données sont conservées sur des serveurs situés dans l'Union européenne (Finlande et Allemagne). Base juridique : intérêt légitime à savoir comment le portfolio est utilisé. Voir la <a href="https://www.goatcounter.com/privacy" rel="noopener">politique de confidentialité de GoatCounter</a> (en anglais).</p>
+  <h3>Hébergement</h3>
+  <p>Le site est hébergé sur GitHub Pages. GitHub peut enregistrer des données techniques, comme votre adresse IP, pour faire fonctionner le site et le protéger. Base juridique : intérêt légitime à garder le site en ligne et sûr. La durée de conservation de ces données est expliquée dans la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">déclaration de confidentialité de GitHub</a> (en anglais). GitHub est établi aux États-Unis : ces données peuvent donc être transférées hors de l'Union européenne. GitHub est certifié au titre du EU-US Data Privacy Framework, qui autorise ce transfert.</p>
+  <h3>E-mail</h3>
+  <p>Si vous m'écrivez, j'utilise votre adresse e-mail et votre message uniquement pour vous répondre. Base juridique : répondre à votre demande. Ma messagerie est sur Gmail : Google traite donc le message en tant que fournisseur de messagerie. Google est également certifié au titre du EU-US Data Privacy Framework. Je ne partage votre message avec personne d'autre et je le supprime quand il n'est plus nécessaire.</p>
+  <h3>Liens externes</h3>
+  <p>Les liens vers LinkedIn, ArtStation, Instagram et Gmail mènent à ces services, qui ont leurs propres politiques de confidentialité. Aucun de leurs contenus n'est chargé sur ce site.</p>
+  <h3>Vos droits</h3>
+  <p>En vertu du RGPD, vous pouvez demander à accéder à vos données, à les corriger, à les supprimer, à en limiter l'usage, vous y opposer ou en recevoir une copie à emporter ailleurs, en écrivant à l'adresse ci-dessus. M'écrire est toujours facultatif, et je ne crée pas de profils et ne prends aucune décision automatisée à votre sujet. Vous pouvez aussi introduire une réclamation auprès de l'autorité italienne de protection des données (<a href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a>) ou de l'autorité du pays où vous vivez.</p>
+  <p class="small">Dernière mise à jour : 23 décembre 2026</p>
+  </section>
+
+  <section id="es" lang="es">
+  <h2>Política de privacidad</h2>
+  <h3>Responsable del tratamiento</h3>
+  <p>Este sitio es el portfolio personal de Alessio Coppola, Mantua, Italia. Contacto: <a href="mailto:alessiocoppola001@gmail.com">alessiocoppola001@gmail.com</a>.</p>
+  <h3>Sin cookies</h3>
+  <p>Este sitio no usa cookies ni ninguna otra tecnología que guarde información en tu dispositivo, por eso no hay un aviso de cookies.</p>
+  <h3>Calidad del 3D</h3>
+  <p>El sitio adapta la calidad del 3D a la velocidad de tu dispositivo. La medición se queda en el dispositivo: no se guarda ni se envía a nadie.</p>
+  <h3>Estadísticas de visitas</h3>
+  <p>Uso GoatCounter para contar las visitas. Solo recoge datos agregados: página visitada, sitio de procedencia, navegador, sistema operativo, ancho de la pantalla, idioma y país. No guarda las direcciones IP y no te sigue por otros sitios: para contar una visita una sola vez, mantiene la dirección IP y el navegador en memoria durante un máximo de 8 horas, nunca en disco. Los totales no dicen nada de las personas concretas y los conservo mientras el portfolio esté en línea. Los datos se guardan en servidores de la Unión Europea (Finlandia y Alemania). Base jurídica: interés legítimo en saber cómo se usa el portfolio. Consulta la <a href="https://www.goatcounter.com/privacy" rel="noopener">política de privacidad de GoatCounter</a> (en inglés).</p>
+  <h3>Alojamiento</h3>
+  <p>El sitio está alojado en GitHub Pages. GitHub puede registrar datos técnicos, como tu dirección IP, para que el sitio funcione y esté protegido. Base jurídica: interés legítimo en mantener el sitio en línea y seguro. En la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">declaración de privacidad de GitHub</a> (en inglés) se explica cuánto tiempo conserva estos datos. GitHub tiene su sede en Estados Unidos, así que estos datos pueden transferirse fuera de la Unión Europea; GitHub está certificado en el EU-US Data Privacy Framework, que permite esta transferencia.</p>
+  <h3>Correo electrónico</h3>
+  <p>Si me escribes, uso tu dirección de correo y tu mensaje solo para responderte. Base jurídica: responder a tu solicitud. Mi buzón está en Gmail, así que Google gestiona el mensaje como proveedor de correo; Google también está certificado en el EU-US Data Privacy Framework. No comparto tu mensaje con nadie más y lo borro cuando ya no hace falta.</p>
+  <h3>Enlaces externos</h3>
+  <p>Los enlaces a LinkedIn, ArtStation, Instagram y Gmail llevan a esos servicios, que tienen sus propias políticas de privacidad. En este sitio no se carga nada de ellos.</p>
+  <h3>Tus derechos</h3>
+  <p>Según el RGPD puedes pedir acceder a tus datos, corregirlos, borrarlos, limitar su uso, oponerte a él o recibir una copia para llevártela a otro lugar, escribiendo al correo indicado arriba. Escribirme es siempre voluntario, y no creo perfiles ni tomo decisiones automatizadas sobre ti. También puedes presentar una reclamación ante la autoridad italiana de protección de datos (<a href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a>) o ante la autoridad del país en el que vives.</p>
+  <p class="small">Última actualización: 23 de diciembre de 2026</p>
+  </section>
+
+  <div lang="en">
+  <h2><span class="C">C</span>redits</h2>
+  <ul>
+    <li>All portfolio works, renders and videos: Alessio Coppola. Please don't reuse them without permission.</li>
+    <li>Social icons: <a href="https://fontawesome.com" rel="noopener">Font Awesome Free</a> by Fonticons, Inc., licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.</li>
+    <li>Typefaces: DM Sans by Colophon Foundry and Hand Pen, a latin subset of Nanum Pen Script with accented letters added © 2010 NHN Corporation (now NAVER), designed by Sandoll Communications. Both are licensed under the <a href="https://openfontlicense.org" rel="noopener">SIL Open Font License 1.1</a>.</li>
+    <li>3D rendering: <a href="https://threejs.org" rel="noopener">three.js</a>, MIT License.</li>
+    <li>Software logos (Blender, Houdini, Maya, Unreal Engine) from <a href="https://simpleicons.org" rel="noopener">Simple Icons</a>, CC0. ZBrush, Photoshop, Substance 3D Painter and Substance 3D Stager marks belong to their owners (Maxon, Adobe). All product names and logos are trademarks of their respective owners and are shown only to list the tools I use.</li>
+  </ul>
+  </div>
 </main>
 <footer><div class="wrap">© 2026 Alessio Coppola</div></footer>
+<script>
+// one language at a time: the one of the address (privacy.html#de), which is also the one of the way back. Without scripts they are all here, one after the other
+(function(){var d=document,B={"en": ["Back to portfolio", "Privacy and credits"], "it": ["Torna al portfolio", "Privacy e crediti"], "de": ["Zurück zum Portfolio", "Datenschutz und Credits"], "fr": ["Retour au portfolio", "Confidentialité et crédits"], "es": ["Volver al portfolio", "Privacidad y créditos"]};
+  function show(){var l=location.hash.slice(1);if(!B[l])l='en';d.documentElement.lang=l;d.querySelector('h1').innerHTML=B[l][1].replace('C','<span class="C">C</span>');d.querySelector('header .back').textContent=B[l][0];
+    [].forEach.call(d.querySelectorAll('header a'),function(a){a.href='./'+(l==='en'?'':'?lang='+l)});
+    [].forEach.call(d.querySelectorAll('main section'),function(e){e.hidden=e.id!==l});
+    [].forEach.call(d.querySelectorAll('.lang a'),function(a){a.lang===l?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});scrollTo(0,0)}
+  addEventListener('hashchange',show);show()})();
+</script>
 </body>
 </html>
