@@ -515,10 +515,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
       <div class="pf"><img src="alessio.webp" alt="Portrait of Alessio Coppola" data-t-alt width="600" height="900" loading="lazy"><span class="jot" aria-hidden="true" data-t>that's me</span></div>
       <div>
         <h2 data-t>Hi, I'm Alessio.</h2>
-        <p class="bio" data-t="bio.1">I'm a 3D Artist, and curiosity is what brought me here. When I sculpt a creature, sooner or later I want to understand how it would move, how its muscles are built and what world it would live in.</p>
-        <p class="bio" data-t="bio.2">That's why I follow my projects from start to finish: sculpting, modeling, retopology, texturing, rigging, lighting and rendering. I create characters, creatures and objects designed for film and games, and I enjoy moving between stylized and realistic work.</p>
-        <p class="bio" data-t="bio.3">What fascinates me most is what happens beneath the surface. To study anatomy I sculpted a human skeleton bone by bone, and today I'm experimenting with muscle and skin simulations.</p>
-        <p class="bio" data-t="bio.4">What I love about 3D is being able to give shape to what I imagine, and learning something every time that I don't yet know how to do.</p>
+        <p class="bio" data-t="bio.1">I'm a 3D Artist from Italy. I've been passionate about computer graphics ever since I discovered the world of video games and film, and over time I turned that passion into a self-taught path. I started with digital sculpting, then expanded into modeling, texturing, rigging, simulation and rendering. I enjoy alternating between realistic and stylized work and always trying new tools, to give shape to my ideas.</p>
       </div>
     </div>
   </section>
@@ -576,7 +573,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 // data-t marks what is written, data-t-label what is read aloud, data-t-alt the pictures, data-t-title the small labels of the mouse.
 // The choice lives in the address (?lang=de): nothing is stored on the device
 var WORDS={en:{}},ASKED=(/[?&]lang=(it|de|fr|es)\b/.exec(location.search)||[])[1];function __words(l,w){WORDS[l]=w}
-if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=9"><\/script>');
+if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=10"><\/script>');
 </script>
 <script>
 (function(){
@@ -584,7 +581,7 @@ if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=9"><\/script>');
   function say(k){return WORDS[H.lang]&&WORDS[H.lang][k]||k}
   window.__say=say;
   window.__pair=function(el,k){el.dataset.t='';el.en=el.en||{};el.en.t=k;el.textContent=say(k)};   // a text that the page changes by itself
-  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=9';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
+  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=10';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
   // an address of this site in the language of the moment
   function to(h){var m=/^([^?#]*)[^#]*(#.*)?$/.exec(h),l=H.lang;return /privacy/.test(m[1])?m[1]+(l==='en'?'':'#'+l):m[1]+(l==='en'?'':'?lang='+l)+(m[2]||'')}
   function put(l,first){H.lang=l;
