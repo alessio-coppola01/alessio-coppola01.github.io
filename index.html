@@ -73,6 +73,9 @@ h2{font-size:calc(clamp(46px,6vw,84px)*var(--n,1));line-height:.95;text-wrap:bal
 #trail{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;transition:opacity 2s}
 html.loading #trail{opacity:0}
 #trail canvas{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;opacity:0;will-change:transform,opacity}   /* fireflies: behind the content, above the 3D world */
+.way{position:absolute;left:0;width:100%;pointer-events:none;overflow:hidden}   /* the few that go on down through the empty strips between two sections: they belong to the page and scroll with it */
+.way canvas{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;opacity:0}
+html.away .way div{display:none}
 .no-world #world{background:#07110f url(img/fallback/island-wide.webp) right center/cover no-repeat}   /* no WebGL: a still of the island */
 @media (max-aspect-ratio:4/5){.no-world #world{background-image:url(img/fallback/island-tall.webp);background-position:center 70%}}
 
@@ -764,6 +767,37 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
       var o=.55+.45*Math.pow(.5+.5*Math.sin(t*f.k.bl+f.ph),2);if(open){var w=f.w;w.x=x;w.y=y;w.d=f.k.r*2*z;w.o=o*Math.min(1,(now-born)/2000);if(had)return}
       f.e.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) scale('+z.toFixed(3)+')';f.e.style.opacity=o.toFixed(3)})
   });
+})();
+</script>
+<script>
+// between one section and the next a few fireflies go on down, towards the goodbye and the mailbox: the way never gets lost.
+// Only in the empty strips, measured on the page: never over the works or the words. Each has its own path, worked out once
+// and left to the browser: nothing to do while the page scrolls, and a strip out of sight is switched off
+(function(){
+  var d=document,q=function(s){return d.querySelector(s)};
+  if(!d.body.animate||!window.IntersectionObserver||!window.ResizeObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  // the first and the last thing that can be seen in a section: words, pictures, drawn marks
+  function seen(e){return[].filter.call(e.querySelectorAll('*'),function(c){return/^(img|canvas|svg|button)$/i.test(c.tagName)||c.ownerSVGElement||[].some.call(c.childNodes,function(n){return n.nodeType===3&&n.data.trim()})})
+    .map(function(c){return c.getBoundingClientRect()}).filter(function(r){return r.width>1&&r.height>1})}
+  function top(e){return Math.min.apply(0,seen(e).map(function(r){return r.top}))+scrollY}
+  function end(e){return Math.max.apply(0,seen(e).map(function(r){return r.bottom}))+scrollY}
+  // from where, to where, and how the way runs from side to side: on phones, on wide screens (there it starts under the island, on the right)
+  var hero=q('.hero'),work=q('#work'),about=q('#about'),tools=q('#toolkit');
+  var WAYS=[{from:function(){return hero.getBoundingClientRect().bottom+scrollY},to:work,x:[.5,.4],X:[.7,.56]},{from:function(){return end(work)},to:about,x:[.4,.6],X:[.56,.46]},{from:function(){return end(about)},to:tools,x:[.6,.5],X:[.46,.6]}];
+  WAYS.forEach(function(s){s.box=d.createElement('div');s.box.className='way';s.box.setAttribute('aria-hidden','true');s.on=s.box.appendChild(d.createElement('div'));s.on.hidden=true;d.body.appendChild(s.box)});
+  function light(){var c=d.createElement('canvas'),x=c.getContext('2d'),r=innerWidth>860?rnd(9,13.5):rnd(6.5,11.5),k=Math.random()<.72?'rgba(128,255,97,':'rgba(255,209,115,';c.width=c.height=60;
+    if(x){var g=x.createRadialGradient(30,30,0,30,30,r*2);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.2,k+'.85)');g.addColorStop(1,k+'0)');x.fillStyle=g;x.fillRect(0,0,60,60)}return c}
+  // down, but never straight and never two alike: it swerves, slows down, starts again, blinks
+  function fly(s,i,n){var W=s.w,H=s.h,big=innerWidth>860,m=big?s.X:s.x,wide=big?.05:.14,ph=rnd(0,6.3),aside=rnd(-1,1)*wide,across=Math.max(-.7*H,Math.min(.7*H,(m[1]-m[0])*W)),sway=Math.min(38,wide*.7*W),late=rnd(0,6.3),blink=rnd(1.4,3.2),T=H/rnd(15,25),turns=T*rnd(.35,.7),N=Math.max(28,Math.round(T*2)),K=[];   // the longer the way, the more turns: always at the same calm pace
+    for(var j=0;j<=N;j++){var k=j/N,x=(m[0]+m[1])/2*W+across*(k-.5)+aside*W+sway*Math.sin(ph+k*turns),y=(k+.045*Math.sin(k*12.57+late)*Math.sin(Math.PI*k))*H;
+      K.push({transform:'translate('+Math.max(16,Math.min(W-16,x)).toFixed(1)+'px,'+y.toFixed(1)+'px)',opacity:+(Math.min(1,k*6,(1-k)*6)*(.6+.4*Math.pow(.5+.5*Math.sin(ph+k*T*blink),2))).toFixed(3)})}
+    s.on.appendChild(light()).animate(K,{duration:T*1000,iterations:Infinity,delay:-T*1000*(i+rnd(.1,.7))/n})}
+  function place(){var W=d.documentElement.clientWidth;WAYS.forEach(function(s){var a=s.from()+8,h=Math.round(top(s.to)-8-a);s.box.style.top=a.toFixed(0)+'px';
+    if(Math.abs(h-s.h)<3&&W===s.w)return;s.h=h;s.w=W;s.box.style.height=Math.max(0,h)+'px';s.on.textContent='';if(h>60)for(var i=0,n=Math.min(7,3+Math.round(h/170));i<n;i++)fly(s,i,n)})}
+  var due=0;function soon(){if(!due)due=requestAnimationFrame(function(){due=0;place()})}
+  var io=new IntersectionObserver(function(E){E.forEach(function(e){e.target.firstChild.hidden=!e.isIntersecting})},{rootMargin:'100px 0px'});WAYS.forEach(function(s){io.observe(s.box)});
+  new ResizeObserver(soon).observe(q('main'));addEventListener('resize',soon);addEventListener('world-reveal',soon);
 })();
 </script>
 <script>
