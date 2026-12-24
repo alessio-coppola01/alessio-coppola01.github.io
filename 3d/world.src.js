@@ -279,12 +279,12 @@ const fly = new BufferGeometry();
     const c = rnd() < .75 ? C('#ffd27a') : C('#9ff5d8'); col.push(c.r, c.g, c.b); size.push(R(.12, .3)); ph.push(R(0, 60)); }
   fly.setAttribute('position', new Float32BufferAttribute(pos, 3)); fly.setAttribute('col', new Float32BufferAttribute(col, 3));
   fly.setAttribute('size', new Float32BufferAttribute(size, 1)); fly.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
-const flyMat = glowMat.clone(); flyMat.uniforms.uFar = { value: new Vector3() }; flyMat.uniforms.uAsp = { value: 1 }; flyMat.uniforms.uHush = { value: 0 };   // where the island is on screen while it goes away: around it they are far too, so they look small
-flyMat.vertexShader = `uniform vec3 uFar; uniform float uAsp; uniform float uHush; attribute float size; attribute vec3 col; attribute float ph; varying vec3 vC; varying float vA; uniform float uTime; uniform float uPix;
+const flyMat = glowMat.clone(); flyMat.uniforms.uFar = { value: new Vector3() }; flyMat.uniforms.uAsp = { value: 1 }; flyMat.uniforms.uHush = { value: 0 }; flyMat.uniforms.uFew = { value: 0 };   // where the island is on screen while it goes away: around it they are far too, so they look small
+flyMat.vertexShader = `uniform vec3 uFar; uniform float uAsp; uniform float uHush; uniform float uFew; attribute float size; attribute vec3 col; attribute float ph; varying vec3 vC; varying float vA; uniform float uTime; uniform float uPix;
   void main(){ vec3 p = position; float t = uTime * .35 + ph;
     p += vec3(sin(t) * .6 + sin(t * 2.3) * .2, sin(t * .7) * .5, cos(t * .9) * .6);
     vec4 mv = modelViewMatrix * vec4(p,1.); gl_Position = projectionMatrix * mv;
-    gl_PointSize = size * uPix * 300. / -mv.z * mix(1., .14 + .86 * smoothstep(.12, 1., length((gl_Position.xy / gl_Position.w - uFar.xy) * vec2(uAsp, 1.))), uFar.z); vC = col; vA = pow(.5 + .5 * sin(uTime * 2.2 + ph * 3.), 2.) * (1. - .85 * uHush); }`;
+    gl_PointSize = size * uPix * 300. / -mv.z * mix(1., .14 + .86 * smoothstep(.12, 1., length((gl_Position.xy / gl_Position.w - uFar.xy) * vec2(uAsp, 1.))), uFar.z); vC = col; vA = pow(.5 + .5 * sin(uTime * 2.2 + ph * 3.), 2.) * (1. - .85 * uHush) * (1. - uFew * step(.4, fract(ph * 7.3))); }`;
 const flies = new Points(fly, flyMat); world.add(flies);
 
 /* ---------- a swarm that comes from the island, further and further away, to the mailbox ---------- */
@@ -302,7 +302,7 @@ function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
   // it ends just below the screen, and comes up together with the mailbox, never after it. The island goes on at its own pace: only the specks next to it wait for it
   const x1 = pX, low = H * 1.15, box = txt + pTop - hTop, there = box + pH * .42, soft = Math.max(0, 1 - Math.abs(there - low) / (H * .12)), y1 = Math.min(there, low) - soft * soft * H * .03;
   const ax = mix(at.x, at.x1, came), ay = mix(at.y, at.y1, came), ah = mix(at.h, at.h1, came);
-  const s0 = .05 + .3 * Math.min(1, at.h / (.45 * vh)) + (n ? .13 * came : 0), wide = n ? W : Math.min(W * .34, H * .5), many = SWARM * MathUtils.clamp(Math.hypot(y1 - ay, x1 - ax) / (.9 * H), n ? .4 + .25 * came : .4, 1);
+  const s0 = .05 + .3 * Math.min(1, at.h / (.45 * vh)) + (n ? .13 * came : 0), wide = n ? W : Math.min(W * .34, H * .5), many = SWARM * MathUtils.clamp(Math.hypot(y1 - ay, x1 - ax) / (.9 * H), .4, 1) * (1 - .22 * came);
   for (let i = 0; i < SWARM; i++) {
     if (!i && n) {                                                                       // the light of the island: the last thing one sees of it
       const s = 1.5, m = u / s, f = at.star * (1.5 + .5 * Math.sin(t * 1.6)); p.setXYZ(0, (at.x + ox - W / 2) * m, (H / 2 - at.y - oy) * m, -D / s); c.setXYZ(0, f, f * .8, f * .42); continue;
@@ -578,7 +578,8 @@ function frame(now) {
   const wy = wTop + Math.max(0, -sr) * vh;
   // backing away, the mailbox comes in from beside the eye: large at first, then it finds its place
   const big = reduce ? 1 : 1 + (n ? .5 : .32) * (1 - MathUtils.smoothstep(sr, end - .95, end - .06)); if (big !== close) { close = big; box3d.style.scale = big === 1 ? '' : big.toFixed(3); }
-  stepSwarm(dt, at, n, bx, by, MathUtils.smoothstep(sr, end - .8, end - .05), title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
+  const came = MathUtils.smoothstep(sr, end - .8, end - .05); flyMat.uniforms.uFew.value = came;   // round the mailbox the air is almost clear: the trail that reaches it is enough
+  stepSwarm(dt, at, n, bx, by, came, title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
   stepGuides(dt);
   // behind the dark sections only a hint of it comes through: there one frame in four is enough, and the phone keeps its strength for the scrolling
   rests4 = hid ? (rests4 + 1) % 4 : 0;
@@ -667,7 +668,7 @@ function mountProp(cv) {
   let sw = null;
   // the letter waits half out of the slot: it peeks out now and then, comes up under the pointer and drops in with a click
   let env = null, lift = 0, gone = 0, IN = 0, up = 0, was = 0, late = 0, shake = 0; const FALL = matchMedia('(hover:hover) and (pointer:fine)').matches ? .42 : .62;   // up, was: where the letter was at the click, and how fast it was moving
-  const SW = 5, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
+  const SW = 2, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
   const swV = [], swLife = new Float32Array(SW), swAge = new Float32Array(SW).fill(1e9), swPh = new Float32Array(SW);
   for (let i = 0; i < SW; i++) swV.push(new Vector3());
   const swGeo = new BufferGeometry();
@@ -749,8 +750,8 @@ function mountProp(cv) {
     if (sw) {
       holder.updateMatrixWorld(true);
       const free = []; for (let i = 0; i < SW; i++) if (swAge[i] > swLife[i]) free.push(i);
-      // a steady trickle, two or three a second
-      if (free.length && Math.random() < dt * 2.6) {
+      // one now and then, never more than two in the air
+      if (free.length && Math.random() < dt * .9) {
         const i = free[0], z = sw.size;
         const p = new Vector3(R(-.28, .28) * z.x, sw.mouth.y + R(-.02, .02) * z.y, sw.mouth.z).applyMatrix4(holder.matrixWorld);
         swPos.set([p.x, p.y, p.z], i * 3);
