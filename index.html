@@ -390,7 +390,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   big();addEventListener('resize',big);document.addEventListener('visibilitychange',function(){if(!document.hidden)big()})})();
 </script>
 <link rel="preload" href="img/loader/tablet-off.webp" as="image" fetchpriority="high">
-<link rel="modulepreload" href="3d/world.min.js?v=50">
+<link rel="modulepreload" href="3d/world.min.js?v=51">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -727,7 +727,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   document.fonts&&document.fonts.load?Promise.all([document.fonts.load('25px "Hand Pen"'),document.fonts.load('16px "DM Sans"')]).then(start,start):start();
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=50" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=51" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
