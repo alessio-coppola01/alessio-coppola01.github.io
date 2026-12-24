@@ -272,7 +272,7 @@ const glowMat = new ShaderMaterial({
 });
 
 /* ---------- fireflies ---------- */
-const N = narrow() ? 34 : 74;
+const N = narrow() ? 15 : 28;
 const fly = new BufferGeometry();
 { const pos = [], col = [], size = [], ph = [];
   for (let i = 0; i < N; i++) { const a = R(0, 6.3), d = R(2, 11); pos.push(Math.cos(a) * d, R(-3, 7), Math.sin(a) * d);
@@ -288,9 +288,9 @@ flyMat.vertexShader = `uniform vec3 uFar; uniform float uAsp; uniform float uHus
 const flies = new Points(fly, flyMat); world.add(flies);
 
 /* ---------- a swarm that comes from the island, further and further away, to the mailbox ---------- */
-const SWARM = 40, swarm = { k: [], v: [], a: [], b: [], hue: [] }, trail = new BufferGeometry(), post = document.querySelector('.mbox'), head = document.querySelector('#contact h2'), lines = document.querySelector('#contact p');
-{ const size = [], ph = [];
-  for (let i = 0; i < SWARM; i++) { swarm.k.push(rnd()); swarm.v.push(R(.035, .075)); swarm.a.push(R(-1, 1)); swarm.b.push(R(0, 60)); size.push(.7 + rnd() * .5); ph.push(R(0, 60)); swarm.hue.push(rnd() < .8 ? [.5, 1, .38] : [1, .82, .45]); }
+const SWARM = 21, swarm = { k: [], v: [], a: [], b: [], hue: [] }, trail = new BufferGeometry(), post = document.querySelector('.mbox'), head = document.querySelector('#contact h2'), lines = document.querySelector('#contact p');
+{ const size = [], ph = [];                                                         // few, but well spread along the way and at nearly the same pace: however many are lit, there is no hole in the trail
+  for (let i = 0; i < SWARM; i++) { swarm.k.push((i * .618034 + rnd() * .03) % 1); swarm.v.push(R(.048, .06)); swarm.a.push(R(-1, 1)); swarm.b.push(R(0, 60)); size.push(.7 + rnd() * .5); ph.push(R(0, 60)); swarm.hue.push(rnd() < .8 ? [.5, 1, .38] : [1, .82, .45]); }
   trail.setAttribute('position', new BufferAttribute(new Float32Array(SWARM * 3), 3)); trail.setAttribute('col', new BufferAttribute(new Float32Array(SWARM * 3), 3));
   trail.setAttribute('size', new Float32BufferAttribute(size, 1)); trail.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
 const swarmPts = new Points(trail, glowMat); swarmPts.frustumCulled = false; swarmPts.visible = false; scene.add(swarmPts);
@@ -324,7 +324,7 @@ function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
 // Under the first words they leave the island and wander down, out of the lower edge of the screen: the way is down.
 // No two are alike: each has its own way, pace, size and blink, it swerves, slows down and starts again.
 // With the first scroll they dive out of it, back at the top they come up again. Here positions are points of the screen, so the scroll never moves them
-const GUIDES = 8, first = document.querySelector('.hero'), call = first.querySelector('.btn'), guides = [], gGeo = new BufferGeometry();
+const GUIDES = 5, first = document.querySelector('.hero'), call = first.querySelector('.btn'), guides = [], gGeo = new BufferGeometry();
 for (const [k, n] of [['position', 3], ['col', 3], ['size', 1], ['lit', 1]]) gGeo.setAttribute(k, new BufferAttribute(new Float32Array((GUIDES + 5) * n), n));   // the last five are the ones that wander over the page (index.html): wherever this canvas is drawn at every frame they are drawn here, where they cost nothing
 const gMat = new ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false, uniforms: { uPix: { value: 1 } },
   vertexShader: `attribute vec3 col; attribute float size; attribute float lit; uniform float uPix; varying vec3 vC; varying float vA;
@@ -351,7 +351,7 @@ function layGuides() {
       if (j) n += Math.hypot(p[0] - D[j - 1][0], p[1] - D[j - 1][1]); p.push(n); D.push(p); }
     const time = Math.max(R(5, 6.5), Math.min(13, n / (mid ? R(36, 78) : R(55, 115)))), a1 = R(0, 6), a2 = R(0, 6), a3 = R(0, 6), q1 = R(1.1, 2), q2 = R(2.6, 4), bl = R(1.2, 4.2), sway = R(6, 13), size = big * R(.62, 1.18), start = R(0, 1);
     const way = new Float32Array(2 * 129); for (let j = 0, m = 1; j <= 128; j++) { const l = n * j / 128; while (m < 160 && D[m][2] < l) m++; const p = D[m - 1], q = D[m], f = cap((l - p[2]) / (q[2] - p[2] || 1), 0, 1); way[j * 2] = p[0] + (q[0] - p[0]) * f; way[j * 2 + 1] = p[1] + (q[1] - p[1]) * f; }   // points at equal steps
-    guides[i] = { v: gOff ? 1 : 0, from: 0, q: 1, to: P[5][0], end: 60, x: 0, y: 0, ...guides[i], way, time, a1, a2, a3, q1, q2, bl, sway, start, h: i * 5 % GUIDES / GUIDES, r: (i * 31 % GUIDES / GUIDES - .5) * 120, deep: 40 + (i * 9 % GUIDES) / GUIDES * 220 };
+    guides[i] = { v: gOff ? 1 : 0, from: 0, q: 1, to: P[5][0], end: 60, x: 0, y: 0, ...guides[i], way, time, a1, a2, a3, q1, q2, bl, sway, start, h: i * 3 % GUIDES / GUIDES, r: (i * 31 % GUIDES / GUIDES - .5) * 120, deep: 40 + (i * 9 % GUIDES) / GUIDES * 220 };
     const c = [[1, .84, .47], [.67, 1, .47], [.59, .96, .82], [.94, 1, .67], [.78, 1, .55]][i % 5]; gGeo.attributes.col.setXYZ(i, ...c); gGeo.attributes.size.setX(i, 2 * (8.5 + i * 7 % 5) * size);
   }
   gGeo.attributes.col.needsUpdate = gGeo.attributes.size.needsUpdate = true;
