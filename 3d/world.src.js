@@ -320,6 +320,9 @@ function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
   const ax = mix(at.x, at.x1, came), ay = mix(at.y, at.y1, came), ah = mix(at.h, at.h1, came);
   const s0 = .05 + .3 * Math.min(1, at.h / (.45 * vh)), wide = n ? W : Math.min(W * .34, H * .5), many = SWARM * MathUtils.clamp(Math.hypot(y1 - ay, x1 - ax) / (.9 * H), .4, 1);
   for (let i = 0; i < SWARM; i++) {
+    if (!i && n) {                                                                       // the light of the island: the last thing one sees of it
+      const s = 1.5, m = u / s, f = at.star * (1.5 + .5 * Math.sin(t * 1.6)); p.setXYZ(0, (at.x + ox - W / 2) * m, (H / 2 - at.y - oy) * m, -D / s); c.setXYZ(0, f, f * .8, f * .42); continue;
+    }
     let k = swarm.k[i] += swarm.v[i] * dt; if (k > 1) k = swarm.k[i] = 0;
     // the island is far and the mailbox is close: at first they are specks that hardly move, then they come nearer, larger and faster
     const g = Math.pow(k, 1.45), s = s0 + 2.2 * Math.pow(g, 1.5), m = u / s, near = (1 - g) ** 5, amp = (ah * .7 * (1 - g) + wide * Math.min(1, g * 1.7) * Math.min(1, (y1 - ay) / (.7 * H))) * (1 - Math.pow(g, 4) * .92);
@@ -556,10 +559,12 @@ function frame(now) {
     const zb = -away.z, hb = isleTall / (u1 * zb), xb = W / 2 - ox + away.x / (u1 * zb), yb = H / 2 - oy - away.y / (u1 * zb);
     // first back to a size that can be seen whole, then away as things get smaller when one walks backwards: one over the distance
     // it does not vanish: it stops far behind the mailbox, small and in the haze. On upright screens it ends smaller, in the free space on the left of the roof
-    const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = n ? Math.max(28, pH * .19) : pH * .36;
-    const h = h0 / (1 + (h0 / h1 - 1) * leave), z = (h - h1) / (h0 - h1);
-    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? Math.max((pX - pH * .36) / 2, pX - pH * .9) : pX - pH * .45, y1 = pTop + pH * .27 + Math.min(late, title - hTop);   // where the page goes on a little, it goes with it; where it stops a little before, it waits lower
-    at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1), x1, y1, h1 };
+    const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = n ? pH * .4 : pH * .36;
+    // on phones it is left behind for good: straight back in the middle of the sky, by the same share at every step, down to a point of light. gone: 0 → 1, whole before the title gets there
+    const gone1 = n ? Math.max(MathUtils.clamp(s / (end - .7), 0, 1), MathUtils.smoothstep((72 + wTop) / 2 - title, -230, -70)) : 0;
+    const h = n ? h0 * Math.pow(5 / h0, Math.pow(gone1, 1.5)) : h0 / (1 + (h0 / h1 - 1) * leave), z = n ? 1 : (h - h1) / (h0 - h1);
+    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? pX : pX - pH * .45, y1 = pTop + pH * (n ? .04 : .27) + Math.min(late, title - hTop);   // where the page goes on a little, it goes with it; where it stops a little before, it waits lower
+    at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1), x1, y1, h1, star: 0 };
     // the goodbye comes up with the page and is already being written while it does; it is gone before the title arrives
     const say = MathUtils.smoothstep(s, -.85, -.6) * MathUtils.smoothstep(sr, -.34, -.24) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
     if (say > .5 && sr > -.05) seen += took;
@@ -570,18 +575,18 @@ function frame(now) {
     // the sky turns to the view of the contacts, and the island is put where it has to be
     bx = n ? ox : mix(ox, -.25 * W, back); by = n ? oy : mix(oy, H * .05, back);
     lens(mix(ang, -.1 + Math.sin(t * .22) * .07 + cmx * .12, back), mix(dist, 16, back), mix(ht, 2.8 - cmy * .6, back), mix(ly, 1.2, back), bx, by);
-    // on phones the title and the island never meet: it goes round the words. As they come up it slips out on the left, passes them out of sight, and comes back in below, next to the mailbox. It all follows the scroll, both ways
+    let big1 = at.h, size1 = 1;
     if (n) {
-      const q = at.y + at.h / 2 - title, all = Math.max(60, y1 + h1 / 2 - hTop), down = MathUtils.smoothstep(q, 0, all * .14);      // q: how far the title has come past its foot; all: how far it will be at the end
-      const out = q < 0 ? MathUtils.smoothstep(q, -190, -8) : 1 - MathUtils.smoothstep(q, all * .16, all * .94);
-      at.x = mix(at.x, -.7 * at.h, out); at.y = mix(at.y, pTop + pH * .27 + title - hTop, down); at.h = mix(at.h, h1, down);
+      at.star = MathUtils.smoothstep(gone1, .6, .95) * MathUtils.smoothstep(title - at.y, 14, 70);      // it goes out just before the words pass there
+      big1 = Math.max(24, at.h); size1 = at.h / big1 * (1 - MathUtils.smoothstep(gone1, .9, 1));           // the last stretch is made by shrinking: the haze and the edge of the world stay where they are
+      const q = MathUtils.smoothstep(at.y - title, 0, 60); if (q) at.y = mix(at.y, pTop + pH * .04 + title - hTop, q);   // nothing left to see: from here the fireflies come out above the mailbox
     }
-    const d = isleTall / (at.h * u1), f = leave * (n ? .48 : .55), fog = scene.fog;
+    const d = isleTall / (big1 * u1), f = n ? .8 * gone1 : leave * .55, fog = scene.fog;
     away.set((at.x + bx - W / 2) * u1 * d, (H / 2 - at.y - by) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
-    isle.position.copy(world.worldToLocal(away)).sub(isleMid);
+    isle.scale.setScalar(size1); isle.position.copy(world.worldToLocal(away)).addScaledVector(isleMid, -size1);
     fog.color.copy(night).lerp(haze, leave * back); fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance, thicker if the title has got there first
     flyMat.uniforms.uFar.value.set(at.x / W * 2 - 1, 1 - at.y / F * 2, at.o); flyMat.uniforms.uAsp.value = W / F;
-  } else if (leaving) { leaving = false; isle.position.set(0, 0, 0); scene.fog.color.copy(night); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
+  } else if (leaving) { leaving = false; isle.scale.setScalar(1); isle.position.set(0, 0, 0); scene.fog.color.copy(night); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
   sky.material.uniforms.uHush.value = flyMat.uniforms.uHush.value = Math.max(0, said);     // while the goodbye is there, everything around it goes quiet
   window.__isle = at;                                                                    // the fireflies of the page look at it too
   const wy = wTop + Math.max(0, -sr) * vh;
