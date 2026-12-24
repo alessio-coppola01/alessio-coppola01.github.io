@@ -682,7 +682,7 @@ function mountProp(cv) {
   let sw = null;
   // the letter waits half out of the slot: it peeks out now and then, comes up under the pointer and drops in with a click
   let env = null, lift = 0, gone = 0, IN = 0, up = 0, was = 0, late = 0, shake = 0; const FALL = matchMedia('(hover:hover) and (pointer:fine)').matches ? .42 : .62;   // up, was: where the letter was at the click, and how fast it was moving
-  const SW = 11, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
+  const SW = 5, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
   const swV = [], swLife = new Float32Array(SW), swAge = new Float32Array(SW).fill(1e9), swPh = new Float32Array(SW);
   for (let i = 0; i < SW; i++) swV.push(new Vector3());
   const swGeo = new BufferGeometry();
