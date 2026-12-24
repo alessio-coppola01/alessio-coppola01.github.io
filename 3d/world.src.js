@@ -555,10 +555,10 @@ function frame(now) {
     isle.position.set(0, 0, 0); world.updateMatrixWorld(); away.copy(isleMid); world.localToWorld(away); away.applyMatrix4(camera.matrixWorldInverse);
     const zb = -away.z, hb = isleTall / (u1 * zb), xb = W / 2 - ox + away.x / (u1 * zb), yb = H / 2 - oy - away.y / (u1 * zb);
     // first back to a size that can be seen whole, then away as things get smaller when one walks backwards: one over the distance
-    // it does not vanish: it stops far behind the mailbox, small and in the haze. On upright screens it never leaves the axis: it hangs between the words and the ridge of the roof
-    const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), ridge = pTop + pH * .13, h1 = n ? Math.max(24, Math.min(pH * .36, ridge - tEnd - 8)) : pH * .36;
+    // it does not vanish: it stops far behind the mailbox, small and in the haze. On upright screens it ends smaller, in the free space on the left of the roof
+    const h0 = n ? Math.min(.45 * vh, .86 * W) : Math.min(.66 * vh, .46 * W), h1 = n ? Math.max(28, pH * .19) : pH * .36;
     const h = h0 / (1 + (h0 / h1 - 1) * leave), z = (h - h1) / (h0 - h1);
-    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? pX : pX - pH * .45, y1 = (n ? ridge - h1 / 2 : pTop + pH * .27) + Math.min(late, title - hTop);   // where the page goes on a little, it goes with it; where it stops a little before, it waits lower
+    const x0 = n ? W / 2 : .7 * W, y0 = n ? (72 + wTop) / 2 : .53 * vh, x1 = n ? Math.max((pX - pH * .36) / 2, pX - pH * .9) : pX - pH * .45, y1 = pTop + pH * .27 + Math.min(late, title - hTop);   // where the page goes on a little, it goes with it; where it stops a little before, it waits lower
     at = { x: mix(xb, x1 + (x0 - x1) * z, back), y: mix(yb, y1 + (y0 - y1) * z, back), h: hb * Math.pow(h / hb, back), o: MathUtils.smoothstep(s, -.8, -.1), x1, y1, h1 };
     // the goodbye comes up with the page and is already being written while it does; it is gone before the title arrives
     const say = MathUtils.smoothstep(s, -.85, -.6) * MathUtils.smoothstep(sr, -.34, -.24) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
