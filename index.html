@@ -195,10 +195,11 @@ canvas.desk{width:112%;margin:-9% -6% -4%}
 .no-world .mbox canvas.prop:not(.ready),.mbox canvas.prop.fb{background-image:url(img/fallback/mailbox.webp?v=2)}
 
 /* between the skills and the contacts: a goodbye, while the island of the 3D world goes away (world.src.js) */
-.bye{height:calc(var(--s)*215);padding-top:calc(var(--s)*42)}
+.bye{height:calc(var(--s)*260);padding-top:calc(var(--s)*42)}
 html.hold{overflow-y:hidden}   /* for the half second in which a fast scroll is slowed down on the goodbye: world.src.js */
 .bye .wrap{position:sticky;top:calc(var(--s)*42)}
-.bye p{font:400 clamp(23px,min(3.1vw,calc(var(--s)*5.6)),48px)/1.36 var(--pen);opacity:var(--soft);max-width:14.5em}
+.bye p{font:400 clamp(23px,min(3.1vw,calc(var(--s)*5.6)),48px)/1.36 var(--pen);opacity:.92;max-width:14.5em}
+.bye p:first-child{font-size:clamp(34px,min(6.2vw,calc(var(--s)*11)),104px);line-height:1.12;opacity:1;margin-bottom:.32em}   /* the question is a title, the answer comes after it */
 .no-world .bye .wrap{position:static}
 .no-world .bye{height:calc(var(--s)*100);background:url(img/fallback/isle.webp) 78% 55%/auto calc(var(--s)*62) no-repeat}
 /* contact: the text, and the mailbox beside it; on upright phones the mailbox comes after the phrase, with address and links below */
@@ -253,13 +254,15 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .role{font-size:calc(clamp(27px,8.4vw,44px)*var(--n,1));margin-top:clamp(18px,calc(var(--v)*3.2),34px)}
   /* contact: the last screen of the page, text and mailbox in the middle of it. The text stays compact, also in the small windows of Instagram and the like */
   /* after the skills a pause, where the dark slowly opens on the sky: a new section, with no line between the two */
-  .last{--in:calc(100vw - 2*var(--pad));--gap:calc(var(--s)*215);min-height:calc(var(--s)*100 + var(--gap))}
+  .last{--in:calc(100vw - 2*var(--pad));--gap:calc(var(--s)*260);min-height:calc(var(--s)*100 + var(--gap))}
   #contact{flex:1;min-height:0;padding:84px 0 14px}
   .bye{flex:none;padding-top:calc(var(--s)*62);text-align:center}
   .bye .wrap{top:calc(var(--s)*62)}
   .no-world .last{--gap:calc(var(--s)*100)}
   .no-world .bye{background-position:50% 19%;background-size:auto calc(var(--s)*48)}
   .bye p{font-size:calc(clamp(23px,calc(var(--in)/13.4),40px)*var(--n,1));line-height:1.32;max-width:none}
+  .bye p:first-child{font-size:calc(clamp(32px,calc(var(--in)/7.9),66px)*var(--n,1));line-height:1.12}
+  .bye p:first-child:lang(de){font-size:calc(clamp(30px,calc(var(--in)/9.2),62px)*var(--n,1))}
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
   .mbox{--w:clamp(130px,min(62vw,calc(var(--s)*34),calc(var(--s)*100) - 530px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(var(--s)*1.8 + var(--w)*.13 + 8px) auto calc(54px - var(--w)*.1 + clamp(8px,calc(var(--s)*2.9),34px) + var(--two,0px))}
   .mbox .note{max-width:var(--in);font-size:clamp(13px,calc(var(--in)/24),14px)}
@@ -331,7 +334,7 @@ html.away{overflow:hidden;overscroll-behavior:none;scrollbar-gutter:auto}
 /* the room around each letter is inside its box, taken back by the margin: Safari draws nothing outside the box it clips */
 .hw .ch{display:inline-block;padding:.6em .3em;margin:-.6em -.3em;clip-path:inset(0 100% 0 0)}
 .hw.go .ch{animation:pen .24s cubic-bezier(.4,.1,.3,1) forwards;animation-delay:calc(var(--i) * 55ms)}
-.bye .hw.go .ch{animation-delay:calc(var(--i) * 20ms)}   /* there is a journey going on: quick to write, long to read */
+.bye .hw.go .ch{animation-delay:calc(var(--i) * 26ms)}   /* there is a journey going on: quick to write, long to read */
 @keyframes pen{to{clip-path:inset(0)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.hw .ch{clip-path:none}.hw.go .ch,nav .mat path{animation:none!important}canvas.prop{transform:none}}
 /* ---- loading: the carved runes fill with light, one per real loading phase ---- */
@@ -381,7 +384,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   big();addEventListener('resize',big);document.addEventListener('visibilitychange',function(){if(!document.hidden)big()})})();
 </script>
 <link rel="preload" href="img/loader/tablet-off.webp" as="image" fetchpriority="high">
-<link rel="modulepreload" href="3d/world.min.js?v=45">
+<link rel="modulepreload" href="3d/world.min.js?v=46">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -632,7 +635,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   capC(document.body);
   if(!motion)return;
   var els=[].slice.call(document.querySelectorAll('h1,main h2,.bye p'));
-  window.__letters=function(el,t){var i=el.matches('.bye p+p')?14:0;el.setAttribute('aria-label',t);el.classList.add('hw');el.textContent='';
+  window.__letters=function(el,t){var i=0;el.setAttribute('aria-label',t);el.classList.add('hw');el.textContent='';
     t.split(/([ \n]+)/).forEach(function(w){if(!w)return;if(/^[ \n]+$/.test(w)){el.appendChild(document.createTextNode(' '));return}
       var ws=document.createElement('span');ws.className='w';ws.setAttribute('aria-hidden','true');
       for(var k=0;k<w.length;k++){var c=document.createElement('span');c.className=w[k]==='C'?'ch C':'ch';c.textContent=w[k];c.style.setProperty('--i',i++);if(el.tagName==='H1'){c.setAttribute('data-c',w[k]);var z=document.createElement('span');z.className='zap';z.setAttribute('data-c',w[k]);c.appendChild(z)}ws.appendChild(c)}
@@ -642,9 +645,9 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   function go(el){el.classList.add('go');if(el===h1){setTimeout(charge,100);setInterval(charge,8000)}}
   var h1=document.querySelector('h1');new IntersectionObserver(function(e){h1.classList.toggle('far',!e[e.length-1].isIntersecting)}).observe(h1);
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go(e.target);io.unobserve(e.target)}})},{threshold:.6});
-  // the goodbye is written when the island has moved back to make room for it, one line after the other
-  addEventListener('goodbye',function(){[].forEach.call(document.querySelectorAll('.bye p'),go)},{once:true});
-  var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&(window.__bye||document.documentElement.classList.contains('no-world'))){go(e.target);io2.unobserve(e.target)}})},{rootMargin:'0px 0px -20% 0px'});
+  // the goodbye is written when the island has moved back to make room for it: first the question, then the answer (world.src.js says when)
+  var said=document.querySelectorAll('.bye p');addEventListener('goodbye',function(){go(said[0])},{once:true});addEventListener('answer',function(){go(said[1])},{once:true});
+  var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&(window.__bye>(e.target===said[1]?1:0)||document.documentElement.classList.contains('no-world'))){go(e.target);io2.unobserve(e.target)}})},{rootMargin:'0px 0px -20% 0px'});
   els.forEach(function(el){if(el.parentNode.parentNode.className==='bye')io2.observe(el);else if(el.tagName==='H1'){if(window.__revealed)setTimeout(function(){go(el)},250);else addEventListener('world-reveal',function(){setTimeout(function(){go(el)},250)},{once:true})}else io.observe(el)});
 })();
 </script>
@@ -716,7 +719,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   document.fonts&&document.fonts.load?Promise.all([document.fonts.load('25px "Hand Pen"'),document.fonts.load('16px "DM Sans"')]).then(start,start):start();
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=45" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=46" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.
@@ -727,7 +730,7 @@ if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.datas
   var W=0,H=0,LOOP=60,STEP=.25,hid=false;
   function rnd(a,b){return a+Math.random()*(b-a)}
   // each one different: radius, colour (warm gold, lime, mint, pale yellow), speed, blink rate
-  var K=[{r:13,c:[255,214,120],v:26,bl:1.6},{r:9,c:[170,255,120],v:38,bl:3.4},{r:11,c:[150,245,210],v:20,bl:1.1},{r:7,c:[240,255,170],v:46,bl:4.6},{r:10,c:[200,255,140],v:30,bl:2.3}];
+  var K=[{r:13,c:[255,214,120],v:26,bl:1.6},{r:11,c:[150,245,210],v:20,bl:1.1},{r:10,c:[200,255,140],v:30,bl:2.3}];
   // each is painted once on its own little canvas, then only moved and dimmed
   var F=K.map(function(k){var e=document.createElement('canvas'),x=e.getContext('2d'),c='rgba('+k.c.join()+',';e.width=e.height=60;
     if(x){var g=x.createRadialGradient(30,30,0,30,30,k.r*2);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.2,c+'.85)');g.addColorStop(1,c+'0)');x.fillStyle=g;x.fillRect(0,0,60,60)}cv.appendChild(e);

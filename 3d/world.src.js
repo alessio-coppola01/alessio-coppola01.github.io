@@ -39,9 +39,9 @@ const C = (h) => new Color(h);
 /* ---------- sky ---------- */
 const sky = new Mesh(new SphereGeometry(90, 32, 16), new ShaderMaterial({
   side: BackSide, depthWrite: false, fog: false,
-  uniforms: { uTime: { value: 0 } },
+  uniforms: { uTime: { value: 0 }, uHush: { value: 0 } },
   vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
-  fragmentShader: `varying vec3 vP; uniform float uTime;
+  fragmentShader: `varying vec3 vP; uniform float uTime; uniform float uHush;
     void main(){
       float h = vP.y;
       vec3 top = vec3(.02,.045,.07), mid = vec3(.04,.11,.12), low = vec3(.07,.15,.14);
@@ -55,7 +55,7 @@ const sky = new Mesh(new SphereGeometry(90, 32, 16), new ShaderMaterial({
       float s = fract(sin(dot(q, vec3(12.9,78.2,37.7))) * 43758.5);
       float dot_ = 1. - smoothstep(.08, .3, length(fract(g3) - .5));   // round soft point, not a square cell
       col += step(.9965, s) * dot_ * smoothstep(.05,.4,h) * (.5 + .5*sin(uTime*1.5 + s*60.)) * .7;
-      gl_FragColor = vec4(col,1.);
+      gl_FragColor = vec4(col * (1. - .3 * uHush),1.);
     }`
 }));
 sky.renderOrder = -1; scene.add(sky);               // always the first thing drawn: the island may go further than the sky
@@ -273,30 +273,30 @@ const glowMat = new ShaderMaterial({
 });
 
 /* ---------- fireflies ---------- */
-const N = narrow() ? 70 : 150;
+const N = narrow() ? 34 : 74;
 const fly = new BufferGeometry();
 { const pos = [], col = [], size = [], ph = [];
   for (let i = 0; i < N; i++) { const a = R(0, 6.3), d = R(2, 11); pos.push(Math.cos(a) * d, R(-3, 7), Math.sin(a) * d);
     const c = rnd() < .75 ? C('#ffd27a') : C('#9ff5d8'); col.push(c.r, c.g, c.b); size.push(R(.12, .3)); ph.push(R(0, 60)); }
   fly.setAttribute('position', new Float32BufferAttribute(pos, 3)); fly.setAttribute('col', new Float32BufferAttribute(col, 3));
   fly.setAttribute('size', new Float32BufferAttribute(size, 1)); fly.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
-const flyMat = glowMat.clone(); flyMat.uniforms.uFar = { value: new Vector3() }; flyMat.uniforms.uAsp = { value: 1 };   // where the island is on screen while it goes away: around it they are far too, so they look small
-flyMat.vertexShader = `uniform vec3 uFar; uniform float uAsp; attribute float size; attribute vec3 col; attribute float ph; varying vec3 vC; varying float vA; uniform float uTime; uniform float uPix;
+const flyMat = glowMat.clone(); flyMat.uniforms.uFar = { value: new Vector3() }; flyMat.uniforms.uAsp = { value: 1 }; flyMat.uniforms.uHush = { value: 0 };   // where the island is on screen while it goes away: around it they are far too, so they look small
+flyMat.vertexShader = `uniform vec3 uFar; uniform float uAsp; uniform float uHush; attribute float size; attribute vec3 col; attribute float ph; varying vec3 vC; varying float vA; uniform float uTime; uniform float uPix;
   void main(){ vec3 p = position; float t = uTime * .35 + ph;
     p += vec3(sin(t) * .6 + sin(t * 2.3) * .2, sin(t * .7) * .5, cos(t * .9) * .6);
     vec4 mv = modelViewMatrix * vec4(p,1.); gl_Position = projectionMatrix * mv;
-    gl_PointSize = size * uPix * 300. / -mv.z * mix(1., .14 + .86 * smoothstep(.12, 1., length((gl_Position.xy / gl_Position.w - uFar.xy) * vec2(uAsp, 1.))), uFar.z); vC = col; vA = pow(.5 + .5 * sin(uTime * 2.2 + ph * 3.), 2.); }`;
+    gl_PointSize = size * uPix * 300. / -mv.z * mix(1., .14 + .86 * smoothstep(.12, 1., length((gl_Position.xy / gl_Position.w - uFar.xy) * vec2(uAsp, 1.))), uFar.z); vC = col; vA = pow(.5 + .5 * sin(uTime * 2.2 + ph * 3.), 2.) * (1. - .85 * uHush); }`;
 const flies = new Points(fly, flyMat); world.add(flies);
 
 /* ---------- a swarm that comes from the island, further and further away, to the mailbox ---------- */
-const SWARM = 84, swarm = { k: [], v: [], a: [], b: [], hue: [] }, trail = new BufferGeometry(), post = document.querySelector('.mbox'), head = document.querySelector('#contact h2'), lines = document.querySelector('#contact p');
+const SWARM = 40, swarm = { k: [], v: [], a: [], b: [], hue: [] }, trail = new BufferGeometry(), post = document.querySelector('.mbox'), head = document.querySelector('#contact h2'), lines = document.querySelector('#contact p');
 { const size = [], ph = [];
   for (let i = 0; i < SWARM; i++) { swarm.k.push(rnd()); swarm.v.push(R(.035, .075)); swarm.a.push(R(-1, 1)); swarm.b.push(R(0, 60)); size.push(.7 + rnd() * .5); ph.push(R(0, 60)); swarm.hue.push(rnd() < .8 ? [.5, 1, .38] : [1, .82, .45]); }
   trail.setAttribute('position', new BufferAttribute(new Float32Array(SWARM * 3), 3)); trail.setAttribute('col', new BufferAttribute(new Float32Array(SWARM * 3), 3));
   trail.setAttribute('size', new Float32BufferAttribute(size, 1)); trail.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
 const swarmPts = new Points(trail, glowMat); swarmPts.frustumCulled = false; swarmPts.visible = false; scene.add(swarmPts);
 /* ---------- the air the camera backs away through: specks come in from beside the eye and are drawn towards the island ---------- */
-const WAKE = PHONE ? 46 : 70, wake = [], air = new BufferGeometry(), airPts = new Points(air, swarmPts.material); airPts.frustumCulled = false; airPts.visible = false; scene.add(airPts);
+const WAKE = PHONE ? 22 : 34, wake = [], air = new BufferGeometry(), airPts = new Points(air, swarmPts.material); airPts.frustumCulled = false; airPts.visible = false; scene.add(airPts);
 { const size = [], ph = []; for (let i = 0; i < WAKE; i++) { wake.push([R(0, Math.PI * 2), R(.35, 1.5), i / WAKE, rnd() < .3 ? [.85, .7, .42] : [.5, .72, .5]]); size.push(.5 + rnd() * .6); ph.push(R(0, 60)); }
   for (const k of ['position', 'col']) air.setAttribute(k, new BufferAttribute(new Float32Array(WAKE * 3), 3)); air.setAttribute('size', new Float32BufferAttribute(size, 1)); air.setAttribute('ph', new Float32BufferAttribute(ph, 1)); }
 // gone: how far back we are, in screens: it follows the scroll, so when the hand stops the camera stops too
@@ -326,7 +326,7 @@ function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
     const g = Math.pow(k, 1.45), s = s0 + 2.2 * Math.pow(g, 1.5), m = u / s, near = (1 - g) ** 5, amp = (ah * .7 * (1 - g) + wide * Math.min(1, g * 1.7) * Math.min(1, (y1 - ay) / (.7 * H))) * (1 - Math.pow(g, 4) * .92);
     const x = ax + (at.x - ax) * near + (x1 - ax) * MathUtils.smoothstep(g, 0, .84) + (Math.sin(g * 8 + 2.6) * .3 + swarm.a[i] * .17 + Math.sin(t * .9 + swarm.b[i]) * .03) * amp;
     const y = ay + (at.y - ay) * near + g * (y1 - ay) - Math.sin(Math.PI * g) * came * Math.abs(x1 - ax) * .3 + Math.sin(t * 1.3 + swarm.b[i] * 2) * 8 * s;
-    let f = i < many ? Math.min(1, k * 7) * Math.min(1, (1 - k) * 12) * (2.6 - 1.6 * Math.min(1, g * 2)) * at.o : 0;
+    let f = i < many ? Math.min(1, k * 7) * Math.min(1, (1 - k) * 12) * (2.6 - 1.6 * Math.min(1, g * 2)) * at.o * (1 - .8 * Math.max(0, said)) : 0;
     if (n) f *= 1 - .62 * MathUtils.smoothstep(y, txt - 30, txt) * (1 - MathUtils.smoothstep(y, box - 20, box + 10));   // on phones they pass behind the words: dimmer there
     if (bye1) f *= 1 - .8 * said * MathUtils.smoothstep(y, bye1.top - 26, bye1.top - 2) * (1 - MathUtils.smoothstep(y, bye1.bottom + 2, bye1.bottom + 26));
     p.setXYZ(i, (x + ox - W / 2) * m, (H / 2 - y - oy) * m, -D / s); c.setXYZ(i, swarm.hue[i][0] * f, swarm.hue[i][1] * f, swarm.hue[i][2] * f);
@@ -338,7 +338,7 @@ function stepSwarm(dt, at, n, ox, oy, came, txt, bye1) {
 // Under the first words they leave the island and wander down, out of the lower edge of the screen: the way is down.
 // No two are alike: each has its own way, pace, size and blink, it swerves, slows down and starts again.
 // With the first scroll they dive out of it, back at the top they come up again. Here positions are points of the screen, so the scroll never moves them
-const GUIDES = 14, first = document.querySelector('.hero'), call = first.querySelector('.btn'), guides = [], gGeo = new BufferGeometry();
+const GUIDES = 8, first = document.querySelector('.hero'), call = first.querySelector('.btn'), guides = [], gGeo = new BufferGeometry();
 for (const [k, n] of [['position', 3], ['col', 3], ['size', 1], ['lit', 1]]) gGeo.setAttribute(k, new BufferAttribute(new Float32Array((GUIDES + 5) * n), n));   // the last five are the ones that wander over the page (index.html): wherever this canvas is drawn at every frame they are drawn here, where they cost nothing
 const gMat = new ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false, uniforms: { uPix: { value: 1 } },
   vertexShader: `attribute vec3 col; attribute float size; attribute float lit; uniform float uPix; varying vec3 vC; varying float vA;
@@ -374,7 +374,7 @@ function stepGuides(dt) {
   const off = !reduce && sy > (gOff ? 40 : 12), turn = off !== gOff, p = gGeo.attributes.position, lit = gGeo.attributes.lit; let any = !off;
   if (turn) { gOff = off; dived = false; for (const g of guides) { if (off && g.v < .01) { g.to = g.x * .7 + gX * .3 + g.r; g.end = Math.max(g.deep, g.y + 230 - F); } g.from = g.v; g.q = off ? 0 : -g.h * .44; } }      // from where each is
   const free = window.__free, all = reduce ? Math.max(0, 1 - sy / 90) : MathUtils.smoothstep(gAge, 1.1, 2.7);
-  for (let i = 0; i < 5; i++) { const w = free && free[i], j = GUIDES + i; lit.setX(j, w ? w.o : 0); if (w) { p.setXYZ(j, w.x / W * 2 - 1, 1 - w.y / F * 2, 0); if (gGeo.attributes.size.getX(j) !== Math.fround(w.d)) { gGeo.attributes.size.setX(j, w.d); gGeo.attributes.col.setXYZ(j, ...w.c); gGeo.attributes.size.needsUpdate = gGeo.attributes.col.needsUpdate = true; } } }
+  for (let i = 0; i < 5; i++) { const w = free && free[i], j = GUIDES + i; lit.setX(j, w ? w.o * (1 - .8 * Math.max(0, said)) : 0); if (w) { p.setXYZ(j, w.x / W * 2 - 1, 1 - w.y / F * 2, 0); if (gGeo.attributes.size.getX(j) !== Math.fround(w.d)) { gGeo.attributes.size.setX(j, w.d); gGeo.attributes.col.setXYZ(j, ...w.c); gGeo.attributes.size.needsUpdate = gGeo.attributes.col.needsUpdate = true; } } }
   p.needsUpdate = lit.needsUpdate = true;
   if (window.__revealed) gAge += dt; if (!off && !reduce) gT += dt;
   if (off && dived) { gPts.visible = !!free; return; }
@@ -488,7 +488,7 @@ function run(now, y, at) {
 function braking(now, dt) {
   const y = scrollY, at = (y - cTop) / vh;
   speed += ((y - was) / vh / Math.max(dt, .004) - speed) * .5; was = y;
-  if (at < -1.02) { armed = true; seen = rests = 0; } else if (at > 1.2 || seen > 1.6) armed = false;
+  if (at < -1.02) { armed = true; seen = rests = 0; } else if (at > 1.65 || seen > 1.6) armed = false;
   if (!brake) {
     if (!armed || finger || now - push > 500 || speed < .9 || at < -MathUtils.clamp(speed * .15, .1, .9)) return run(now, y, at);
     const to = at < 0 ? cTop : y + Math.max(.05, Math.min(.07 * speed, .24, 1.25 - at)) * vh, d = to - y; rests++;
@@ -569,6 +569,8 @@ function frame(now) {
     const say = MathUtils.smoothstep(s, -.85, -.6) * MathUtils.smoothstep(sr, -.34, -.24) * (1 - MathUtils.smoothstep(Math.max(s, sr), end - .85, end - .6));
     if (say > .5 && sr > -.05) seen += took;
     if (say !== said) { said = say; words.style.opacity = say; if (say > .02 && !window.__bye) { window.__bye = 1; dispatchEvent(new Event('goodbye')); } }
+    // two beats: first the question alone, then, going on or after a moment, the answer
+    if (window.__bye === 1 && (s > .38 || seen > 2.2)) { window.__bye = 2; dispatchEvent(new Event('answer')); }
     if (n) at.y = mix(at.y, Math.min(at.y, wTop + Math.max(0, -sr) * vh - 14 - at.h / 2), MathUtils.smoothstep(back, 0, .5));   // on phones always above the words
     // the sky turns to the view of the contacts, and the island is put where it has to be
     bx = n ? ox : mix(ox, -.25 * W, back); by = n ? oy : mix(oy, H * .05, back);
@@ -583,9 +585,10 @@ function frame(now) {
     fog.color.copy(night).lerp(haze, leave * back); fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance, thicker if the title has got there first
     flyMat.uniforms.uFar.value.set(at.x / W * 2 - 1, 1 - at.y / F * 2, at.o); flyMat.uniforms.uAsp.value = W / F;
   } else if (leaving) { leaving = false; clear(1); isle.position.set(0, 0, 0); scene.fog.color.copy(night); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
+  sky.material.uniforms.uHush.value = flyMat.uniforms.uHush.value = Math.max(0, said);     // while the goodbye is there, everything around it goes quiet
   window.__isle = at;                                                                    // the fireflies of the page look at it too
   const wy = wTop + Math.max(0, -sr) * vh;
-  stepAir(Math.min(s, 0) * .5 + leave * 1.6, at ? at.x : 0, at ? at.y : 0, bx, by, at ? MathUtils.smoothstep(s, -.7, 0) * (1 - MathUtils.smoothstep(sr, end - .35, end)) : 0);
+  stepAir(Math.min(s, 0) * .5 + leave * 1.6, at ? at.x : 0, at ? at.y : 0, bx, by, at ? MathUtils.smoothstep(s, -.7, 0) * (1 - MathUtils.smoothstep(sr, end - .35, end)) * (1 - .8 * said) : 0);
   // backing away, the mailbox comes in from beside the eye: large at first, then it finds its place
   const big = reduce ? 1 : 1 + (n ? .5 : .32) * (1 - MathUtils.smoothstep(sr, end - .95, end - .06)); if (big !== close) { close = big; box3d.style.scale = big === 1 ? '' : big.toFixed(3); }
   stepSwarm(dt, at, n, bx, by, MathUtils.smoothstep(sr, end - .8, end - .05), title, n && said > 0 ? { top: wy, bottom: wy + wH } : null);
@@ -677,7 +680,7 @@ function mountProp(cv) {
   let sw = null;
   // the letter waits half out of the slot: it peeks out now and then, comes up under the pointer and drops in with a click
   let env = null, lift = 0, gone = 0, IN = 0, up = 0, was = 0, late = 0, shake = 0; const FALL = matchMedia('(hover:hover) and (pointer:fine)').matches ? .42 : .62;   // up, was: where the letter was at the click, and how fast it was moving
-  const SW = 28, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
+  const SW = 11, swPos = new Float32Array(SW * 3), swA = new Float32Array(SW), swS = new Float32Array(SW);
   const swV = [], swLife = new Float32Array(SW), swAge = new Float32Array(SW).fill(1e9), swPh = new Float32Array(SW);
   for (let i = 0; i < SW; i++) swV.push(new Vector3());
   const swGeo = new BufferGeometry();
