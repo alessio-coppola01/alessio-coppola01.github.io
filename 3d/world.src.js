@@ -4,7 +4,8 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Points, SphereGeometry, BufferGeometry,
   Float32BufferAttribute, ShaderMaterial, HemisphereLight, DirectionalLight, BackSide, AdditiveBlending,
   Vector3, MathUtils, SRGBColorSpace, Box3, FileLoader, Texture, DataTexture, LinearFilter,
-  LinearMipmapLinearFilter, BufferAttribute, BoxGeometry, MeshStandardMaterial
+  LinearMipmapLinearFilter, BufferAttribute, BoxGeometry, MeshStandardMaterial,
+  NormalBlending, CustomBlending, ConstantAlphaFactor, OneMinusConstantAlphaFactor
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -461,6 +462,10 @@ const measure = () => { pageH = document.documentElement.scrollHeight; workTop =
   const bench = document.querySelector('#toolkit canvas.prop');
   if (bench) { const b = bench.getBoundingClientRect(); bTop = b.top + scrollY; bEnd = Math.min(b.bottom + scrollY - 60, cTop - 1.02 * vh); } };
 measure(); new ResizeObserver(measure).observe(document.body);
+// how much of the island is there, 0 → 1. Only the way it is blended changes: its shader stays the same, so nothing has to be compiled on the way
+let there = 1;
+const clear = (o) => { if (o === there) return; there = o; isle.visible = o > 0;
+  isle.traverse((m) => { if (m.isMesh) { m.material.blending = o < 1 ? CustomBlending : NormalBlending; m.material.blendSrc = ConstantAlphaFactor; m.material.blendDst = OneMinusConstantAlphaFactor; m.material.blendAlpha = o; } }); };
 const away = new Vector3(), mix = MathUtils.lerp; const PACE = .8;                            // screens per second, going away; it comes into place much faster
 // Whoever flicks fast towards the goodbye would miss it: there, and only there, the page brakes. It takes over at the speed it has and lets it
 // die out on the goodbye. If the next pushes come before there was time to read, they glide less far; after that everything is free. Slow scrolling, menu links and a finger on the screen are never touched
@@ -568,13 +573,16 @@ function frame(now) {
     // the sky turns to the view of the contacts, and the island is put where it has to be
     bx = n ? ox : mix(ox, -.25 * W, back); by = n ? oy : mix(oy, H * .05, back);
     lens(mix(ang, -.1 + Math.sin(t * .22) * .07 + cmx * .12, back), mix(dist, 16, back), mix(ht, 2.8 - cmy * .6, back), mix(ly, 1.2, back), bx, by);
-    const over = Math.min(at.y + at.h / 2, title + tEnd - hTop) - Math.max(at.y - at.h / 2, title);          // on phones the title passes in front of it: the haze thickens meanwhile
-    const d = isleTall / (at.h * u1), f = Math.max(leave * (n ? .48 : .55), n ? .72 * MathUtils.clamp(over / 60, 0, 1) : 0), fog = scene.fog;
-    away.set((at.x + bx - W / 2) * u1 * d, (H / 2 - at.y - by) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
+    // on phones the title and the island never meet: before the words reach it, it is lost in the haze; it comes out again below them, next to the mailbox, once that is in place
+    const q = at.y + at.h / 2 - title, met = n && q > 0, ix = met ? x1 : at.x, iy = met ? pTop + pH * .27 + title - hTop : at.y, ih = met ? h1 : at.h;
+    const o = !n ? 1 : met ? MathUtils.smoothstep(sr, end - .6, end - .27) : 1 - MathUtils.smoothstep(q, -90, -10);
+    clear(o);
+    const d = isleTall / (ih * u1), f = Math.max(leave * (n ? .48 : .55), 1 - o), fog = scene.fog;
+    away.set((ix + bx - W / 2) * u1 * d, (H / 2 - iy - by) * u1 * d, -d).applyMatrix4(camera.matrixWorld);
     isle.position.copy(world.worldToLocal(away)).sub(isleMid);
     fog.color.copy(night).lerp(haze, leave * back); fog.near = mix(22, d - f * d, back); fog.far = Math.max(mix(60, 2 * d - f * d, back), fog.near + 1);   // the haze of distance, thicker if the title has got there first
     flyMat.uniforms.uFar.value.set(at.x / W * 2 - 1, 1 - at.y / F * 2, at.o); flyMat.uniforms.uAsp.value = W / F;
-  } else if (leaving) { leaving = false; isle.position.set(0, 0, 0); scene.fog.color.copy(night); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
+  } else if (leaving) { leaving = false; clear(1); isle.position.set(0, 0, 0); scene.fog.color.copy(night); scene.fog.near = 22; scene.fog.far = 60; flyMat.uniforms.uFar.value.z = 0; words.style.opacity = said = 0; }
   window.__isle = at;                                                                    // the fireflies of the page look at it too
   const wy = wTop + Math.max(0, -sr) * vh;
   stepAir(Math.min(s, 0) * .5 + leave * 1.6, at ? at.x : 0, at ? at.y : 0, bx, by, at ? MathUtils.smoothstep(s, -.7, 0) * (1 - MathUtils.smoothstep(sr, end - .35, end)) : 0);
