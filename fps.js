@@ -8,6 +8,8 @@
   var js=0,last=0,y=0,moved=-1e9,on=false,ready=0,t0=0,bad=[],long=[],dots=[],cv,gal,box,num,tip,few=0,since=0,h=innerHeight,full=1e9;
   var STEPS=['\u2193 1 di 3: scorri piano fino in fondo','\u2191 2 di 3: ora torna su, fino in cima','\u2193 3 di 3: scendi di nuovo fino in fondo','Fatto, un attimo...'],NAMES=['1\u00aa discesa','risalita','2\u00aa discesa'],pass=0,left=0,took=[],aside=0,turned=false,wide=0;
   W.__fps=true;
+  // which version of the site this is: the date the server gives to the page. Asked at once, because Safari forgets it later; without one a browser answers with the time of now
+  var made=new Date(d.lastModified);made=Date.now()-made>20000?made.toLocaleString('it-IT'):'';
 
   // the work of every animation of the page, added up frame by frame, and the name of the heaviest
   var top=0,who='';
@@ -58,7 +60,8 @@
   function share(a,b){var c=0;for(var i=0;i<n;i++)if(DT[i]>=a&&DT[i]<b)c++;return Math.round(c*100/(n||1))+'%'}
   function report(idle,ok){device(function(D){
     var c=navigator.connection,m=performance.memory,by=performance.getEntriesByType('resource').reduce(function(s,e){return s+(e.transferSize||0)},0),all=function(){return true},
-      R='PROVA FPS 3, '+verdict().txt+'\n'+new Date().toLocaleString('it-IT')+'\n'+
+      R='PROVA FPS 4, '+verdict().txt+'\n'+new Date().toLocaleString('it-IT')+'\n'+
+      'Versione del sito: '+(made?'pubblicata '+made:'sconosciuta')+'\n'+
       'Tempi: '+(took.length?took.map(function(t,i){return NAMES[i]+' '+t.toFixed(0)+' s'}).join(', '):'nessun passo finito')+'\n'+
       'Dispositivo: '+D[0]+'\nGrafica: '+D[1]+'\n'+
       'Schermo: finestra '+innerWidth+'x'+innerHeight+', intero '+screen.width+'x'+screen.height+', densità '+(+devicePixelRatio).toFixed(2)+'\n'+
