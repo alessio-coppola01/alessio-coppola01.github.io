@@ -6,7 +6,7 @@
   var MAX=90000,DT=new Float32Array(MAX),JS=new Float32Array(MAX),AT=new Uint8Array(MAX),n=0;            // one line per frame: how long it took, how much of it was the page's own work, where (place * 2 + moving + pass * 16)
   var PLACES=[['.hero','Prima schermata'],['#work','Lavori'],['#about','Chi sono'],['#toolkit','Strumenti'],['.bye','Saluto'],['#contact','Contatti'],[0,'Galleria']],tops=[];
   var js=0,last=0,y=0,moved=-1e9,on=false,ready=0,t0=0,bad=[],long=[],dots=[],cv,gal,box,num,tip,few=0,since=0,h=innerHeight,full=1e9;
-  var STEPS=['\u2193 1 di 3: scorri piano fino in fondo','\u2191 2 di 3: ora torna su, fino in cima','\u2193 3 di 3: scendi di nuovo fino in fondo','Fatto, un attimo...'],NAMES=['1\u00aa discesa','risalita','2\u00aa discesa'],pass=0,left=0,took=[],aside=0,turned=false,wide=0;
+  var STEPS=['\u2193 1 di 3: scorri piano fino in fondo','\u2191 2 di 3: ora torna su, fino in cima','\u2193 3 di 3: scendi di nuovo fino in fondo','Fatto, un attimo...'],NAMES=['1\u00aa discesa','risalita','2\u00aa discesa'],pass=0,left=0,took=[],aside=0,turned=false,wide=0,busy=false,hush;
   W.__fps=true;
   // which version of the site this is: the date the server gives to the page. Asked at once, because Safari forgets it later; without one a browser answers with the time of now
   var made=new Date(d.lastModified);made=Date.now()-made>20000?made.toLocaleString('it-IT'):'';
@@ -32,7 +32,10 @@
   // the end of the page or its top reached: on to the next step. After the last one it closes by itself
   function lead(t){if(pass>2)return;var up=pass===1,there=up?y<h*.05:y+h>full-h*.08,off=up?y+h<full-h*.12:y>h*.08;
     if(!left&&off)left=t;if(!there||!left)return;
-    took[pass++]=(t-left)/1000;left=0;tip.textContent=STEPS[pass];box.style.background='#2f6b48';setTimeout(function(){box.style.background='#0b1512'},1400);if(pass>2)setTimeout(stop,2500)}
+    took[pass++]=(t-left)/1000;left=0;if(faults().length)return stop();
+    clearTimeout(hush);tip.textContent=STEPS[pass];box.style.background='#2f6b48';setTimeout(function(){box.style.background='#0b1512'},1400);if(pass>2)setTimeout(stop,2500)}
+  // while the test runs the page can only be scrolled: a link or the menu would jump over some of it
+  addEventListener('click',function(e){if(!busy||box.contains(e.target))return;e.preventDefault();e.stopImmediatePropagation();tip.textContent='Per ora solo scorrere: i link tornano alla fine';clearTimeout(hush);hush=setTimeout(function(){tip.textContent=STEPS[pass]},2200)},true)
   addEventListener('scroll',function(){y=scrollY;moved=now()},{passive:true});
   d.addEventListener('visibilitychange',function(){last=now();js=0;if(on&&d.hidden)aside++});
 
@@ -48,10 +51,13 @@
   function row(name,k){var F=[],L=[],S=[],any=0;for(var q=0;q<3;q++){var c=0,s=0,w=0,ok=function(i){return AT[i]>>4===q&&(AT[i]&15)>>1===k};for(var i=0;i<n;i++)if(ok(i)){c++;s+=DT[i];if(DT[i]>50)w++}
       any+=c;F.push(s<200?'-':Math.round(c*1000/s));L.push(s<200?'-':Math.round(1000/pick(DT,.99,ok)));S.push(s<200?'-':w)}
     return any?name+': fps '+F.join(' / ')+', 1% peggiore '+L.join(' / ')+', scatti '+S.join(' / ')+'\n':''}
-  // is this a test to compare with the others? Why not, if it is not
-  function verdict(){var no=[],but=[];if(pass<3)no.push('fermata al passo '+(pass+1)+' di 3');if(turned)no.push('schermo girato o finestra cambiata');
-    took.forEach(function(t,i){if(i!==1&&t<4)no.push(NAMES[i]+' troppo veloce')});if(aside)but.push('pagina messa da parte '+aside+(aside>1?' volte':' volta'));for(var i=0,g=0;i<n;i++)if((AT[i]&15)>>1===6)g++;if(g)but.push('galleria aperta');
-    return{ok:!no.length,txt:(no.length?'DA RIFARE ('+no.join(', ')+')':'COMPLETA')+(but.length?', nota: '+but.join(', '):'')}}
+  // is this a test to compare with the others? Every step has to go through every section between the first and the last, without haste
+  function faults(){var no=[];took.forEach(function(t,q){var S=[0,0,0,0,0,0,0];for(var i=0;i<n;i++)if(AT[i]>>4===q)S[(AT[i]&15)>>1]+=DT[i];
+      var miss=PLACES.filter(function(p,k){return k>0&&k<5&&S[k]<(q===1?25:60)}).map(function(p){return p[1]});
+      if(q!==1&&t<4)no.push(NAMES[q]+' troppo veloce');else if(miss.length)no.push(NAMES[q]+' a salti, senza passare da '+miss.join(', '))});
+    if(turned)no.push('schermo girato o finestra cambiata');return no}
+  function verdict(){var no=faults(),but=[];if(pass<3&&!no.length)no.push('fermata al passo '+(pass+1)+' di 3');if(aside)but.push('pagina messa da parte '+aside+(aside>1?' volte':' volta'));
+    return{ok:!no.length,why:no.join(', '),txt:(no.length?'DA RIFARE ('+no.join(', ')+')':'COMPLETA')+(but.length?', nota: '+but.join(', '):'')}}
 
   function device(ok){var u=navigator.userAgentData,g='';try{var x=cv&&(cv.getContext('webgl2')||cv.getContext('webgl')),e=x&&x.getExtension('WEBGL_debug_renderer_info');g=x?x.getParameter(e?e.UNMASKED_RENDERER_WEBGL:x.RENDERER):''}catch(_){}
     var done=function(v){ok([(v&&v.model?v.model+', ':'')+(v&&v.platform?v.platform+' '+(v.platformVersion||''):navigator.platform||''),g||'nessuna'])};
@@ -60,7 +66,7 @@
   function share(a,b){var c=0;for(var i=0;i<n;i++)if(DT[i]>=a&&DT[i]<b)c++;return Math.round(c*100/(n||1))+'%'}
   function report(idle,ok){device(function(D){
     var c=navigator.connection,m=performance.memory,by=performance.getEntriesByType('resource').reduce(function(s,e){return s+(e.transferSize||0)},0),all=function(){return true},
-      R='PROVA FPS 4, '+verdict().txt+'\n'+new Date().toLocaleString('it-IT')+'\n'+
+      R='PROVA FPS 5, '+verdict().txt+'\n'+new Date().toLocaleString('it-IT')+'\n'+
       'Versione del sito: '+(made?'pubblicata '+made:'sconosciuta')+'\n'+
       'Tempi: '+(took.length?took.map(function(t,i){return NAMES[i]+' '+t.toFixed(0)+' s'}).join(', '):'nessun passo finito')+'\n'+
       'Dispositivo: '+D[0]+'\nGrafica: '+D[1]+'\n'+
@@ -86,7 +92,7 @@
     box=el('div','position:fixed;left:10px;bottom:10px;z-index:400;display:flex;align-items:center;gap:10px;max-width:calc(100% - 20px);padding:6px 6px 6px 14px;border-radius:28px;background:#0b1512;color:#eef3ea;font:600 15px/1.25 system-ui,sans-serif;transform:translateZ(0)');
     num=el('span','min-width:56px;white-space:nowrap;font-variant-numeric:tabular-nums','...');tip=el('span','flex:1;font-weight:500;font-size:15px',STEPS[0]);tip.setAttribute('role','status');
     var b=el('button',BTN+';background:#26382f;color:#eef3ea;font-weight:500','Stop');b.onclick=stop;box.appendChild(num);box.appendChild(tip);box.appendChild(b);d.body.appendChild(box);
-    setTimeout(function(){t0=last=since=now();few=0;js=0;on=true},600)}
+    setTimeout(function(){t0=last=since=now();few=0;js=0;on=true},600);busy=true}
   // before the report, one second with the page at rest and the 3D stopped: how many frames this phone gives when nobody asks it anything
   function rest(ok){var H=d.documentElement.classList,mine=!H.contains('away'),c=0,a;if(mine)H.add('away');raf(function f(t){if(!a)a=t;else c++;if(t-a<1000)return raf(f);if(mine)H.remove('away');ok(Math.round(c*1000/(t-a)))})}
   function stop(){if(!on)return;on=false;tip.textContent=STEPS[3];rest(function(idle){report(idle,function(R){var V=verdict();
@@ -99,7 +105,7 @@
       try{navigator.clipboard.writeText(R).then(ok,no)}catch(e){no()}};
     s.onclick=function(){navigator.share({text:R}).catch(function(){})};
     k.onclick=function(){var l=d.documentElement.lang;location.replace(location.pathname+'?fps'+(l==='en'?'':'&lang='+l))};      // from the beginning, as at the first visit
-    p.appendChild(el('strong','font-size:20px',V.ok?'Prova completata':'Prova non completa'));p.appendChild(el('span','',V.ok?'Ora tocca '+(navigator.share?'Condividi o ':'')+'Copia e manda il testo a chi te lo ha chiesto.':'Cos\u00ec non si pu\u00f2 confrontare con le altre: tocca Rifai la prova e segui i tre passi in basso.'));
-    p.appendChild(a);if(!V.ok)r.appendChild(k);if(navigator.share&&V.ok)r.appendChild(s);r.appendChild(c);if(V.ok)r.appendChild(k);p.appendChild(r);d.body.appendChild(p);(V.ok?c:k).focus({preventScroll:true})})})}
+    p.appendChild(el('strong','font-size:20px',V.ok?'Prova completata':'Prova non completa'));p.appendChild(el('span','',V.ok?'Ora tocca '+(navigator.share?'Condividi o ':'')+'Copia e manda il testo a chi te lo ha chiesto.':'Motivo: '+V.why+'. Cos\u00ec non si pu\u00f2 confrontare con le altre: tocca Rifai la prova e segui i tre passi, solo scorrendo.'));
+    p.appendChild(a);if(!V.ok)r.appendChild(k);if(navigator.share&&V.ok)r.appendChild(s);r.appendChild(c);if(V.ok)r.appendChild(k);p.appendChild(r);d.body.appendChild(p);busy=false;(V.ok?c:k).focus({preventScroll:true})})})}
   if(W.__revealed)start();else addEventListener('world-reveal',start,{once:true});
 })();
