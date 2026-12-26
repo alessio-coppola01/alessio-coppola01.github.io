@@ -124,7 +124,7 @@ h1.far .zap{display:none}   /* out of sight, at rest */
 .role{font-size:clamp(38px,3.4vw,52px);line-height:1;margin-top:clamp(30px,calc(var(--v)*5),52px)}
 .hero .btn{margin:clamp(14px,calc(var(--v)*2.6),26px) 0 0 -16px}
 .btn,.role{white-space:nowrap}
-.field{font-size:clamp(11px,min(4vw,15px + .2vw),18px);line-height:1.4;white-space:nowrap;opacity:var(--soft);margin-top:10px}
+.field{font-size:calc(clamp(11px,min(4vw,15px + .2vw),18px)*var(--m,1));line-height:1.4;white-space:nowrap;opacity:var(--soft);margin-top:10px}
 @media (max-height:500px){.field{display:none}}   /* phone on its side: no room under the role */
 .hero .btn{transition:opacity .45s .15s,transform .45s .15s}   /* the invitation is for who is at the top: with the first scroll it goes, and comes back up there */
 .hero.gone .btn:not(:focus-visible){opacity:0;transform:translateY(60px);pointer-events:none;transition:opacity .2s,transform .3s ease-out}
@@ -271,7 +271,6 @@ footer a{display:inline-block;line-height:44px;text-decoration:underline;text-un
   .no-world .bye{background-position:50% 19%;background-size:auto calc(var(--s)*48)}
   .bye p{font-size:calc(clamp(23px,calc(var(--in)/13.4),40px)*var(--n,1));line-height:1.32;max-width:none}
   .bye p:first-child{font-size:calc(clamp(32px,calc(var(--in)/7.9),66px)*var(--n,1));line-height:1.12}
-  .bye p:first-child:lang(de){font-size:calc(clamp(30px,calc(var(--in)/9.2),62px)*var(--n,1))}
   /* as large as the space left by the text allows; the negative margins take up the empty rim around the model */
   .mbox{--w:clamp(130px,min(62vw,calc(var(--s)*34),calc(var(--s)*100) - 530px),380px);position:relative;display:flow-root;transform:none;top:0;right:0;width:var(--w);margin:calc(var(--s)*1.8 + var(--w)*.13 + 8px) auto calc(54px - var(--w)*.1 + clamp(8px,calc(var(--s)*2.9),34px) + var(--two,0px))}
   .mbox .note{max-width:var(--in);font-size:clamp(13px,calc(var(--in)/24),14px)}
@@ -551,7 +550,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   </section>
 
   <div class="last">
-  <div class="bye"><div class="wrap"><p role="note" data-t>Leaving the island?</p><p role="note" data-t>Leave me a letter before you go.</p></div></div>
+  <div class="bye"><div class="wrap"><p role="note" data-t>Are you leaving?</p><p role="note" data-t>Leave me a letter, so I can read it when&nbsp;I&nbsp;return.</p></div></div>
   <section id="contact">
     <div class="wrap"><div class="in">
       <h2 data-t>Have a character, creature or asset in mind?</h2>
@@ -576,7 +575,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
 // data-t marks what is written, data-t-label what is read aloud, data-t-alt the pictures, data-t-title the small labels of the mouse.
 // The choice lives in the address (?lang=de): nothing is stored on the device
 var WORDS={en:{}},ASKED=(/[?&]lang=(it|de|fr|es)\b/.exec(location.search)||[])[1];function __words(l,w){WORDS[l]=w}
-if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=10"><\/script>');
+if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=11"><\/script>');
 </script>
 <script>
 (function(){
@@ -584,12 +583,12 @@ if(ASKED)document.write('<script src="lang/'+ASKED+'.js?v=10"><\/script>');
   function say(k){return WORDS[H.lang]&&WORDS[H.lang][k]||k}
   window.__say=say;
   window.__pair=function(el,k){el.dataset.t='';el.en=el.en||{};el.en.t=k;el.textContent=say(k)};   // a text that the page changes by itself
-  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=10';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
+  window.__need=function(l,ok){if(WORDS[l])return ok&&ok();var x=d.createElement('script');x.src='lang/'+l+'.js?v=11';x.onload=function(){if(WORDS[l]&&ok)ok()};d.head.appendChild(x)};
   // an address of this site in the language of the moment
   function to(h){var m=/^([^?#]*)[^#]*(#.*)?$/.exec(h),l=H.lang;return /privacy/.test(m[1])?m[1]+(l==='en'?'':'#'+l):m[1]+(l==='en'?'':'?lang='+l)+(m[2]||'')}
   function put(l,first){H.lang=l;
     KIND.forEach(function(k){[].forEach.call(d.querySelectorAll('[data-'+k[1]+']'),function(el){var w=k[0]==='t',hw=el.classList.contains('hw'),n=el.dataset[k[0]],t;el.en=el.en||{};
-      if(el.en[k[0]]==null)el.en[k[0]]=w?(hw?el.getAttribute('aria-label'):el.textContent.replace(/\s+/g,' ').trim()):el.getAttribute(k[2]);if(first&&l==='en')return;
+      if(el.en[k[0]]==null)el.en[k[0]]=w?(hw?el.getAttribute('aria-label'):el.textContent.replace(/[ \t\r\n]+/g,' ').trim()):el.getAttribute(k[2]);if(first&&l==='en')return;
       t=n&&WORDS[l][n]||say(el.en[k[0]]);if(!w)el.setAttribute(k[2],t);else if(window.__letters&&hw)__letters(el,t);else el.textContent=t})});
     [].forEach.call(d.querySelectorAll('.tongues button'),function(b){b.setAttribute('aria-pressed',b.lang===l)});
     var g=d.getElementById('lang');g.setAttribute('aria-label',say('Language')+': '+NAMES[l]);g.querySelector('.full').textContent=NAMES[l];g.querySelector('.short').textContent=l.charAt(0).toUpperCase()+l.charAt(1);
