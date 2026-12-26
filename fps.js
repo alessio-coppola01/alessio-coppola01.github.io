@@ -6,7 +6,7 @@
   var MAX=90000,DT=new Float32Array(MAX),JS=new Float32Array(MAX),AT=new Uint8Array(MAX),n=0;            // one line per frame: how long it took, how much of it was the page's own work, where (place * 2 + moving + pass * 16)
   var PLACES=[['.hero','Prima schermata'],['#work','Lavori'],['#about','Chi sono'],['#toolkit','Strumenti'],['.bye','Saluto'],['#contact','Contatti'],[0,'Galleria']],tops=[];
   var js=0,last=0,y=0,moved=-1e9,on=false,ready=0,t0=0,bad=[],long=[],dots=[],cv,gal,box,num,tip,few=0,since=0,h=innerHeight,full=1e9;
-  var STEPS=['\u2193 1 di 3: scorri piano fino in fondo','\u2191 2 di 3: ora torna su, fino in cima','\u2193 3 di 3: scendi di nuovo fino in fondo','Fatto, un attimo...'],NAMES=['1\u00aa discesa','risalita','2\u00aa discesa'],pass=0,left=0,took=[],aside=0,turned=false,wide=0,busy=false,hush;
+  var STEPS=['\u2193 1 di 3: scorri piano fino in fondo','\u2191 2 di 3: ora torna su, fino in cima','\u2193 3 di 3: scendi di nuovo fino in fondo','Fatto, un attimo...'],NAMES=['1\u00aa discesa','risalita','2\u00aa discesa'],pass=0,left=0,took=[],aside=0,turned=false,wide=0,busy=false,hush,lastIn=0;
   W.__fps=true;
   // which version of the site this is: the date the server gives to the page. Asked at once, because Safari forgets it later; without one a browser answers with the time of now
   var made=new Date(d.lastModified);made=Date.now()-made>20000?made.toLocaleString('it-IT'):'';
@@ -37,6 +37,7 @@
   // while the test runs the page can only be scrolled: a link or the menu would jump over some of it
   addEventListener('click',function(e){if(!busy||box.contains(e.target))return;e.preventDefault();e.stopImmediatePropagation();tip.textContent='Per ora solo scorrere: i link tornano alla fine';clearTimeout(hush);hush=setTimeout(function(){tip.textContent=STEPS[pass]},2200)},true)
   addEventListener('scroll',function(){y=scrollY;moved=now()},{passive:true});
+  addEventListener('world-part',function(e){if(/^(desk|post)$/.test(e.detail.k)&&e.detail.p>=1)lastIn=now()});   // the desk and the mailbox, the last to come
   d.addEventListener('visibilitychange',function(){last=now();js=0;if(on&&d.hidden)aside++});
 
   // what the browser itself says about its slow frames, where it does (Chrome and the like)
@@ -74,7 +75,7 @@
       'Limite del telefono a pagina ferma, senza disegnare nulla: '+idle+' fps\n'+
       'Fotogrammi: a 120 o quasi '+share(0,10.5)+', a 90 '+share(10.5,13.5)+', a 60 '+share(13.5,20)+', a 40 '+share(20,28)+', a 30 '+share(28,50)+', scatti '+share(50,1e9)+'\n'+
       'Processore: '+(navigator.hardwareConcurrency||'?')+' core, memoria '+(navigator.deviceMemory||'?')+' GB'+(m?', usati dalla pagina '+Math.round(m.usedJSHeapSize/1048576)+' MB':'')+'\n'+
-      'Caricamento: '+(ready/1000).toFixed(1)+' s, '+(by>3e4?(by/1048576).toFixed(1)+' MB':'file già nel telefono')+(c&&c.effectiveType?', rete '+c.effectiveType:'')+'\n'+
+      'Caricamento: '+(ready/1000).toFixed(1)+' s, '+(by>3e4?(by/1048576).toFixed(1)+' MB':'file già nel telefono')+(c&&c.effectiveType?', rete '+c.effectiveType:'')+(window.__ahead?', rete lenta: aperta prima, il resto a '+(lastIn?(lastIn/1000).toFixed(1)+' s':'?'):'')+'\n'+
       'Impostazioni: movimento ridotto '+(matchMedia('(prefers-reduced-motion:reduce)').matches?'sì':'no')+', testo x'+(+(getComputedStyle(d.documentElement).getPropertyValue('--big')||1)).toFixed(2)+', lingua '+d.documentElement.lang+'\n'+
       'Nitidezza 3D: '+dots.map(function(q,i){return (q.q?'x'+q.q:'3D spento')+(i?' da '+clock(q.t)+' in '+PLACES[q.p][1]:'')}).join(' > ')+'\n\n'+
       line('TUTTO',all)+NAMES.map(function(N,q){return line(N+', scorrendo',function(i){return AT[i]>>4===q&&AT[i]&1})}).join('')+line('da fermo',function(i){return !(AT[i]&1)})+

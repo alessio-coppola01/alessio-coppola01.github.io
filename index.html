@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>if(/^#(vorkthaal|skeleton|musclesim|barrel|eldrak)$/.test(location.hash))location.replace('gallery.html'+location.search+location.hash)</script>
-<script>if(/[?&]fps\b/.test(location.search))document.write('<script src="fps.js?v=5"><\/script>')</script><!-- the frame meter, only for who asks for it with ?fps -->
+<script>if(/[?&]fps\b/.test(location.search))document.write('<script src="fps.js?v=6"><\/script>')</script><!-- the frame meter, only for who asks for it with ?fps -->
 <meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alessio Coppola — 3D Artist</title>
@@ -394,7 +394,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   big();addEventListener('resize',big);document.addEventListener('visibilitychange',function(){if(!document.hidden)big()})})();
 </script>
 <link rel="preload" href="img/loader/tablet-off.webp" as="image" fetchpriority="high">
-<link rel="modulepreload" href="3d/world.min.js?v=53">
+<link rel="modulepreload" href="3d/world.min.js?v=54">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -423,8 +423,8 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   // the page opens when everything in it is ready, not before: nothing pops in while you look around. One rune per real phase:
   // 1 fonts + 3D engine · 2 island shape · 3 island colour + roughness · 4 island relief (normal map)
   // 5 every picture of the page, the desk, the mailbox, the colour check for forced dark modes, GPU warm-up, first frame and a quick look at how fast the phone is
-  var got={font:0,engine:0,shape:0,color:0,rough:0,normal:0,pics:0,desk:0,post:0,light:0,gpu:0,frame:0,test:0},asked=false;
-  function runes(){return[(got.font+got.engine)/2,got.shape,(got.color*356+got.rough*123)/479,got.normal,got.pics*.25+got.desk*.3+got.post*.1+got.light*.1+got.gpu*.15+got.frame*.05+got.test*.05]}
+  var got={font:0,engine:0,shape:0,color:0,rough:0,normal:0,pics:0,desk:0,post:0,light:0,gpu:0,frame:0,test:0,tools:0},asked=false;
+  function runes(){return[(got.font+got.engine)/2,got.shape,(got.color*356+got.rough*123)/479,got.normal,got.pics*.2+got.tools*.05+got.desk*.3+got.post*.1+got.light*.1+got.gpu*.15+got.frame*.05+got.test*.05]}
   var shown=0,t0=performance.now(),tp=t0,minT=seen?0:500,done=false;
   function show(){tab.classList.add('in')}if(ti.complete)show();else{ti.onload=show;ti.onerror=show}setTimeout(show,1200);
   function set(k,v){v=v==null?1:v;if(v>got[k]){got[k]=v;tp=performance.now()}}   // tp: last time something arrived
@@ -435,7 +435,12 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   function island(){'engine shape color rough normal'.split(' ').forEach(function(k){set(k)})}
   function no3d(){H.classList.add('no-world');island();'desk post light gpu frame test'.split(' ').forEach(function(k){set(k)})}
   var F=document.fonts;(F&&F.load?Promise.all([F.load("400 26px 'Hand Pen'"),F.load("400 16px 'DM Sans'")]):Promise.resolve()).then(function(){set('font')},function(){set('font')});
-  addEventListener('world-engine',function(){set('engine')});
+  // On a slow line (the code alone took more than a second to come) what is far down the page, the desk, the mailbox and the logos, is asked for after the island.
+  // If by the time the island is ready the rest would still take long, the page opens and the rest follows. Not for links that lead straight down there. Nothing of this is kept or sent
+  var FAR=['desk','post','tools'],later=false;
+  function slow(){var e=(performance.getEntriesByType?performance.getEntriesByType('resource'):[]).filter(function(e){return/world\.min\.js/.test(e.name)}).pop();return(e&&e.responseEnd||performance.now())>1000}
+  function ahead(){if(!later)return;for(var k in got)if(k!=='test'&&FAR.indexOf(k)<0&&got[k]<1)return;later=false;if(performance.now()>2500){window.__ahead=true;FAR.forEach(function(k){set(k)})}}
+  addEventListener('world-engine',function(){set('engine');window.__later=later=!quick&&!location.hash&&how!=='back_forward'&&slow()});
   addEventListener('world-part',function(e){tp=performance.now();set('engine');set(e.detail.k,e.detail.p)});
   addEventListener('world-island',island);
   addEventListener('world-gpu',function(){island();set('gpu')});
@@ -444,13 +449,17 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   // every picture of the page, loaded and decoded now instead of when scrolled to
   addEventListener('DOMContentLoaded',function(){
     if(H.classList.contains('no-world'))no3d();
-    var im=[].slice.call(document.querySelectorAll('main img')),n=im.length,left=n;
-    if(!n)set('pics');
+    function bring(k,im){var n=im.length,left=n;
+    if(!n)set(k);
     im.forEach(function(i){var again=0;
-      function one(){left--;set('pics',1-left/n)}
+      function one(){left--;set(k,1-left/n)}
       function ok(){i.decode?i.decode().then(one,one):one()}
       function ko(){if(again++)one();else setTimeout(function(){i.src=i.getAttribute('src')},900)}   // lost on the way: one more try
-      i.loading='eager';if(i.complete&&i.naturalWidth)return ok();i.addEventListener('load',ok,{once:true});i.addEventListener('error',ko);if(i.complete)ko()})});
+      i.loading='eager';if(i.complete&&i.naturalWidth)return ok();i.addEventListener('load',ok,{once:true});i.addEventListener('error',ko);if(i.complete)ko()})}
+    var im=[].slice.call(document.querySelectorAll('main img')),low=im.filter(function(i){return i.closest('#toolkit')}),sent=false;
+    function rest(){if(!sent){sent=true;bring('tools',low)}}
+    bring('pics',im.filter(function(i){return low.indexOf(i)<0}));
+    if(window.__later&&!H.classList.contains('no-world')){addEventListener('world-rest',rest);addEventListener('world-failed',rest)}else rest()});
   // it waits as long as things keep arriving; it lets people in anyway if nothing has come for a while, or after 45 seconds
   document.addEventListener('visibilitychange',function(){tp=performance.now()});
   var watch=setInterval(function(){var n=performance.now();if(done&&(!quick||got.engine))return clearInterval(watch);if(document.hidden)return;
@@ -461,7 +470,7 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
     setTimeout(function(){L.remove()},1500)}
   if(quick)addEventListener('DOMContentLoaded',function(){done=true;home();L.remove();window.__revealed=true;dispatchEvent(new Event('world-reveal'))});
   var lt=t0;(function tick(now){if(done)return;var dt=Math.min(.1,(now-lt)/1000);lt=now;
-    ask();var r=runes(),target=0;for(var i=0;i<5;i++)target+=Math.min(1,r[i])/5;
+    ahead();ask();var r=runes(),target=0;for(var i=0;i<5;i++)target+=Math.min(1,r[i])/5;
     if(target>.999)target=1;if(target>=1&&now-t0<minT)target=.99;
     shown+=(target-shown)*(1-Math.exp(-dt*(target<1?9:17)));if(target>=1&&shown>.97)shown=1;
     for(var i=0;i<5;i++){var f=Math.max(0,Math.min(1,shown*5-i));rn[i].style.setProperty('--f',f);rn[i].classList.toggle('full',f>=1)}
@@ -731,7 +740,7 @@ if(GOATCOUNTER&&!window.__fps){const sc=document.createElement('script');sc.asyn
   document.fonts&&document.fonts.load?Promise.all([document.fonts.load('25px "Hand Pen"'),document.fonts.load('16px "DM Sans"')]).then(start,start):start();
 })();
 </script>
-<script type="module" src="3d/world.min.js?v=53" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
+<script type="module" src="3d/world.min.js?v=54" onerror="window.dispatchEvent(new Event('world-failed'))"></script>
 <div id="trail" aria-hidden="true"></div>
 <script>
 // a few fireflies wander over the page, each its own: size, colour, pace and blink differ.

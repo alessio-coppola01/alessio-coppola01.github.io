@@ -231,7 +231,11 @@ const watchOver = (cv, out) => { let id = 0;
   cv.addEventListener('webglcontextrestored', () => clearInterval(id)); };
 const still = (cv) => { if (!cv.isConnected) return; const c = cv.cloneNode(false); c.classList.remove('ready'); c.classList.add('fb'); c.removeAttribute('style'); cv.replaceWith(c); };
 watchOver(canvas, () => { if (!gone) (window.__stay || ((f) => f()))(() => { failed(); document.querySelectorAll('canvas.prop').forEach(still); }); });
-fetched(loader, 'island-shape.glb', 'shape').then((g) => {
+const shape = fetched(loader, 'island-shape.glb', 'shape');
+// on a slow line (the page tells: see the loading screen) the island comes down first, alone, and what waits further down the page after it
+const landed = Promise.allSettled([shape, pieces.color, pieces.rough, pieces.normal]);
+landed.then(() => dispatchEvent(new Event('world-rest')));
+shape.then((g) => {
   part('shape', 1);
   const m = g.scene; m.scale.setScalar(5); m.position.y = .5; m.updateMatrixWorld(true);
   const box = new Box3().setFromObject(m); box.getCenter(isleMid); isleTall = box.max.y - box.min.y; isle.add(m);
@@ -433,7 +437,8 @@ function dots() {
 resize(); addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);      // also when the page itself changes the height
 
 let sy = scrollY, mx = 0, my = 0, cmx = 0, cmy = 0, cs = scrollY;
-addEventListener('scroll', () => { sy = scrollY; }, { passive: true });
+let rolled = 0;                                                  // when the page last moved
+addEventListener('scroll', () => { sy = scrollY; rolled = performance.now(); }, { passive: true });
 addEventListener('pointermove', (e) => { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; }, { passive: true });
 
 // where the contact section sits in the page (measured again whenever the page changes height)
@@ -686,8 +691,10 @@ function mountProp(cv) {
         gl_FragColor = vec4(c / al, al); }`
   });
   const name = cv.dataset.model.replace('.glb', ''), piece = name === 'mailbox' ? 'post' : name;
-  fetched(loader, cv.dataset.model, piece).then(async (g) => {
-    await honestModel(r, g, name).catch(() => {});
+  // a model that comes with the page already open is made ready when nobody is scrolling, or when it is about to be seen: no hitch for it
+  const quiet = () => new Promise((ok) => { (function wait() { if (!window.__revealed || on || performance.now() - rolled > 300) ok(); else setTimeout(wait, 90); })(); });
+  (window.__later ? landed : Promise.resolve()).then(() => fetched(loader, cv.dataset.model, piece)).then(async (g) => {
+    await quiet(); await honestModel(r, g, name).catch(() => {});
     const m = g.scene; m.updateMatrixWorld(true);
     const box = new Box3().setFromObject(m), size = box.getSize(new Vector3()), c = box.getCenter(new Vector3());
     m.position.sub(c); holder.add(m);
@@ -703,6 +710,7 @@ function mountProp(cv) {
     cam.position.set(0, size.y * .22, d); cam.lookAt(0, 0, 0);
     // drawn once behind the loading screen, so it does not stutter when the page reaches it
     fit(); try { await r.compileAsync(sc, cam); } catch (e) { /* it compiles at the first frame */ }
+    await quiet();
     r.render(sc, cam); ready = true; cv.classList.add('ready');
   }).catch(() => cv.classList.add('fb')).then(() => part(piece, 1));   // model missing: show the still
   // resize only when the canvas really changes size: phone address bars fire resize events while scrolling,
