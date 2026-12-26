@@ -120,7 +120,6 @@ h1 .zap{position:absolute;left:.3em;top:.6em;opacity:0;pointer-events:none}
 h1 .zap::before{content:attr(data-c);display:block;color:#eaf6dc;filter:drop-shadow(0 0 .015em #a3d6ab) drop-shadow(0 0 .05em #418955) drop-shadow(0 0 .11em rgba(54,121,73,.6))}
 h1.go .zap{will-change:opacity}
 h1.run .zap{animation:charge 1.04s linear both;animation-delay:calc(var(--i) * 75ms)}
-h1.far .zap{display:none}   /* out of sight, at rest */
 @keyframes charge{0%,100%{opacity:0}23%{opacity:1}}
 .role{font-size:clamp(38px,3.4vw,52px);line-height:1;margin-top:clamp(30px,calc(var(--v)*5),52px)}
 .hero .btn{margin:clamp(14px,calc(var(--v)*2.6),26px) 0 0 -16px}
@@ -647,9 +646,9 @@ if(GOATCOUNTER&&!window.__fps){const sc=document.createElement('script');sc.asyn
       for(var k=0;k<w.length;k++){var c=document.createElement('span');c.className=w[k]==='C'?'ch C':'ch';c.textContent=w[k];c.style.setProperty('--i',i++);if(el.tagName==='H1'){c.setAttribute('data-c',w[k]);var z=document.createElement('span');z.className='zap';z.setAttribute('data-c',w[k]);c.appendChild(z)}ws.appendChild(c)}
       el.appendChild(ws)})};
   els.forEach(function(el){__letters(el,el.textContent)});
-  function charge(){if(!document.hidden&&!h1.classList.contains('far')){h1.classList.add('run');setTimeout(function(){h1.classList.remove('run')},2300)}}
+  function charge(){if(!document.hidden&&!far){h1.classList.add('run');setTimeout(function(){h1.classList.remove('run')},2300)}}
   function go(el){el.classList.add('go');if(el===h1){setTimeout(charge,100);setInterval(charge,8000)}}
-  var h1=document.querySelector('h1');new IntersectionObserver(function(e){h1.classList.toggle('far',!e[e.length-1].isIntersecting)}).observe(h1);
+  var h1=document.querySelector('h1'),far=false;new IntersectionObserver(function(e){far=!e[e.length-1].isIntersecting}).observe(h1);   // out of sight it only waits: taking its fourteen layers down and putting them up again made the graphics of a phone miss four frames each time
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go(e.target);io.unobserve(e.target)}})},{threshold:.6});
   // the goodbye is written when the island has moved back to make room for it: first the question, then the answer (world.src.js says when)
   var said=document.querySelectorAll('.bye p');addEventListener('goodbye',function(){go(said[0])},{once:true});addEventListener('answer',function(){go(said[1])},{once:true});
