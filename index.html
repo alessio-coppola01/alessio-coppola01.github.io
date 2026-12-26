@@ -372,11 +372,13 @@ html.loading,html.loading body{overflow:hidden;overscroll-behavior:none}
   function back(p){if(!p)return;var h0=hand;function go(){if(hand!==h0)return;var N=tops();scrollTo({top:N[p.k]+p.f*(N[p.k+1]-N[p.k])-innerHeight*.4,behavior:'instant'})}requestAnimationFrame(go);setTimeout(go,420)}
   window.__stay=function(f){T=tops();Y=scrollY;var p=place(innerHeight);f();back(p)};
   if(!matchMedia('(pointer:coarse)').matches)return;
-  var R=document.documentElement,w,h,L,low,below,turned,app=/^Apple/.test(navigator.vendor)&&!/Safari\//.test(navigator.userAgent);
+  var R=document.documentElement,w,h,L,low,below,turned,apple=/^Apple/.test(navigator.vendor);
   function more(px){window.__below=below=px;R.style.setProperty('--below',px+'px')}
   function take(){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;width:0';R.appendChild(d);
     ['v','s','l'].forEach(function(k){R.style.removeProperty('--'+k);d.style.height='calc(var(--'+k+')*100)';d['_'+k]=L=d.getBoundingClientRect().height});
-    d._s=Math.min(d._s,innerHeight);['v','s','l'].forEach(function(k){R.style.setProperty('--'+k,(d['_'+k]/100).toFixed(4)+'px')});R.removeChild(d);w=innerWidth;h=innerHeight;window.__low=low=d._s;more(Math.max(app?64:0,Math.ceil(h-L)))}
+    d._s=Math.min(d._s,innerHeight);['v','s','l'].forEach(function(k){R.style.setProperty('--'+k,(d['_'+k]/100).toFixed(4)+'px')});R.removeChild(d);w=innerWidth;h=innerHeight;window.__low=low=d._s;
+    // an iPhone app that says its bars never move (its smallest screen as tall as its largest) can still slide them away: room for them from the start. Told by what it measures, not by its name, which changes
+    more(Math.max(apple&&Math.min(w,h)<600&&d._l-d._s<1?96:0,Math.ceil(h-L)))}
   take();
   addEventListener('scroll',function(){if(Math.abs(innerWidth-w)<60){Y=scrollY;h=innerHeight}},{passive:true});addEventListener('touchstart',function(){hand++},{passive:true});
   addEventListener('DOMContentLoaded',function(){if(window.ResizeObserver)new ResizeObserver(function(){T=tops()}).observe(document.body)});
