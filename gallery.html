@@ -440,7 +440,7 @@ if(matchMedia('(pointer:coarse)').matches){let w=0;const take=()=>{if(innerWidth
 
 /* analytics (GoatCounter) */
 if(under)window.goatcounter={allow_frame:true};
-if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
+if(GOATCOUNTER&&!(under&&parent.__fps)){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
 </script>
 <script>
 // Samsung's forced dark mode shows every picture about 30% darker. As on the home page, each one is read back through the GPU, compared with

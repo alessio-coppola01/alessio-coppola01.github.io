@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>if(/^#(vorkthaal|skeleton|musclesim|barrel|eldrak)$/.test(location.hash))location.replace('gallery.html'+location.search+location.hash)</script>
+<script>if(/[?&]fps\b/.test(location.search))document.write('<script src="fps.js?v=1"><\/script>')</script><!-- the frame meter, only for who asks for it with ?fps -->
 <meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alessio Coppola — 3D Artist</title>
@@ -623,7 +624,7 @@ if(e.ctrlKey||e.metaKey||e.shiftKey||!document.documentElement.classList.contain
 e.preventDefault();wait=1;setTimeout(()=>{wait=0;if(!pc){go=1;a.click();go=0;return}const w=open(a.href,'_blank');if(w)w.opener=null;else location.href=a.href},pc?480:850)})}
 
 /* analytics (GoatCounter) */
-if(GOATCOUNTER){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
+if(GOATCOUNTER&&!window.__fps){const sc=document.createElement('script');sc.async=true;sc.dataset.goatcounter=`https://${GOATCOUNTER}.goatcounter.com/count`;sc.src="https://gc.zgo.at/count.js";document.body.appendChild(sc)}
 </script>
 
 <script>
